@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "Mga Batang Mandirigma: The Forgotten Children",
+  "short_name": "Batang Mandirigma",
+  "description": "Isang chibi fantasy RPG ng walong batang bayani at ng kanilang mga alagang hayop, laban sa mga halimaw ng alamat. Online co-op kasama ang mga kaibigan.",
+  "lang": "fil",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1a1226",
+  "theme_color": "#1a1226",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-48.png", "sizes": "48x48", "type": "image/png"},
+    {"src": "icons/icon-72.png", "sizes": "72x72", "type": "image/png"},
+    {"src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png"},
+    {"src": "icons/icon-144.png", "sizes": "144x144", "type": "image/png"},
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/shot1.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Mga Batang Mandirigma"}
+  ]
+}
