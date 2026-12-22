@@ -1,0 +1,48 @@
+// Dresses a hero: takes the drawn body for the worn armor and paints the exact weapon, helmet, gloves and boots onto every pose.
+const RAMP={ // dark, middle, light
+ cloth:[[52,36,26],[158,122,84],[226,198,156]],
+ 0:[[34,17,8],[124,74,38],[204,146,88]],
+ 1:[[20,24,32],[104,114,130],[230,238,248]],
+ 2:[[44,24,8],[190,136,44],[255,240,178]],
+ 3:[[74,14,0],[236,112,18],[255,246,190]]};
+const cache={};
+export const pic=s=>cache[s]||(cache[s]=new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error('missing '+s));i.src=s}));
+export const js=s=>cache[s]||(cache[s]=fetch(s).then(r=>r.json()));
+const px=(img,w,h,q=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(img,0,0,img.width*q,img.height,0,0,w,h);return x.getImageData(0,0,w,h)};
+const ramp=(p,v)=>{const [a,b,c]=p,k=v<.5?v*2:v*2-1,q=v<.5?a:b,r=v<.5?b:c;return[q[0]+(r[0]-q[0])*k,q[1]+(r[1]-q[1])*k,q[2]+(r[2]-q[2])*k]};
+const lut=p=>Array.from({length:256},(_,i)=>ramp(p,i/255));
+const hexRamp=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return[c.map(v=>v*.22),c.map(v=>v*.72),c.map(v=>v*.6+100)]};
+export const tier=it=>it?Math.min(3,it.q):-1;
+export const bodyName=(h,eq)=>'h_'+h.id+Math.max(0,tier(eq.armor));
+export const lookKey=(h,eq)=>[h.id,...['armor','weapon','helm','gloves','boots'].map(k=>tier(eq[k]))].join();
+function weapon(x,f,img,wi,X,Y){if(f.x===undefined)return;const u=f.a+Math.PI/2;x.save();x.translate(X+f.x,Y+f.y);let H,w,oy=0,ox=0,flip=1;
+ if(wi==='flask'){H=f.l*1.75;w=H*img.width/img.height;x.rotate(0);x.drawImage(img,Math.cos(f.a)*f.l*.35-w/2,Math.sin(f.a)*f.l*.35-H*.55,w,H);x.restore();return}
+ x.rotate(u);const L=f.l+f.b;H=L*(wi==='sword'?1.12:1.04);w=H*img.width/img.height;
+ if(wi==='sword'){const b=Math.max(f.b,f.l*.12);H=(f.l+b)*1.14;w=H*img.width/img.height*1.12;oy=b*1.05}
+ else if(wi==='gun'){H=(f.l+Math.max(f.b,f.l*.2))*1.12;w=H*img.width/img.height;oy=H*.2;flip=Math.cos(f.a)>0?-1:1;ox=w*.12*flip}
+ else if(wi==='bow'){oy=f.b*1.04;flip=f.s>0?-1:1;ox=(f.s>0?1:-1)*-w*.3}
+ else oy=f.b*1.04;
+ x.scale(flip,1);x.drawImage(img,-w/2+ox*flip,oy-H,w,H);x.restore()}
+function helmet(x,f,img,row,X,Y){const h=f.h;if(!h)return;const c=img.width/5,w=h[2]*1.26,H=w*img.height/c;x.save();x.translate(X+h[0],Y+h[1]);x.rotate(Math.atan(h[3]||0)*.6);x.drawImage(img,row*c,0,c,img.height,-w/2,-H*img.brow[row]+h[2]*.03,w,H);x.restore()}
+// returns {canvas, meta, normals}
+export async function dress(h,eq,cols=0){
+ const n=bodyName(h,eq),q=tier(eq.weapon),ht=tier(eq.helm);
+ const [body,key,m,nrm,wp,hm,hj]=await Promise.all([pic(`art/h/${n}.webp`),pic(`art/h/${n}_k.png`),js(`art/h/${n}.json`),pic(`art/h/${n}_n.webp`),q>=0?pic(`art/w/${h.id}${q}.webp`):null,ht>=0?pic(`art/w/helm${ht}.webp`):null,js('art/w/helm.json')]);
+ const Q=cols||m.c,W=m.w*Q,H=m.h*m.r,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';if(hm)hm.brow=hj.brow[ht];
+ const b=px(body,W,H,Q/m.c),k=px(key,W,H,Q/m.c).data,d=b.data,g=new ImageData(W,H),e=g.data,gl=lut(eq.gloves?RAMP[tier(eq.gloves)]:RAMP.cloth),bo=lut(eq.boots?RAMP[tier(eq.boots)]:RAMP.cloth),hb=lut(hexRamp(h.col));
+ for(let i=0;i<k.length;i+=4){const id=k[i];if(id<40||id>200&&id<224)continue;const p=id<120?gl:id<200?bo:hb,v=p[k[i+1]];d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];if(id<120){e[i]=v[0];e[i+1]=v[1];e[i+2]=v[2];e[i+3]=d[i+3]}}
+ if(hm)m.f.forEach((f,i)=>{if(!f.h||i%m.c>=Q)return;const X=i%m.c*m.w,Y=(i/m.c|0)*m.h,[hx,hy,hw,sl]=f.h,R=hw*.95;
+  // hair above the brow and the headband with its loose ends go under the helmet
+  for(let y=0;y<Math.min(m.h,hy+hw);y++)for(let a=Math.max(0,hx-hw*1.5|0);a<Math.min(m.w,hx+hw*1.5);a++){const j=((Y+y)*W+X+a)*4;if(!d[j+3])continue;let kill=k[j]>200;
+   if(!kill&&y<hy+(a-hx)*(sl||0)*.6-2&&Math.abs(a-hx)<R&&!f.g.some(p=>Math.hypot(p[0]-a,p[1]-y)<30))kill=true;if(kill){if(y>hy-4&&Math.abs(a-hx)<hw*.4&&i<18){d[j]=60;d[j+1]=38;d[j+2]=28}else d[j+3]=0}}
+  // clear crumbs of hair and ribbon that are no longer joined to the hero
+  const y1=Math.min(m.h,hy+hw|0),lab=new Uint8Array(m.w*y1);for(let q=0;q<lab.length;q++){if(lab[q]||!d[((Y+(q/m.w|0))*W+X+q%m.w)*4+3])continue;const st=[q],all=[];lab[q]=1;let low=false;while(st.length){const c=st.pop();all.push(c);if(c>=lab.length-m.w)low=true;for(const n of [c-1,c+1,c-m.w,c+m.w])if(n>=0&&n<lab.length&&!lab[n]&&d[((Y+(n/m.w|0))*W+X+n%m.w)*4+3]){lab[n]=1;st.push(n)}}if(!low&&all.length<500)for(const c of all)d[((Y+(c/m.w|0))*W+X+c%m.w)*4+3]=0}});
+ const bc=document.createElement('canvas');bc.width=W;bc.height=H;bc.getContext('2d').putImageData(b,0,0);const gc=document.createElement('canvas');gc.width=W;gc.height=H;gc.getContext('2d').putImageData(g,0,0);
+ m.f.forEach((f,i)=>{if(i%m.c>=Q)return;const X=i%m.c*m.w,Y=(i/m.c|0)*m.h,row=i/m.c|0,back=f.v!==undefined&&f.v<.6;x.save();x.beginPath();x.rect(X,Y,m.w,m.h);x.clip();
+  if(wp&&back)weapon(x,f,wp,h.wi,X,Y);x.drawImage(bc,X,Y,m.w,m.h,X,Y,m.w,m.h);if(hm)helmet(x,f,hm,row,X,Y);if(wp&&!back)weapon(x,f,wp,h.wi,X,Y);
+  if(wp&&!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const z=Math.hypot(p[0]-f.x,p[1]-f.y);if(z<l){l=z;t=p}}const r=26;x.beginPath();x.rect(X+t[0]-r,Y+t[1]-r,r*2,r*2);x.clip();x.drawImage(gc,X,Y,m.w,m.h,X,Y,m.w,m.h)}
+  x.restore()});
+ return{canvas:c,meta:m,normals:nrm}}
+
+// Five standing views of a dressed hero, for the bag, the shops and the hero select screen.
+const five=new Map();export function stand(h,eq){const k=lookKey(h,eq);let v=five.get(k);if(v)five.delete(k);else v=dress(h,eq,1);five.set(k,v);if(five.size>20)five.delete(five.keys().next().value);return v}

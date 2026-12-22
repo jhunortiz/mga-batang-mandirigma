@@ -1,6 +1,6 @@
 // Pooled particles, ground marks and the card material used by every living thing.
 import * as T from 'three';
-import {U,LIT,RX,RZ,VS,YAW,PITCH} from './world.js';
+import {U,LIT,RX,RZ,UX,UZ,VS,YAW,PITCH} from './world.js';
 function atlas(){const S=128,c=document.createElement('canvas');c.width=c.height=S*4;const X=c.getContext('2d');const cell=(i,f)=>{X.save();X.beginPath();X.rect(i%4*S,(i>>2)*S,S,S);X.clip();X.translate(i%4*S+S/2,(i>>2)*S+S/2);X.fillStyle=X.strokeStyle='#fff';f();X.restore()};
  const rad=(r,st)=>{const g=X.createRadialGradient(0,0,0,0,0,r);st.forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));X.fillStyle=g;X.fillRect(-S/2,-S/2,S,S)};
  cell(0,()=>rad(62,[[0,1],[.18,.75],[.45,.22],[1,0]]));
@@ -45,13 +45,27 @@ export function ring(x,z,c,s,l=.5,t=FX.RING){floor.add({x,y:.09,z,w:s*.25,gw:3,e
 export function boom(x,z,c,s){flash(x,2,z,c,s*2.6,.45,2.4);ring(x,z,c,s*2);floor.add({x,y:.08,z,w:s*2.1,c,l:.4,t:0,a:.9});glow.add({x,y:1.3,z,w:s*1.4,gw:.8,c,l:.26,a:.75});glow.add({x,y:1.5,z,w:s*1.7,c:[1,1,1],a:.8,l:.12,t:FX.FLARE,r:R()*3});burst(x,.8,z,c,20,s*3.4,.55);for(let i=0;i<7;i++){const a=R()*6.3;dust.add({x:x+Math.cos(a)*s*.4,y:.5,z:z+Math.sin(a)*s*.4,vx:Math.cos(a)*s,vz:Math.sin(a)*s,vy:rr(.5,2.4),dr:2,w:s*.7,gw:1,c:[.45,.4,.42],a:.55,t:FX.SMOKE,l:rr(.5,1),vr:rr(-1,1)})}mark.add({x,y:.04,z,w:s*1.7,c:[.04,.03,.04],a:.6,t:FX.SHADOW,l:9,hold:.6})}
 export function bolt(x0,y0,z0,x1,y1,z1,c){const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,y1-y0,z1-z0)/2.4)),cp=Math.cos(PITCH),sp=Math.sin(PITCH);let px=x0,py=y0,pz=z0;for(let i=1;i<=n;i++){const k=i/n,j=i<n?1:0,qx=x0+(x1-x0)*k+rr(-.6,.6)*j,qy=y0+(y1-y0)*k+rr(-.5,.5)*j,qz=z0+(z1-z0)*k+rr(-.6,.6)*j,sx=(qx-px)*RX+(qz-pz)*RZ,sy=(qy-py)*cp+((qx-px)*RZ-(qz-pz)*RX)*sp,L=Math.hypot(sx,sy)*1.25;for(const [w,cc] of [[1.5,c],[.75,[1,1,1]]])glow.add({x:(px+qx)/2,y:(py+qy)/2,z:(pz+qz)/2,w:Math.max(L,.6),h:w,r:Math.atan2(sy,sx),t:FX.BOLT,c:cc,l:.2});px=qx;py=qy;pz=qz}flash(x1,1.5,z1,c,9,.22,2.2)}
 export function tickFx(dt){for(const p of [mark,floor,dust,glow])p.tick(dt);for(let i=lights.length;i--;){lights[i].age+=dt;if(lights[i].age>lights[i].l)lights.splice(i,1)}}
-const CG=new T.PlaneGeometry(1,1);CG.translate(0,.5,0);
-export class Card{constructor(scene,tx,meta,h){this.meta=meta;this.h=h;this.u={map:{value:tx},f:{value:new T.Vector4(0,0,1,1)},lt:{value:new T.Vector3(1,1,1)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:new T.Vector3()}};
-  this.m=new T.Mesh(CG,new T.ShaderMaterial({uniforms:this.u,transparent:true,side:T.DoubleSide,vertexShader:`varying vec2 vU,vQ;uniform vec4 f;void main(){vQ=uv;vU=f.xy+uv*f.zw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`precision mediump float;uniform sampler2D map;uniform vec3 lt,rim;uniform vec4 tint;uniform float fl,al,ds;varying vec2 vU,vQ;float h(vec2 p){return fract(sin(dot(floor(p*46.),vec2(12.9,78.2)))*437.5);}
-  void main(){vec4 c=texture2D(map,vU);if(c.a<.35)discard;float d=ds>0.?h(vQ)-ds*1.1:1.;if(d<0.)discard;float g=dot(c.rgb,vec3(.33));vec3 o=mix(c.rgb,g*tint.rgb*1.7,tint.a)*lt;o+=rim*smoothstep(.95,.4,c.a)*1.4+rim*.16*g;o=mix(o,vec3(1.,.93,.85),fl);if(d<.09&&ds>0.)o=vec3(1.6,.55,.12);gl_FragColor=vec4(o,smoothstep(.35,.7,c.a)*al);}`}));
-  this.m.rotation.order='YXZ';this.m.rotation.y=YAW;this.m.renderOrder=5;this.m.frustumCulled=true;scene.add(this.m);this.frame(0,1)}
- frame(i,dir){const {r,c}=this.meta,cx=i%c,cy=i/c|0,e=.002;this.u.f.value.set(dir>0?cx/c+e:(cx+1)/c-e,1-(cy+1)/r+e,(dir>0?1:-1)*(1/c-2*e),1/r-2*e)}
- place(x,y,z,sx=1,sy=1,rot=0){const m=this.meta,k=this.h*m.h/(m.idle||m.h);this.m.position.set(x,y,z);this.m.scale.set(k*m.w/m.h*sx,k*sy*VS,1);this.m.rotation.z=rot}
- set(tx,meta){this.u.map.value=tx;this.meta=meta}
- kill(){this.m.removeFromParent();this.m.material.dispose()}}
+const CG=new T.PlaneGeometry(1,1,1,6);CG.translate(0,.5,0);
+const NO=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);NO.needsUpdate=true;
+const FR=`float h(vec2 p){return fract(sin(dot(floor(p*46.),vec2(12.9,78.2)))*437.5);}`;
+// A drawn figure standing on the map. The normal map gives it volume, so light slides over the body as it moves,
+// and the same drawing is laid on the ground as a cast shadow.
+export class Card{constructor(scene,tx,meta,h,nm){this.meta=meta;this.h=h;this.u={map:{value:tx},nm:{value:nm||NO},vol:{value:nm?1:0},f:{value:new T.Vector4(0,0,1,1)},lt:{value:new T.Vector3(1,1,1)},am:{value:new T.Vector3(1,1,1)},ld:{value:new T.Vector3(-.4,.6,.7)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:new T.Vector3()},sw:{value:0},sd:{value:new T.Vector4(.5,-.5,.6,1)}};
+  this.m=new T.Mesh(CG,new T.ShaderMaterial({uniforms:this.u,transparent:true,side:T.DoubleSide,vertexShader:`varying vec2 vU,vQ;uniform vec4 f;uniform float sw;void main(){vQ=uv;vU=f.xy+uv*f.zw;vec3 p=position;p.x+=sw*uv.y*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+  fragmentShader:`precision highp float;uniform sampler2D map,nm;uniform vec3 lt,am,ld,rim;uniform vec4 tint,f;uniform float fl,al,ds,vol;varying vec2 vU,vQ;${FR}
+  void main(){vec4 c=texture2D(map,vU);if(c.a<.35)discard;float d=ds>0.?h(vQ)-ds*1.1:1.;if(d<0.)discard;float g=dot(c.rgb,vec3(.33));vec3 b=mix(c.rgb,g*tint.rgb*1.7,tint.a),o;
+  if(vol>.5){vec3 n=texture2D(nm,vU).xyz*2.-1.;n.x*=sign(f.z);n=normalize(n);float k=max(0.,dot(n,ld)),s=pow(max(0.,dot(n,normalize(ld+vec3(0.,0.,1.)))),18.),r=pow(1.-max(0.,n.z),2.2);
+   o=b*(am*(.72+.28*n.y+.18*n.z)+lt*(.3+1.05*k))+lt*s*.28*smoothstep(.25,.8,g)+b*r*vec3(.30,.26,.62)*max(0.,.35-n.x*ld.x)*1.5;o*=.78+.3*smoothstep(0.,.45,vQ.y);}
+  else o=b*(am+lt);
+  o+=rim*smoothstep(.95,.4,c.a)*1.4+rim*.16*g;o=mix(o,vec3(1.,.93,.85),fl);if(d<.09&&ds>0.)o=vec3(1.6,.55,.12);gl_FragColor=vec4(o,smoothstep(.35,.7,c.a)*al);}`}));
+  this.m.rotation.order='YXZ';this.m.rotation.y=YAW;this.m.renderOrder=5;this.m.frustumCulled=true;scene.add(this.m);
+  this.s=new T.Mesh(CG,new T.ShaderMaterial({uniforms:{...this.u,b:{value:new T.Vector4()},z:{value:new T.Vector2(1,1)}},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:`varying vec2 vU,vQ;uniform vec4 f,b,sd;uniform vec2 z;void main(){vQ=uv;vU=f.xy+uv*f.zw;vec2 r=vec2(${RX.toFixed(4)},${RZ.toFixed(4)});vec2 p=b.xy+r*position.x*z.x+sd.xy*(position.y-b.w)*z.y;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.07,p.y,1.);}`,
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform vec4 sd;uniform float ds;varying vec2 vU,vQ;${FR}void main(){float a=texture2D(map,vU).a;if(a<.3||h(vQ)<ds*1.1)discard;gl_FragColor=vec4(0.,0.,.015,sd.w*(1.-vQ.y*.75));}`}));
+  this.s.frustumCulled=false;this.s.renderOrder=2;scene.add(this.s);this.frame(0,1)}
+ frame(i,dir){const {r,c}=this.meta,cx=i%c,cy=i/c|0,e=.0015;this.u.f.value.set(dir>0?cx/c+e:(cx+1)/c-e,1-(cy+1)/r+e,(dir>0?1:-1)*(1/c-2*e),1/r-2*e)}
+ place(x,y,z,sx=1,sy=1,rot=0){const m=this.meta,k=this.h*m.h/(m.idle||m.h),ft=(m.foot||0)/m.h,H=k*sy*VS,w=k*m.w/m.h*sx;this.m.position.set(x,y-ft*H,z);this.m.scale.set(w,H,1);this.m.rotation.z=rot;const q=this.s.material.uniforms;q.b.value.set(x,z,y,ft);q.z.value.set(w,k*sy*.8);this.s.visible=this.shadow!==false&&y<3}
+ set(tx,meta,nm){this.u.map.value=tx;this.meta=meta;if(nm!==undefined){this.u.nm.value=nm||NO;this.u.vol.value=nm?1:0}}
+ kill(){this.m.removeFromParent();this.m.material.dispose();this.s.removeFromParent();this.s.material.dispose()}}
+// Which drawn side do we see for a ground direction? Returns [row, mirror]. rows=5: front, 3/4 front, side, 3/4 back, back. rows=3: 3/4 front, side, 3/4 back
+export function facing(fx,fz,rows,prev){const sx=fx*RX+fz*RZ,sy=fx*UX+fz*UZ;let d=Math.abs(sx)<.08?(prev?prev[1]:1):sx>0?1:-1;const a=Math.atan2(sy,Math.abs(sx))*57.3,L=rows===5?[-67,-24,22,66]:rows===3?[-16,24]:[];let r=0;while(r<L.length&&a>L[r])r++;
+ if(prev&&r!==prev[0]&&Math.abs(r-prev[0])===1){const e=L[Math.min(r,prev[0])];if(Math.abs(a-e)<5)r=prev[0]}return[r,d]}

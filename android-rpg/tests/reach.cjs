@@ -1,0 +1,5 @@
+const L=require('/tmp/lib.cjs');(async()=>{const {b,p}=await L.open(400,200);console.log(await p.evaluate(async()=>{await go(0);const {W}=DBG;const s=.5,N=W.GW*4,M=W.GH*4,ok=new Uint8Array(N*M);const w=(x,z)=>W.walk(x,z);for(let j=0;j<M;j++)for(let i=0;i<N;i++){const x=W.GX+i*s,z=W.GZ+j*s,r=.42;if(w(x+r,z)&&w(x-r,z)&&w(x,z+r)&&w(x,z-r)&&!W.near(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<o.r*.8+.38))ok[j*N+i]=1}
+const id=(x,z)=>Math.round((z-W.GZ)/s)*N+Math.round((x-W.GX)/s);const d=new Uint8Array(N*M),Q=[id(3,7)];d[Q[0]]=1;for(let q=0;q<Q.length;q++)for(const k of [1,-1,N,-N]){const j=Q[q]+k;if(ok[j]&&!d[j]){d[j]=1;Q.push(j)}}
+const t=(x,z,r)=>{for(let a=-r;a<=r;a+=.5)for(let c=-r;c<=r;c+=.5)if(d[id(x+a,z+c)])return 1;return 0};
+const bad=W.spawns.filter(q=>!t(q.x,q.z,2)).map(q=>['room',q.x,q.z,q.boss]).concat(W.chests.filter(c=>!t(c.x,c.z,2)).map(c=>['chest',c.x,c.z]),W.shrines.filter(c=>!t(c.x,c.z,3)).map(c=>['shrine',c.x,c.z]));
+let iso=0,tot=0;for(let i=0;i<ok.length;i++){tot+=ok[i];iso+=ok[i]&&!d[i]}return JSON.stringify({bad,iso,tot,props:W.props.length})}));await b.close()})()

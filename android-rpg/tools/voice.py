@@ -10,6 +10,9 @@ L={
 'chief2':(10,.92,"Old Smoke, the Kapre, guards the great balete tree. Bring him down, and the graveyard road will open."),
 'chief3':(10,.92,"A weeping bride haunts the graves. End her sorrow. Then walk below, into the crypt."),
 'chief4':(10,.92,"The temple of the blood moon is open. Finish this, little warrior. Bring back our night sky."),
+'chief5':(10,.92,"The way to the temple is still shut. Two old kings hold the locks. Cross the drowned swamp beyond the forest, then climb the burning mountain."),
+'b_siyo':(6,.74,"The water takes everyone. Now it takes you."),
+'b_higa':(9,.62,"I was a mountain before your gods were born."),
 'smith':(5,.95,"Good steel. Fair price. Try not to die in it."),
 'healer':(7,.92,"Red for blood, blue for magic. Drink before you need it."),
 'beast':(8,.95,"Every egg chooses its own friend. Which one is calling you?"),
@@ -27,7 +30,7 @@ L={
 'dead':(9,.8,"You have fallen."),
 }
 t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=D+'model.onnx',voices=D+'voices.bin',tokens=D+'tokens.txt',data_dir=D+'espeak-ng-data'),num_threads=4)))
-FX={'b_kapre':'asetrate=17280,aresample=24000,aecho=.8:.7:60|110:.4|.25,bass=g=8','b_baku':'asetrate=15840,aresample=24000,aecho=.8:.8:50|90|170:.5|.35|.2,bass=g=9','b_batibat':'asetrate=17760,aresample=24000,aecho=.8:.7:70|130:.4|.3,bass=g=5','b_lady':'aecho=.8:.85:90|180|320:.5|.35|.25,highpass=f=220','b_mana':'asetrate=20640,aresample=24000,aecho=.8:.8:40|75:.5|.35'}
+FX={'b_siyo':'asetrate=17760,aresample=24000,aecho=.8:.8:30|60|120:.5|.4|.3,lowpass=f=2600,bass=g=6','b_higa':'asetrate=15120,aresample=24000,aecho=.8:.8:70|140:.5|.35,bass=g=10','b_kapre':'asetrate=17280,aresample=24000,aecho=.8:.7:60|110:.4|.25,bass=g=8','b_baku':'asetrate=15840,aresample=24000,aecho=.8:.8:50|90|170:.5|.35|.2,bass=g=9','b_batibat':'asetrate=17760,aresample=24000,aecho=.8:.7:70|130:.4|.3,bass=g=5','b_lady':'aecho=.8:.85:90|180|320:.5|.35|.25,highpass=f=220','b_mana':'asetrate=20640,aresample=24000,aecho=.8:.8:40|75:.5|.35'}
 for k,(s,v,x) in L.items():
     if os.path.exists(O+'v_'+k+'.ogg') and os.path.getsize(O+'v_'+k+'.ogg')>3000: continue
     a=t.generate(x,sid=s,speed=v);w=f'/tmp/k/{k}.wav';sf.write(w,a.samples,a.sample_rate)

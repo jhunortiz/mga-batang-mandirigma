@@ -1,0 +1,4 @@
+// close look at the hero alone, sprite sheet of directions in the real game
+const L=require('/tmp/lib.cjs');const [n,h,q]=process.argv.slice(2);(async()=>{const {b,p,S}=await L.open(1000,460,{deviceScaleFactor:2});
+await p.evaluate(([h])=>go(h,3,8,9),[+h]);await p.evaluate(async q=>{const g=DBG.G;for(const s of ['weapon','helm','armor','gloves','boots']){const it=DBG.makeItem(g.hero,9,q,s);it.q=q;g.S.eq[s]=it}await DBG.Gm.wear();g.dist=15},+q);
+const D=[[0,-1],[.7,-.7],[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7]];for(let i=0;i<8;i++){await p.evaluate(([x,y,i])=>{const g=DBG.G;g.p.x=3;g.p.z=8;g.joy.x=x;g.joy.y=y;ff(4+i%3);if(i%4===3){g.joy.x=g.joy.y=0;g.atk=true;ff(5);g.atk=false}shot()},[...D[i],i]);const [x,y]=await p.evaluate(()=>DBG.Gm.project(DBG.G.p.x,1.6,DBG.G.p.z));await p.screenshot({path:`/tmp/w_${n}${i}.png`,clip:{x:x-75,y:y-90,width:150,height:170}})}await b.close()})()

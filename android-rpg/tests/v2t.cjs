@@ -1,0 +1,6 @@
+const L=require('/tmp/lib.cjs');const k=process.argv[2];(async()=>{const {b,p,S}=await L.open(1600,740);
+const F={fight:async()=>{await p.evaluate(()=>go(0,-4,-40,6));await p.waitForTimeout(1500);await p.evaluate(()=>{const g=DBG.G;for(const [s,q] of [['weapon',2],['helm',2],['armor',2],['gloves',2],['boots',2]]){const it=DBG.makeItem(g.hero,6,q,s);it.q=q;g.S.eq[s]=it}return DBG.Gm.wear()});await p.evaluate(()=>{const g=DBG.G;const e=DBG.Gm.nearest(g.p.x,g.p.z,60);g.p.x=e?e.x+2:g.p.x;g.p.z=e?e.z+2:g.p.z;ff(16);g.atk=true;ff(7);shot()});await S('t_fight')},
+select:async()=>{await p.evaluate(()=>{DBG.G.S=null;DBG.pick()});await p.waitForTimeout(3500);await S('t_select')},
+bag:async()=>{await p.evaluate(()=>go(0,3,7,12));await p.evaluate(()=>{const g=DBG.G;for(let i=0;i<17;i++)g.S.inv.push(DBG.makeItem(g.hero,9,i%4));DBG.bag()});await p.waitForTimeout(1200);await p.evaluate(()=>[...document.querySelectorAll('.grid .slot')].find((e,i)=>DBG.G.S.inv[i]&&DBG.G.S.inv[i].s==='armor'||i==7).click());await p.waitForTimeout(1500);await S('t_bag')},
+shop:async()=>{await p.evaluate(()=>go(1,3,7,12));await p.evaluate(()=>{DBG.G.S.coin=999;DBG.shop(DBG.G.npc[1])});await p.waitForTimeout(2000);await S('t_shop')}};
+await F[k]();await b.close()})()

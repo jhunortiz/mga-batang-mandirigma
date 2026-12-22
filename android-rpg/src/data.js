@@ -28,24 +28,33 @@ export const MON={
  manananggal:{n:'Manananggal',h:4,hp:78,dmg:17,sp:5.6,ai:'leap',r:1,xp:28,snd:'scream',blood:'#9a0606',fly:1},
  kapre:{n:'Kapre',h:5.6,hp:190,dmg:24,sp:2.6,ai:'slam',r:1.5,xp:48,snd:'gatk',blood:'#4a2408'},
  batibat:{n:'Batibat',h:5,hp:210,dmg:26,sp:2.2,ai:'slam',r:1.6,xp:55,snd:'ghurt',blood:'#4c1646'},
+ siyokoy:{n:'Siyokoy',h:3.9,hp:92,dmg:18,sp:4.2,ai:'charge',r:1,xp:32,snd:'growl2',blood:'#1f6a4a'},
+ sigbin:{n:'Sigbin',h:2.9,hp:66,dmg:17,sp:6.2,ai:'leap',r:.9,xp:26,snd:'growl1',blood:'#6a0a0a'},
+ santelmo:{n:'Santelmo',h:2.9,hp:60,dmg:19,sp:3.4,ai:'cast',r:.8,xp:30,snd:'scream',blood:'#ff7a1a',fly:.6},
+ higante:{n:'Higante',h:6.6,hp:260,dmg:30,sp:2.4,ai:'slam',r:1.8,xp:75,snd:'gatk',blood:'#ff5a10'},
  bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#6a0a2a'}};
 
 // World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
 export const REG=[
- {n:'Last Light Village',amb:[.40,.34,.36],fog:[.055,.04,.075],lv:1,mus:0},
- {n:'Balete Forest',amb:[.23,.28,.33],fog:[.025,.05,.06],lv:1,mus:1,m:['tiyanak','bangkay','tiyanak','aswang'],pr:['balete','palm','bush','bush','rock','dead'],el:'tikbalang'},
- {n:'Graves of the Weeping Bride',amb:[.24,.24,.36],fog:[.04,.045,.085],lv:5,mus:1,m:['bangkay','bangkay','kalansay','whitelady','aswang'],pr:['graves','dead','dead','rock','skulls','graves'],el:'whitelady'},
- {n:'The Hollow Crypt',amb:[.17,.19,.28],fog:[.02,.025,.05],lv:9,mus:2,m:['kalansay','kalansay','whitelady','tiyanak','kapre'],pr:['pillar','broken','coffin','skulls','crystal','idol'],el:'kalansay'},
- {n:'Temple of the Blood Moon',amb:[.32,.17,.22],fog:[.10,.02,.04],lv:13,mus:2,m:['manananggal','tikbalang','kalansay','aswang','manananggal'],pr:['idol','pillar','broken','crystal','skulls','pillar'],el:'manananggal'}];
+ {n:'Last Light Village',amb:[.52,.45,.46],fog:[.075,.055,.10],lv:1,mus:0,pr:['bush','palm','bush','rock']},
+ {n:'Balete Forest',amb:[.32,.40,.42],fog:[.03,.075,.085],lv:1,mus:1,m:['tiyanak','bangkay','tiyanak','aswang'],pr:['balete','palm','bush','bush','rock','dead','log'],el:'tikbalang'},
+ {n:'Graves of the Weeping Bride',amb:[.33,.34,.50],fog:[.055,.06,.13],lv:5,mus:1,m:['bangkay','bangkay','kalansay','whitelady','aswang'],pr:['graves','dead','angel','rock','skulls','graves','fence','tomb'],el:'whitelady'},
+ {n:'The Hollow Crypt',amb:[.27,.30,.43],fog:[.025,.035,.08],lv:9,mus:2,m:['kalansay','kalansay','whitelady','tiyanak','kapre'],pr:['pillar','broken','coffin','skulls','crystal','idol'],el:'kalansay'},
+ {n:'Temple of the Blood Moon',amb:[.44,.27,.32],fog:[.14,.03,.06],lv:19,mus:2,m:['manananggal','tikbalang','santelmo','aswang','manananggal'],pr:['idol','pillar','broken','crystal','skulls','pillar'],el:'manananggal'},
+ {n:'The Drowned Swamp',amb:[.28,.42,.42],fog:[.02,.10,.10],lv:12,mus:1,m:['siyokoy','sigbin','siyokoy','bangkay','sigbin'],pr:['mangrove','reeds','lotus','ribs','boat','reeds','coral','reeds'],el:'siyokoy'},
+ {n:'Mount of Embers',amb:[.46,.32,.28],fog:[.17,.05,.02],lv:15,mus:2,m:['santelmo','sigbin','santelmo','tikbalang','kapre'],pr:['spire','burnt','obsidian','vent','spire','burnt'],el:'santelmo'}];
 export const ROOMS=[ // x,z,rx,rz,region,shape,role
  [0,0,17,16,0,'c','town'],
  [-4,-36,12,11,1,'c'],[-34,-46,11,10,1,'c'],[28,-40,11,11,1,'c'],[-6,-68,13,12,1,'c','shrine'],[-42,-78,9,9,1,'c','cache'],[30,-78,14,13,1,'c','kapre'],[58,-30,8,8,1,'c','cache'],
  [68,-78,12,12,2,'c','shrine'],[92,-54,11,10,2,'c'],[98,-94,12,11,2,'c'],[70,-112,10,9,2,'c','cache'],[126,-72,14,13,2,'c','whitelady'],[122,-40,8,8,2,'c','cache'],
  [128,-112,12,9,3,'r','shrine'],[128,-140,10,11,3,'r'],[98,-134,11,9,3,'r'],[154,-128,8,8,3,'r','cache'],[98,-164,11,9,3,'r'],[128,-168,8,8,3,'r','cache'],[62,-150,15,13,3,'r','batibat'],
- [28,-146,11,10,4,'r','shrine'],[0,-128,10,9,4,'r'],[4,-170,11,10,4,'r'],[-30,-150,13,12,4,'r','manananggal'],[-24,-112,8,8,4,'r','cache'],[36,-180,8,8,4,'r','cache'],[-34,-194,18,16,4,'r','bakunawa']];
-export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'kapre'],[8,9],[8,10],[10,11],[9,12],[10,12],[9,13],[12,14,'whitelady'],[14,15],[15,16],[15,17],[16,18],[18,19],[16,20],[18,20],[20,21,'batibat'],[21,22],[21,23],[22,24],[23,24],[22,25],[23,26],[24,27,'manananggal']];
+ [28,-146,11,10,4,'r','shrine'],[0,-128,10,9,4,'r'],[4,-170,11,10,4,'r'],[-30,-150,13,12,4,'r','manananggal'],[-24,-112,8,8,4,'r','cache'],[36,-180,8,8,4,'r','cache'],[-34,-194,18,16,4,'r','bakunawa'],
+ [-74,-70,12,11,5,'c'],[-104,-52,12,11,5,'c','shrine'],[-108,-86,11,11,5,'c'],[-76,-102,9,9,5,'c','cache'],[-138,-66,15,13,5,'c','siyokoy'],[-134,-34,8,8,5,'c','cache'],
+ [-138,-104,12,11,6,'c','shrine'],[-112,-122,11,10,6,'c'],[-146,-140,11,11,6,'c'],[-116,-154,12,11,6,'c'],[-150,-170,8,8,6,'c','cache'],[-84,-140,8,8,6,'c','cache'],[-112,-188,16,14,6,'c','higante']];
+export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'kapre'],[8,9],[8,10],[10,11],[9,12],[10,12],[9,13],[12,14,'whitelady'],[14,15],[15,16],[15,17],[16,18],[18,19],[16,20],[18,20],[20,21,'higante'],[21,22],[21,23],[22,24],[23,24],[22,25],[23,26],[24,27,'manananggal'],[5,28,'batibat'],[28,29],[28,30],[29,30],[30,31],[29,32],[30,32],[29,33],[32,34,'siyokoy'],[34,35],[34,36],[35,37],[36,37],[36,38],[35,39],[37,40],[40,27,'manananggal']];
+export const BIG=['kapre','whitelady','batibat','siyokoy','higante','manananggal','bakunawa'];
 
-export const BOSS={kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:15},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:18}};
+export const BOSS={kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23}};
 
 export const QUEST=[
  {t:'Speak with Chief Datu Amang',who:'chief',v:'chief1',say:'You came back alive, child. The forest road is lost. Kill the creatures at our gate, and I will tell you what I know.'},
@@ -55,6 +64,9 @@ export const QUEST=[
  {t:'Return to Datu Amang',who:'chief',v:'chief3',say:'A weeping bride haunts the graves. End her sorrow. Then walk below, into the crypt.',give:[250,'egg']},
  {t:'Defeat the Weeping Bride',boss:'whitelady'},
  {t:'Find and defeat Batibat in the crypt',boss:'batibat'},
+ {t:'Return to Datu Amang',who:'chief',v:'chief5',say:'The way to the temple is still shut. Two old kings hold the locks. Cross the drowned swamp beyond the forest, then climb the burning mountain.',give:[400,'egg']},
+ {t:'Defeat Haring Siyokoy in the Drowned Swamp',boss:'siyokoy'},
+ {t:'Defeat Higante on the Mount of Embers',boss:'higante'},
  {t:'Return to Datu Amang',who:'chief',v:'chief4',say:'The temple of the blood moon is open. Finish this, little warrior. Bring back our night sky.',give:[600,'leg']},
  {t:'Defeat Salome, the Severed',boss:'manananggal'},
  {t:'Defeat Bakunawa, the Moon Eater',boss:'bakunawa'},
@@ -68,7 +80,8 @@ export const PETS=[
  {id:'bleep',n:'Bleep',k:'Clockwork dragon',col:'#2ff0cf',a:'fire',d:'Fires rapid sparks.'},{id:'fern',n:'Fern',k:'Grove deer',col:'#b7e83a',a:'heal',d:'Heals you and raises maximum life.'}];
 export const RAR=[{n:'Common',c:'#c9c2b4',m:1},{n:'Magic',c:'#5a9dff',m:1.35},{n:'Rare',c:'#ffd23d',m:1.8},{n:'Legendary',c:'#ff7a1f',m:2.6}];
 export const SLOTS=['weapon','helm','armor','gloves','boots','amulet','ring'];
-const PRE=[['Worn','Rusty','Old','Plain'],['Glowing','Cunning','Swift','Blessed'],['Bloodmoon','Ancestral','Stormbound','Ghostwalker'],['Dawnbreaker','Moonwarden','Serpentbane','Last Light']];
+const PRE=[['Worn','Rusty','Old','Plain'],['Glowing','Cunning','Swift','Blessed'],['Bloodmoon','Ancestral','Stormbound','Ghostwalker'],['Dawnbreaker','Moonwarden','Serpentbane','Kingslayer']];
+const MAT=[['Leather','Leather','Hide'],['Iron','Steel','Iron'],['Silver','Winged','Runed'],['Emberforged','Dragonfire','Sunfire']];
 const BASE={helm:'Helm',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
 export const AFF={hp:['Life',10],mp:['Mana',8],dmgp:['% damage',4],crit:['% critical',2.5],leech:['% life on hit',1],mreg:['mana per second',.6],spd:['% move speed',2.5],def:['Defense',4]};
 let uid=Date.now()%1e7;
@@ -77,5 +90,5 @@ export function makeItem(h,lv,min=0,slot,luck=0){
  const r=R()+luck*.03;let q=r>.965?3:r>.82?2:r>.45?1:0;q=Math.max(q,min);slot=slot||pick(SLOTS);const m=RAR[q].m*(1+lv*.16),it={u:++uid,s:slot,q,lv,a:{}};
  if(slot==='weapon')it.dmg=Math.round((4+R()*3)*m);else if(slot!=='amulet'&&slot!=='ring')it.def=Math.round((slot==='armor'?6:3)*m*(0.9+R()*.3));
  const ks=Object.keys(AFF).filter(k=>slot!=='weapon'||k!=='def');let n=q+(slot==='amulet'||slot==='ring'?1:0);while(n-->0&&ks.length){const k=ks.splice(R()*ks.length|0,1)[0];it.a[k]=Math.max(1,Math.round(AFF[k][1]*(k==='hp'||k==='mp'||k==='def'?m*.8:RAR[q].m)*(0.8+R()*.4)*10)/10);if(k!=='mreg')it.a[k]=Math.round(it.a[k])||1}
- it.n=pick(PRE[q])+' '+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return it}
-export const iconOf=(it,h)=>it.s==='egg'?'egg':it.s==='weapon'?(h.wi==='sword'?(it.q>1?'sword2':'sword1'):h.wi):({helm:it.q>1?'helm2':'helm1',armor:it.q>1?'armor2':'armor1',gloves:it.q>1?'gloves2':'gloves1',boots:it.q>1?'boots2':'boots1'}[it.s]||it.s);
+ it.n=pick(PRE[q])+' '+(slot==='helm'||slot==='gloves'||slot==='boots'?MAT[q][slot==='helm'?0:slot==='boots'?1:2]+' ':'')+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return it}
+export const iconOf=(it,h)=>it.s==='egg'?'egg':(it.s==='weapon'?h.id:it.s==='armor'?'armor_'+h.id:it.s)+Math.min(3,it.q);
