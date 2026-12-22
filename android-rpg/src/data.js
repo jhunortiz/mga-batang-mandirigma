@@ -1,0 +1,81 @@
+// Everything that describes the game: heroes, skills, monsters, items, world layout and story.
+export const HEROES=[
+ {id:'yohann',name:'Yohann',title:'The Lightbringer',cls:'Sword fighter',col:'#ffb62e',melee:1,range:3.4,rate:.44,hp:130,mp:60,dmg:13,wpn:'Sword',wi:'sword',bio:'He carried the last torch out of a burning village. He never put it down.',
+  sk:[['Dawn Cleave','arc','A wide blade of burning light.',10,3],['Sun Ward','shield','A golden shell that swallows damage.',18,12],['Sunburst Leap','dash','Leap forward and land in fire.',16,6],['Falling Sun','rain','Burning suns crash from the sky.',40,28]]},
+ {id:'sophia',name:'Sophia',title:'The Rose Princess',cls:'Light mage and healer',col:'#ff5f9e',range:12,rate:.5,hp:95,mp:95,dmg:11,wpn:'Wand',wi:'staff',bio:'Her crown is bent and her castle is ash. Her pride survived both.',
+  sk:[['Heart Volley','fan','Seven homing sparks of rose light.',12,3],['Royal Mending','heal','Restore a large part of your life.',26,10],['Rose Barrier','shield','A ring of petals that blocks harm.',18,13],['Crown of Light','bignova','A great blast that wounds foes and heals you.',42,28]]},
+ {id:'zaina',name:'Zaina',title:'The Arcane Princess',cls:'Storm sorceress',col:'#a45cff',range:12,rate:.5,hp:88,mp:110,dmg:13,wpn:'Staff',wi:'staff',bio:'She does not smile. The stars told her how the story ends.',
+  sk:[['Star Orbs','orbs','Burning stars circle you and cut enemies.',16,9],['Violet Chain','chain','Lightning jumps between enemies.',13,3.5],['Starlight Blink','blink','Vanish and reappear with a blast.',14,5],['Fallen Stars','rain','A whole constellation falls.',44,28]]},
+ {id:'rayleigh',name:'Rayleigh',title:'The Storm Prankster',cls:'Slingshot scout',col:'#42d7ff',range:13,rate:.36,hp:98,mp:75,dmg:11,wpn:'Slingshot',wi:'sling',bio:'Every monster in the forest knows his laugh. Few hear it twice.',
+  sk:[['Scatter Stones','fan','A burst of charged stones.',10,2.6],['Thunder Shot','chain','A stone that turns into lightning.',14,4],['Tumble','dash','Roll through enemies.',10,4],['Storm Caller','bolt','Call lightning on everything near.',40,26]]},
+ {id:'angelica',name:'Angelica',title:'The Potion Brewer',cls:'Alchemist',col:'#7dff4d',range:10,rate:.62,hp:112,mp:85,dmg:14,lob:1,wpn:'Flask',wi:'flask',bio:'If it bubbles, she can throw it.',
+  sk:[['Fire Flask','lob','A flask that bursts into green flame.',14,3.5],['Smoke Bomb','nova','A choking cloud that slows enemies.',16,8],['Brew of Life','heal','Drink deep and restore life.',24,10],['Potion Storm','rain','Every bottle she owns, all at once.',42,27]]},
+ {id:'chloe',name:'Chloe',title:'The Star Huntress',cls:'Archer',col:'#3df29a',range:14,rate:.46,hp:96,mp:75,dmg:14,wpn:'Bow',wi:'bow',bio:'She hunts what hunted her family.',
+  sk:[['Arrow Fan','fan','Seven arrows at once.',11,3],['Thorn Snare','nova','Roots burst up and hold enemies.',16,8],['Wind Step','dash','Ride the wind out of danger.',10,4],['Moon Volley','rain','Arrows of moonlight cover the ground.',42,26]]},
+ {id:'henzo',name:'Henzo',title:'The Master Tinkerer',cls:'Gunner and inventor',col:'#2ff0cf',range:12,rate:.3,hp:104,mp:80,dmg:9,wpn:'Blaster',wi:'gun',bio:'He built his first weapon from a broken clock.',
+  sk:[['Plasma Burst','fan','A spread of hot plasma.',11,2.8],['Turret','turret','A little machine that shoots for you.',20,12],['Rocket Punch','dash','Fly fist first through enemies.',14,5],['Overload','bignova','The core goes critical.',42,27]]},
+ {id:'amirah',name:'Amira',title:'The Wildheart',cls:'Druid',col:'#b7e83a',melee:1,range:3.4,rate:.46,hp:108,mp:90,dmg:12,wpn:'Staff',wi:'staff',bio:'The smallest of them. The forest answers when she talks, and she never stops talking.',
+  sk:[['Thorn Wave','arc','A wave of thorns tears the ground.',11,3],['Bloom','heal','Flowers open and close your wounds.',24,10],['Root Guardian','turret','A spirit of wood fights beside you.',20,12],['Wrath of the Grove','rain','The forest itself falls on them.',42,28]]}];
+
+// size = height in world units, ai decides the attack pattern
+export const MON={
+ tiyanak:{n:'Tiyanak',h:2.1,hp:26,dmg:7,sp:5.2,ai:'leap',r:.6,xp:8,snd:'growl2',blood:'#5d8a1a'},
+ bangkay:{n:'Bangkay',h:3.2,hp:44,dmg:9,sp:2.3,ai:'melee',r:.7,xp:10,snd:'zgroan',blood:'#7a0d0d'},
+ aswang:{n:'Aswang',h:2.5,hp:52,dmg:12,sp:6,ai:'leap',r:.9,xp:15,snd:'growl1',blood:'#8a0a0a'},
+ tikbalang:{n:'Tikbalang',h:4.6,hp:88,dmg:16,sp:4.4,ai:'charge',r:.9,xp:24,snd:'growl3',blood:'#8a0a0a'},
+ kalansay:{n:'Kalansay',h:3.4,hp:64,dmg:13,sp:3.2,ai:'melee',r:.8,xp:17,snd:'bone',blood:'#b9b29a'},
+ whitelady:{n:'White Lady',h:3.7,hp:58,dmg:14,sp:2.8,ai:'cast',r:.8,xp:21,snd:'fgroan',blood:'#5b0a16',fly:.35},
+ manananggal:{n:'Manananggal',h:4,hp:78,dmg:17,sp:5.6,ai:'leap',r:1,xp:28,snd:'scream',blood:'#9a0606',fly:1},
+ kapre:{n:'Kapre',h:5.6,hp:190,dmg:24,sp:2.6,ai:'slam',r:1.5,xp:48,snd:'gatk',blood:'#4a2408'},
+ batibat:{n:'Batibat',h:5,hp:210,dmg:26,sp:2.2,ai:'slam',r:1.6,xp:55,snd:'ghurt',blood:'#4c1646'},
+ bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#6a0a2a'}};
+
+// World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
+export const REG=[
+ {n:'Last Light Village',amb:[.40,.34,.36],fog:[.055,.04,.075],lv:1,mus:0},
+ {n:'Balete Forest',amb:[.23,.28,.33],fog:[.025,.05,.06],lv:1,mus:1,m:['tiyanak','bangkay','tiyanak','aswang'],pr:['balete','palm','bush','bush','rock','dead'],el:'tikbalang'},
+ {n:'Graves of the Weeping Bride',amb:[.24,.24,.36],fog:[.04,.045,.085],lv:5,mus:1,m:['bangkay','bangkay','kalansay','whitelady','aswang'],pr:['graves','dead','dead','rock','skulls','graves'],el:'whitelady'},
+ {n:'The Hollow Crypt',amb:[.17,.19,.28],fog:[.02,.025,.05],lv:9,mus:2,m:['kalansay','kalansay','whitelady','tiyanak','kapre'],pr:['pillar','broken','coffin','skulls','crystal','idol'],el:'kalansay'},
+ {n:'Temple of the Blood Moon',amb:[.32,.17,.22],fog:[.10,.02,.04],lv:13,mus:2,m:['manananggal','tikbalang','kalansay','aswang','manananggal'],pr:['idol','pillar','broken','crystal','skulls','pillar'],el:'manananggal'}];
+export const ROOMS=[ // x,z,rx,rz,region,shape,role
+ [0,0,17,16,0,'c','town'],
+ [-4,-36,12,11,1,'c'],[-34,-46,11,10,1,'c'],[28,-40,11,11,1,'c'],[-6,-68,13,12,1,'c','shrine'],[-42,-78,9,9,1,'c','cache'],[30,-78,14,13,1,'c','kapre'],[58,-30,8,8,1,'c','cache'],
+ [68,-78,12,12,2,'c','shrine'],[92,-54,11,10,2,'c'],[98,-94,12,11,2,'c'],[70,-112,10,9,2,'c','cache'],[126,-72,14,13,2,'c','whitelady'],[122,-40,8,8,2,'c','cache'],
+ [128,-112,12,9,3,'r','shrine'],[128,-140,10,11,3,'r'],[98,-134,11,9,3,'r'],[154,-128,8,8,3,'r','cache'],[98,-164,11,9,3,'r'],[128,-168,8,8,3,'r','cache'],[62,-150,15,13,3,'r','batibat'],
+ [28,-146,11,10,4,'r','shrine'],[0,-128,10,9,4,'r'],[4,-170,11,10,4,'r'],[-30,-150,13,12,4,'r','manananggal'],[-24,-112,8,8,4,'r','cache'],[36,-180,8,8,4,'r','cache'],[-34,-194,18,16,4,'r','bakunawa']];
+export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'kapre'],[8,9],[8,10],[10,11],[9,12],[10,12],[9,13],[12,14,'whitelady'],[14,15],[15,16],[15,17],[16,18],[18,19],[16,20],[18,20],[20,21,'batibat'],[21,22],[21,23],[22,24],[23,24],[22,25],[23,26],[24,27,'manananggal']];
+
+export const BOSS={kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:15},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:18}};
+
+export const QUEST=[
+ {t:'Speak with Chief Datu Amang',who:'chief',v:'chief1',say:'You came back alive, child. The forest road is lost. Kill the creatures at our gate, and I will tell you what I know.'},
+ {t:'Kill creatures in Balete Forest',kill:12,reg:1},
+ {t:'Return to Datu Amang',who:'chief',v:'chief2',say:'Old Smoke, the Kapre, guards the great balete tree. Bring him down, and the graveyard road will open.',give:[120,'hp']},
+ {t:'Defeat Old Smoke, the Kapre',boss:'kapre'},
+ {t:'Return to Datu Amang',who:'chief',v:'chief3',say:'A weeping bride haunts the graves. End her sorrow. Then walk below, into the crypt.',give:[250,'egg']},
+ {t:'Defeat the Weeping Bride',boss:'whitelady'},
+ {t:'Find and defeat Batibat in the crypt',boss:'batibat'},
+ {t:'Return to Datu Amang',who:'chief',v:'chief4',say:'The temple of the blood moon is open. Finish this, little warrior. Bring back our night sky.',give:[600,'leg']},
+ {t:'Defeat Salome, the Severed',boss:'manananggal'},
+ {t:'Defeat Bakunawa, the Moon Eater',boss:'bakunawa'},
+ {t:'The moon is free. Keep hunting for treasure.'}];
+export const INTRO=[['intro1','Long ago, seven moons lit the islands. The great serpent Bakunawa devoured six of them.'],['intro2','Now the last moon bleeds red. The dead walk, and the old monsters are hungry again.'],['intro3','The warriors are gone. Only the forgotten children remain.']];
+export const NPC=[{id:'chief',n:'Datu Amang',x:-1,z:-7},{id:'smith',n:'Berto the Smith',x:-10,z:-4,say:'Good steel. Fair price. Try not to die in it.'},{id:'healer',n:'Lola Ising, Healer',x:8,z:-8,say:'Red for blood, blue for magic. Drink before you need it.'},{id:'beast',n:'Mira the Beastkeeper',x:11,z:2,say:'Every egg chooses its own friend. Which one is calling you?'},{id:'trader',n:'One-Eye Pido',x:-9,z:7,say:'Got something shiny? I buy everything. I ask nothing.'}];
+export const PETS=[
+ {id:'lumi',n:'Lumi',k:'Golden dragon',col:'#ffc23d',a:'fire',d:'Spits fire at enemies.'},{id:'pip',n:'Pip',k:'Emerald fox',col:'#3df29a',a:'bite',d:'Bites fast and finds more coins.'},
+ {id:'mochi',n:'Mochi',k:'Moon owl',col:'#b07cff',a:'fire',d:'Shoots moonlight and restores mana.'},{id:'boulder',n:'Boulder',k:'Armored bear',col:'#5aa8ff',a:'bite',d:'Heavy bites. You take less damage.'},
+ {id:'nyx',n:'Nyx',k:'Shadow kitten',col:'#c05cff',a:'bite',d:'Raises your critical chance.'},{id:'cotton',n:'Cotton',k:'Rose bunny',col:'#ff8fc0',a:'heal',d:'Heals you every few seconds.'},
+ {id:'bleep',n:'Bleep',k:'Clockwork dragon',col:'#2ff0cf',a:'fire',d:'Fires rapid sparks.'},{id:'fern',n:'Fern',k:'Grove deer',col:'#b7e83a',a:'heal',d:'Heals you and raises maximum life.'}];
+export const RAR=[{n:'Common',c:'#c9c2b4',m:1},{n:'Magic',c:'#5a9dff',m:1.35},{n:'Rare',c:'#ffd23d',m:1.8},{n:'Legendary',c:'#ff7a1f',m:2.6}];
+export const SLOTS=['weapon','helm','armor','gloves','boots','amulet','ring'];
+const PRE=[['Worn','Rusty','Old','Plain'],['Glowing','Cunning','Swift','Blessed'],['Bloodmoon','Ancestral','Stormbound','Ghostwalker'],['Dawnbreaker','Moonwarden','Serpentbane','Last Light']];
+const BASE={helm:'Helm',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
+export const AFF={hp:['Life',10],mp:['Mana',8],dmgp:['% damage',4],crit:['% critical',2.5],leech:['% life on hit',1],mreg:['mana per second',.6],spd:['% move speed',2.5],def:['Defense',4]};
+let uid=Date.now()%1e7;
+const R=Math.random,pick=a=>a[R()*a.length|0];
+export function makeItem(h,lv,min=0,slot,luck=0){
+ const r=R()+luck*.03;let q=r>.965?3:r>.82?2:r>.45?1:0;q=Math.max(q,min);slot=slot||pick(SLOTS);const m=RAR[q].m*(1+lv*.16),it={u:++uid,s:slot,q,lv,a:{}};
+ if(slot==='weapon')it.dmg=Math.round((4+R()*3)*m);else if(slot!=='amulet'&&slot!=='ring')it.def=Math.round((slot==='armor'?6:3)*m*(0.9+R()*.3));
+ const ks=Object.keys(AFF).filter(k=>slot!=='weapon'||k!=='def');let n=q+(slot==='amulet'||slot==='ring'?1:0);while(n-->0&&ks.length){const k=ks.splice(R()*ks.length|0,1)[0];it.a[k]=Math.max(1,Math.round(AFF[k][1]*(k==='hp'||k==='mp'||k==='def'?m*.8:RAR[q].m)*(0.8+R()*.4)*10)/10);if(k!=='mreg')it.a[k]=Math.round(it.a[k])||1}
+ it.n=pick(PRE[q])+' '+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return it}
+export const iconOf=(it,h)=>it.s==='egg'?'egg':it.s==='weapon'?(h.wi==='sword'?(it.q>1?'sword2':'sword1'):h.wi):({helm:it.q>1?'helm2':'helm1',armor:it.q>1?'armor2':'armor1',gloves:it.q>1?'gloves2':'gloves1',boots:it.q>1?'boots2':'boots1'}[it.s]||it.s);
