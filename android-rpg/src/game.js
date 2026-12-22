@@ -46,7 +46,7 @@ export async function start(h){
  G.hero=h;const s=G.S=migrate(saves()[h.id]||fresh(h));wt++;const o=await outfit();for(let q=0;q<4;q++)for(const k of ['weapon','helm','armor','gloves','boots','amulet','ring'])itemIcon(iconOf({s:k,q},h));
  clearAll();W.seen.fill(0);if(s.map)for(let i=0;i<W.seen.length;i+=6){const v=s.map.charCodeAt(i/6)-48;for(let j=0;j<6;j++)if(v>>j&1)W.seen[i+j]=1}
  const p=G.p={x:3,z:7,y:0,vx:0,vz:0,dir:1,fx:UX,fz:UZ,r:.7,run:0,act:null,at:0,cd:[0,0,0,0],pcd:0,inv:0,sh:0,shm:0,hurt:0,dead:0,combo:0,hp:0,mp:0,orbs:0};p.st=stats();p.hp=Math.min(s.hp,p.st.max);if(p.hp<=0)p.hp=p.st.max;p.mp=Math.min(s.mp,p.st.mp);
- p.card=new F.Card(scene,o.t,o.m,h.id==='amirah'?2.8:3.1,o.n);if(worn){worn.t.dispose();worn.n.dispose()}worn=o;G.c=F.hex(h.col);
+ p.card=new F.Card(scene,o.t,o.m,h.id==='amirah'?2.8:3.1,o.n).through();if(worn){worn.t.dispose();worn.n.dispose()}worn=o;G.c=F.hex(h.col);
  for(const q of W.seals)q.open=!!s.boss[q.id];W.chests.forEach((c,i)=>{c.i=i;c.open=!!s.ch[i];c.c.set(tex[c.open?'chesto':'chest'],meta[c.open?'chesto':'chest']);c.c.frame(0,1)});
  for(const q of W.spawns)q.done=false;setPet();G.region=-1;G.paused=false;G.camx=p.x;G.camz=p.z;W.flowTo(p.x,p.z)}
 function clearAll(){for(const e of G.foes)e.c.kill();for(const l of G.loot)l.c&&l.c.kill();for(const t of G.turrets)t.c&&t.c.kill();if(G.p&&G.p.card)G.p.card.kill();if(G.pet)G.pet.c.kill();G.foes=[];G.loot=[];G.shots=[];G.timers=[];G.turrets=[];G.texts=[];G.pet=null;G.boss=null}
@@ -59,8 +59,8 @@ const pan=x=>G.p?cl(((x.x-G.p.x)*RX+(x.z-G.p.z)*RZ)/20,-1,1):0;
 export function nearest(x,z,r,ex){let b=null,m=r;for(const e of G.foes){if(e.dead||e===ex||e.hid)continue;const d=hyp(e.x-x,e.z-z)-e.r;if(d<m){m=d;b=e}}return b}
 const area=(x,z,r,f)=>{for(const e of G.foes)if(!e.dead&&hyp(e.x-x,e.z-z)<r+e.r)f(e)};
 function dmgFoe(e,mul,o={}){const p=G.p,crit=R()*100<p.st.crit,v=Math.max(1,Math.round(p.st.dmg*mul*rr(.88,1.14)*(crit?2:1)));e.hp-=v;e.fl=1;e.agro=1;
- text(e.x,e.h*1.1,e.z,v,crit?'#ffd84a':'#fff',crit);const dx=e.x-p.x,dz=e.z-p.z,l=hyp(dx,dz)||1,k=(o.kb===undefined?4:o.kb)/(e.boss?9:e.h>4?3:1);e.kx+=dx/l*k;e.kz+=dz/l*k;if(o.slow)e.slow=o.slow;if(o.root)e.root=o.root*(e.boss?.3:1);
- F.blood(e.x,e.h*.55,e.z,e.bc,crit?14:7,dx/l,dz/l);F.glow.add({x:e.x-dx/l*.4,y:e.h*.6,z:e.z-dz/l*.4,w:crit?3.4:2.1,t:F.FX.FLARE,c:G.c,l:.13,r:R()*3});
+ e.tn=(e.tn||0)+1;{const k=(e.tn*2%5-2)*.55;text(e.x+W.RX*k,e.h*1.05+e.tn%3*.45,e.z+W.RZ*k,v,crit?'#ffd84a':'#fff',crit)}const dx=e.x-p.x,dz=e.z-p.z,l=hyp(dx,dz)||1,k=(o.kb===undefined?4:o.kb)/(e.boss?9:e.h>4?3:1);e.kx+=dx/l*k;e.kz+=dz/l*k;if(o.slow)e.slow=o.slow;if(o.root)e.root=o.root*(e.boss?.3:1);
+ F.blood(e.x,e.h*.55,e.z,e.bc,crit?14:7,dx/l,dz/l);F.glow.add({x:e.x-dx/l*.4,y:e.h*.6,z:e.z-dz/l*.4,w:crit?3.4:2.1,t:F.FX.FLARE,c:G.c,l:.13,r:R()*3});if(!o.dot)F.impact(e.x-dx/l*.4,e.h*.55,e.z-dz/l*.4,dx/l,dz/l,G.c,crit);
  if(!e.boss&&e.h<4.2&&e.st!=='hurt'&&R()<.55&&!o.dot){e.st='hurt';e.t=0}
  A.play(['hit1','hit2','hit3'][R()*3|0],.7,1,pan(e));if(crit){G.shake=Math.max(G.shake,.35);G.stop=.05}
  if(p.st.leech&&!o.dot)heal(v*p.st.leech/100,1);if(e.hp<=0)die(e)}
@@ -82,6 +82,9 @@ function spawns(){const p=G.p;for(const s of W.spawns){const d=hyp(p.x-s.x,p.z-s
 function telegraph(x,z,r,t,c=[1,.16,.08]){F.floor.add({x,y:.07,z,w:r*2,c,l:t,t:F.FX.DISC,hold:.9,a:.75});F.floor.add({x,y:.075,z,w:.4,gw:r*2/.4,c,l:t,a:.4,t:0})}
 function shootAt(e,a,sp,mul,o={}){G.shots.push({x:e.x,y:Math.max(1.6,e.h*.4),z:e.z,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,foe:1,dmg:e.dmg*mul,l:4,r:.6,c:o.c||[.9,.2,1],w:o.w||1.5,t:o.t||0,home:o.home})}
 function slam(e,x,z,r,mul){F.boom(x,z,[1,.42,.12],r*.75);A.play('boom',1,.8,pan(e));A.syn('blast');G.shake=.8;if(hyp(G.p.x-x,G.p.z-z)<r)hurt(e.dmg*mul,e)}
+// A pack shares out places around the hero. The side towards the camera comes last, so the hero stays in view.
+function places8(){const p=G.p,N=8,use=new Array(N).fill(0),L=[];for(const e of G.foes){e.sl0=e.sl;e.sl=undefined;if(!e.dead&&e.agro&&!e.boss&&e.m.ai!=='cast'&&e.m.ai!=='charge'){e.pd=hyp(e.x-p.x,e.z-p.z);if(e.pd<12)L.push(e)}}
+ L.sort((a,b)=>a.pd-b.pd);for(const e of L){const c=Math.atan2(e.z-p.z,e.x-p.x);let b=0,m=1e9;for(let i=0;i<N;i++){const a=i*6.2832/N+.39,x=Math.cos(a),z=Math.sin(a),R0=e.r+1.6;let q=Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c)))+use[i]*3+(use[(i+1)%N]+use[(i+N-1)%N])*.8+Math.max(0,-(x*W.UX+z*W.UZ)-.5)*7;if(e.sl0!==undefined&&Math.abs(e.sl0-a)<.01)q-=.5;if(!W.walk(p.x+x*R0,p.z+z*R0))q+=6;if(q<m){m=q;b=i}}use[b]++;e.sl=b*6.2832/N+.39}}
 const turn=(e,x,z,dt)=>{const l=hyp(x,z)||1,k=Math.min(1,dt*9);e.fx+=(x/l-e.fx)*k;e.fz+=(z/l-e.fz)*k};
 function foe(e,dt){const p=G.p,m=e.m,u=e.c.u;e.t+=dt;e.fl=Math.max(0,e.fl-dt*7);
  if(e.dead){e.dead+=dt;e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=.9;e.kz*=.9;u.ds.value=cl((e.dead-1.6)/1.1,0,1);if(e.dead>2.7){e.c.kill();e.gone=1}e.fc=e.fc||[0,e.dir];e.c.frame(e.fc[0]*6+5,e.fc[1]);e.c.place(e.x,m.fly?Math.max(0,e.y-e.dead*6):0,e.z);light(e);return}
@@ -93,13 +96,15 @@ function foe(e,dt){const p=G.p,m=e.m,u=e.c.u;e.t+=dt;e.fl=Math.max(0,e.fl-dt*7);
  if(e.st==='hurt'){if(e.t>.24){e.st='idle';e.t=0}}
  else if(e.st==='wind'){if(e.t>e.wt){e.st='hit';e.t=0;e.fire&&e.fire()}}
  else if(e.st==='hit'){if(e.go){e.x0=e.x;W.move(e,e.go[0]*dt,e.go[1]*dt,e.r*.6,m.fly);if(!e.did&&hyp(p.x-e.x,p.z-e.z)<e.r+1.3){e.did=1;hurt(e.dmg*(e.gm||1),e)}if(m.ai==='charge'&&R()<.5)F.dust.add({x:e.x,y:.4,z:e.z,vx:0,vy:1,vz:0,w:1.4,gw:1,c:[.5,.42,.36],a:.5,t:F.FX.SMOKE,l:.6})}if(e.t>e.ht){e.st='idle';e.t=0;e.go=null;e.cd=e.boss?rr(.7,1.5):rr(.8,1.9)}}
- else if(e.agro){const f=d>3?W.flowDir(e.x,e.z):null;ix=f?f[0]*.55+dx/d*.45:dx/d;iz=f?f[1]*.55+dz/d*.45:dz/d;if(m.fly){ix=dx/d;iz=dz/d}
+ else if(e.agro){let near=0;const f=d>3&&!m.fly?W.flowDir(e.x,e.z,p.x,p.z):null;ix=f?f[0]:dx/d;iz=f?f[1]:dz/d;
+  // close in on the own place around the hero; walk around, not through, when it lies on the far side
+  if(e.sl!==undefined&&d<8){const R0=e.r+1.6,c=Math.atan2(-dz,-dx);let t=Math.atan2(Math.sin(e.sl-c),Math.cos(e.sl-c));const far=Math.abs(t)>.7,a=far?c+Math.sign(t)*.7:e.sl,Q=far?R0+.9:R0,x=p.x+Math.cos(a)*Q-e.x,z=p.z+Math.sin(a)*Q-e.z,l=hyp(x,z);if(W.clear(e.x,e.z,e.x+x,e.z+z)){ix=x/(l||1);iz=z/(l||1);near=l<.35?1:2}}
   for(const o of G.foes)if(o!==e&&!o.dead){const ax=e.x-o.x,az=e.z-o.z,l=hyp(ax,az),q=(e.r+o.r)*1.05;if(l<q&&l>.01){ix+=ax/l*(1-l/q)*2.2;iz+=az/l*(1-l/q)*2.2}}
   const atkR=m.ai==='slam'?4.4:m.ai==='cast'?11:m.ai==='charge'?10:m.ai==='leap'?6:m.ai==='boss'?14:e.r+1.9;
-  if(m.ai==='cast'&&d<6){ix=-dx/d;iz=-dz/d;mv=.7}else mv=d>(m.ai==='cast'?9:e.r+1.4)?1:0;
+  if(m.ai==='cast'&&d<6){ix=-dx/d;iz=-dz/d;mv=.7}else mv=near?near-1:d>(m.ai==='cast'?9:e.r+1.4)?1:0;
   if(e.cd<=0&&d<atkR+(e.boss?3:0))attack(e,d,dx/d,dz/d)}
  else{const hx=e.hx-e.x,hz=e.hz-e.z,l=hyp(hx,hz);if(l>5){ix=hx/l;iz=hz/l;mv=.5}else if(Math.sin(G.time*.4+e.ph*7)>.55){ix=Math.cos(e.ph*5+Math.floor(G.time*.3+e.ph));iz=Math.sin(e.ph*5+Math.floor(G.time*.3+e.ph));mv=.35}if(e.hp<e.max&&!e.boss)e.hp=Math.min(e.max,e.hp+e.max*.04*dt)}
- if(e.root>0)mv=0;if(mv){const s=e.sp*mv*k,q=hyp(ix,iz)||1;const ax=e.x,az=e.z;W.move(e,ix/q*s*dt,iz/q*s*dt,Math.min(e.r*.7,1),m.fly||e.slip>0);if(e.slip>0)e.slip-=dt;else if(e.agro&&d>e.r+2.5){e.wdg=hyp(e.x-ax,e.z-az)<s*dt*.25?(e.wdg||0)+dt:Math.max(0,(e.wdg||0)-dt*.5);if(e.wdg>1.2){e.wdg=0;e.slip=1.2}}/* wedged between props: pass through them for a moment */turn(e,ix/q,iz/q,dt)}else if(e.go)turn(e,e.go[0],e.go[1],dt*3);else if(e.agro&&e.st!=='hit')turn(e,dx/d,dz/d,dt)
+ if(e.root>0)mv=0;if(mv){const s=e.sp*mv*k,q=hyp(ix,iz)||1;const ax=e.x,az=e.z;W.move(e,ix/q*s*dt,iz/q*s*dt,Math.min(e.r*.7,1),m.fly||e.slip>0);if(e.slip>0)e.slip-=dt;else if(e.agro&&d>e.r+2.5){e.wdg=hyp(e.x-ax,e.z-az)<s*dt*.25?(e.wdg||0)+dt:Math.max(0,(e.wdg||0)-dt*.5);if(e.wdg>1.2){e.wdg=0;e.slip=1.2;G.slips=(G.slips||0)+1}}/* wedged between props: pass through them for a moment */turn(e,ix/q,iz/q,dt)}else if(e.go)turn(e,e.go[0],e.go[1],dt*3);else if(e.agro&&e.st!=='hit')turn(e,dx/d,dz/d,dt)
  if(e.kx||e.kz){W.move(e,e.kx*dt,e.kz*dt,.5,m.fly);const f=Math.exp(-7*dt);e.kx*=f;e.kz*=f}
  // pose: frames plus squash, bob and lean so few drawings still move smoothly
  e.fc=F.facing(e.fx,e.fz,3,e.fc);e.dir=e.fc[1];let fr=0,sx=1,sy=1,ro=0,y=0;const c=G.time*(e.sp*k)*(m.h>4?.75:1.25)+e.ph;
@@ -223,7 +228,7 @@ const v3=new T.Vector3();export function project(x,y,z){v3.set(x,y,z).project(ca
 let ft=0,sv=0,mt=0;
 export function tick(dt){G.time+=dt;U.uT.value=G.time;let d=dt;if(G.stop>0){G.stop-=dt;d=dt*.06}const p=G.p;
  if(p&&!G.paused){for(let i=G.timers.length;i--;){const t=G.timers[i];t.t-=d;if(t.t<=0){G.timers.splice(i,1);t.f()}}
-  player(d);spawns();for(const e of G.foes)foe(e,d);G.foes=G.foes.filter(e=>!e.gone);shots(d);pet(d);turrets(d);loots(d);places();ft-=dt;if(ft<0){ft=.3;W.flowTo(p.x,p.z);see()}sv+=dt;if(sv>15){sv=0;save()}
+  player(d);spawns();for(const e of G.foes)foe(e,d);G.foes=G.foes.filter(e=>!e.gone);shots(d);pet(d);turrets(d);loots(d);places();ft-=dt;if(ft<0){ft=.25;W.flowTo(p.x,p.z);places8();see()}sv+=dt;if(sv>15){sv=0;save()}
   for(const t of G.texts)t.t+=dt;G.texts=G.texts.filter(t=>t.t<(t.big?1.1:.8))
   const i=W.ci(p.x,p.z),r=i<0?0:W.reg[i];if(r!==G.region){G.region=r;G.ui.region(REG[r],r);A.ambience(REG[r].mus)}}
  const rg=REG[Math.max(0,G.region)],k=Math.min(1,dt*1.3),am=U.uAmb.value,fg=U.uFog.value;am.x+=(rg.amb[0]-am.x)*k;am.y+=(rg.amb[1]-am.y)*k;am.z+=(rg.amb[2]-am.z)*k;fg.x+=(rg.fog[0]-fg.x)*k;fg.y+=(rg.fog[1]-fg.y)*k;fg.z+=(rg.fog[2]-fg.z)*k;const us=U.uS.value,st=G.region===5?[-2.7,1,0]:G.region===6?[-6,0,1]:[-13.5,0,0];us.x+=(st[0]-us.x)*k;us.y+=(st[1]-us.y)*k;us.z+=(st[2]-us.z)*k;ren.setClearColor(new T.Color(fg.x*.9,fg.y*.9,fg.z*.9));

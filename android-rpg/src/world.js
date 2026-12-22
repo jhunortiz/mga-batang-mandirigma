@@ -124,7 +124,14 @@ export function move(o,dx,dz,r,fly){const ok=(x,z)=>walk(x+r*.6,z)&&walk(x-r*.6,
  if(!fly)for(const b of near(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez)||.01,m=b.r*.8+r*.6;if(d<m){const tx=-ez/d,tz=ex/d,g=(dx*tx+dz*tz>=0?1:-1)*Math.hypot(dx,dz)*.6/m,ux=ex/d+tx*g,uz=ez/d+tz*g,l=Math.hypot(ux,uz),nx=b.x+ux/l*m,nz=b.z+uz/l*m;// glide around round props instead of sticking to them
    if(walk(nx,nz)){o.x=nx;o.z=nz}}}
  for(const s of seals)if(!s.open){const px=-s.nz,pz=s.nx,a=(o.x-s.x)*px+(o.z-s.z)*pz,b=(o.x-s.x)*s.nx+(o.z-s.z)*s.nz;if(Math.abs(b)<s.w&&Math.abs(a)<1.5){const k=(a<0?-1.5:1.5)-a;o.x+=px*k;o.z+=pz*k}}}
-// flow field: every monster can find its way around chasms to the hero
-export const flow=new Int16Array(GW*GH);const Q=new Int32Array(GW*GH);
-export function flowTo(x,z){flow.fill(-1);const s=ci(x,z);if(s<0)return;let h=0,t=0;Q[t++]=s;flow[s]=0;while(h<t){const i=Q[h++],d=flow[i];if(d>22)continue;for(const k of [1,-1,GW,-GW]){const j=i+k;if(j>=0&&j<flow.length&&flow[j]<0&&grid[j]){flow[j]=d+1;Q[t++]=j}}}}
-export function flowDir(x,z){const i=ci(x,z);if(i<0||flow[i]<0)return null;let b=i,m=flow[i];for(const k of [1,-1,GW,-GW,GW+1,GW-1,-GW+1,-GW-1]){const j=i+k;if(flow[j]>=0&&flow[j]<m){if(Math.abs(k)>1&&Math.abs(k)!==GW){const a=k>0?GW:-GW;if(!grid[i+a]||!grid[i+k-a])continue}m=flow[j];b=j}}if(b===i)return null;const dx=GX+(b%GW+.5)*CS-x,dz=GZ+((b/GW|0)+.5)*CS-z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l]}
+// Flow field on 1 m cells: one search outwards from the hero, shared by every monster, that knows chasms, trees, rocks and sealed gates.
+const NX=GW*CS,NZ=GH*CS,FAR=1e9,REACH=54,blk=new Uint8Array(NX*NZ),dist=new Float32Array(NX*NZ),NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+let gates=-1;const cell=(x,z)=>{const i=Math.floor(x-GX),j=Math.floor(z-GZ);return i<1||j<1||i>=NX-1||j>=NZ-1?-1:j*NX+i};
+const barred=(x,z)=>seals.some(s=>!s.open&&Math.abs((x-s.x)*-s.nz+(z-s.z)*s.nx)<1.5&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<s.w);
+function mapCells(){gates=seals.filter(s=>s.open).length;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX+i+.5,z=GZ+j+.5;blk[j*NX+i]=!walk(x+.5,z)||!walk(x-.5,z)||!walk(x,z+.5)||!walk(x,z-.5)||near(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<o.r*.8+.5)||barred(x,z)?1:0}}
+export function flowTo(x,z){if(gates!==seals.filter(s=>s.open).length)mapCells();dist.fill(FAR);const c=cell(x,z);if(c<0)return;const B=[[c]];dist[c]=0;
+ for(let k=0;k<REACH*2;k++)for(let n=0;B[k]&&n<B[k].length;n++){const i=B[k][n],d=dist[i];if((d*2|0)<k)continue;for(const [a,b,w] of NB){const j=i+a+b*NX,q=d+w;if(blk[j]||dist[j]<=q||a&&b&&(blk[i+a]||blk[i+b*NX]))continue;dist[j]=q;const t=q*2|0;(B[t]=B[t]||[]).push(j)}}}
+export const clear=(x,z,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x,z1-z)/.6);for(let i=1;i<n;i++){const c=cell(x+(x1-x)*i/n,z+(z1-z)*i/n);if(c<0||blk[c])return false}return true};
+// which way to walk: straight when nothing is in between, else towards the furthest visible step of the path
+export function flowDir(x,z,tx,tz){let bx=tx,bz=tz;if(!clear(x,z,tx,tz)){let c=cell(x,z);if(c<0)return null;bx=x;bz=z;for(let s=0;s<6;s++){let m=dist[c],q=c;for(const [a,b] of NB){const j=c+a+b*NX;if(!blk[j]&&dist[j]<m&&!(a&&b&&(blk[c+a]||blk[c+b*NX]))){m=dist[j];q=j}}if(q===c)break;c=q;const X=GX+c%NX+.5,Z=GZ+(c/NX|0)+.5;if(s&&!clear(x,z,X,Z))break;bx=X;bz=Z}}
+ const l=Math.hypot(bx-x,bz-z);return l<.01?null:[(bx-x)/l,(bz-z)/l]}

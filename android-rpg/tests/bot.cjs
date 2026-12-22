@@ -1,4 +1,4 @@
-const L=require('/tmp/lib.cjs');const h=+process.argv[2];(async()=>{const {b,p,S}=await L.open(400,200);
+const L=require(__dirname+'/lib.cjs');const h=+process.argv[2];(async()=>{const {b,p,S}=await L.open(400,200,{},process.argv[3]);
 const r=await p.evaluate(async h=>{await go(h);const {G,Gm,W}=DBG,out=[];const R=Gm.ren;R.render=()=>{};const T0=Date.now(),S=G.S;let deaths=0,q=-1,t0=0,stuck=0;
 G.ui.dead=()=>{deaths++;Gm.revive();G.paused=false};G.ui.win=()=>{out.push('WIN')};
 const bfs=(tx,tz)=>{const d=new Int32Array(W.GW*W.GH).fill(-1),Q=[];let s=W.ci(tx,tz);Q.push(s);d[s]=0;for(let i=0;i<Q.length;i++){const c=Q[i];for(const k of [1,-1,W.GW,-W.GW]){const j=c+k;if(j<0||d[j]>=0||!W.grid[j])continue;const x=W.GX+(j%W.GW+.5)*2,z=W.GZ+((j/W.GW|0)+.5)*2;if(W.near(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<o.r*.8+.3)&&Math.hypot(x-tx,z-tz)>3)continue;if(W.seals.some(q=>!q.open&&Math.hypot(q.x-x,q.z-z)<3))continue;d[j]=d[c]+1;Q.push(j)}}return d};
