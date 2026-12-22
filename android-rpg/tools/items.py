@@ -30,17 +30,18 @@ for n,b in (('w1',0),('w2',2)):
         for r,row in enumerate(cut(f'{src}/i_{n}.png',2,8)):
             for c,im in enumerate(row):
                 im.save(f'{out}/w/{HE[c]}{b+r}.webp',quality=90);icon(im.rotate(-45,expand=True,resample=Image.BICUBIC) if c!=4 else im,f'{out}/i/{HE[c]}{b+r}.webp')
-def opened(im):
+def opened(im,side=False):
     """Take the dark lining out of the face opening, so the real face shows."""
     a=np.array(im);al=a[...,3]>120;l=a[...,:3].astype(int).max(2);d=al&(l<72);d=nd.binary_opening(d,iterations=4);L,n=nd.label(d)
     if not n:return im,None
     ar=nd.sum(d,L,range(1,n+1));k=int(np.argmax(ar))+1
     if ar[k-1]<al.sum()*.03:return im,None
+    if side and np.where(L==k)[1].mean()<a.shape[1]*.6:return im,None  # shade at the back of the helmet, not the face
     m=nd.binary_dilation(L==k,iterations=5)&al&(l<96);a[m,3]=0;ys=np.where(m)[0];return Image.fromarray(a,'RGBA'),int(np.percentile(ys,3))
 if ex('hm'):
     br=[]
     for r,row in enumerate(cut(f'{src}/i_hm.png',4,5)):
-        icon(row[1],f'{out}/i/helm{r}.webp');op=[opened(i) if c<3 else (i,None) for c,i in enumerate(row)];w=max(i.width for i in row);h=max(i.height for i in row);s=Image.new('RGBA',(w*5,h));b=[]
+        icon(row[1],f'{out}/i/helm{r}.webp');op=[opened(i,c==2) if c<3 else (i,None) for c,i in enumerate(row)];w=max(i.width for i in row);h=max(i.height for i in row);s=Image.new('RGBA',(w*5,h));b=[]
         for c,(i,y) in enumerate(op):s.alpha_composite(i,(c*w+(w-i.width)//2,h-i.height));b.append(None if y is None else (h-i.height+y)/h)
         f=[x for x in b if x is not None] or [.5];b=[round(x if x is not None else float(np.mean(f)),3) for x in b];s.save(f'{out}/w/helm{r}.webp',quality=90);br.append(b)
     json.dump(dict(brow=br),open(out+'/w/helm.json','w'));print('brow',br)

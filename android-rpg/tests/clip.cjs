@@ -1,0 +1,5 @@
+// films running in a circle and a three-hit combo by stepping the clock. usage: clip.cjs <hero> <tier> <from> <to> <dir>
+const L=require(__dirname+'/lib.cjs');const [h,q,a,z,dir]=process.argv.slice(2);(async()=>{require('fs').mkdirSync(dir,{recursive:true});const {b,p}=await L.open(640,480);await p.evaluate(h=>go(h,3,8,9),+h);
+await p.evaluate(async q=>{const g=DBG.G;for(const s of ['weapon','armor','gloves','boots']){const it=DBG.makeItem(g.hero,9,q,s);it.q=q;g.S.eq[s]=it}await DBG.Gm.wear();g.dist=20},+q);await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
+await p.evaluate(()=>{window.fr=i=>{const g=DBG.G,t=i/30;if(t<3.4){const w=t/3.4*6.283;g.joy.x=Math.cos(w);g.joy.y=Math.sin(w);g.atk=0}else{g.joy.x=t<3.5?1:0;g.joy.y=0;g.atk=t>3.7&&t<5.2?1:0}ff(1,1/30)};});
+for(let i=0;i<+z;i++){if(i<+a){await p.evaluate(i=>fr(i),i);continue}await p.evaluate(i=>{fr(i);shot()},i);await p.screenshot({path:`${dir}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}await b.close()})()

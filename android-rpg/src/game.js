@@ -5,6 +5,7 @@ import * as F from './fx.js';
 import * as A from './audio.js';
 import {HEROES,MON,REG,ROOMS,BOSS,QUEST,NPC,PETS,RAR,makeItem,iconOf} from './data.js';
 import {dress,lookKey} from './gear.js';
+import {runPose,swing,lean} from './run.js';
 const {RX,RZ,UX,UZ,YAW,PITCH,U}=W,R=Math.random,rr=(a,b)=>a+R()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
 export const G={hero:null,S:null,p:null,foes:[],shots:[],loot:[],npc:[],timers:[],turrets:[],texts:[],paused:true,shake:0,stop:0,region:-1,boss:null,near:null,time:0,dist:19,joy:{x:0,y:0},atk:false,ui:{},quality:2,kills:0};
 export let scene,cam,ren;const tex={},meta={};
@@ -37,8 +38,8 @@ export const need=l=>Math.round(38*Math.pow(l,1.5));
 export const unlocked=i=>G.S.lv>=[1,3,5,7][i];
 // The worn drawing is painted from the exact items in the seven slots.
 export const look=()=>lookKey(G.hero,G.S.eq);
-let wt=0,worn=null;async function outfit(){const d=await dress(G.hero,G.S.eq);return{t:tx(d.canvas),n:tx(d.normals,0),m:d.meta}}
-export async function wear(){const k=++wt,o=await outfit(),p=G.p;if(k!==wt||!p||!p.card){o.t.dispose();o.n.dispose();return}p.card.set(o.t,o.m,o.n);if(worn){worn.t.dispose();worn.n.dispose()}worn=o;p.st=stats();p.hp=Math.min(p.hp,p.st.max);p.mp=Math.min(p.mp,p.st.mp)}
+let wt=0,worn=null;async function outfit(){const d=await dress(G.hero,G.S.eq);return{t:tx(d.canvas),n:tx(d.normals,0),m:d.meta,g:d.rig?tx(d.rig):null}}
+export async function wear(){const k=++wt,o=await outfit(),p=G.p;if(k!==wt||!p||!p.card){o.t.dispose();o.n.dispose();o.g&&o.g.dispose();return}p.card.set(o.t,o.m,o.n,o.g);if(worn){worn.t.dispose();worn.n.dispose();worn.g&&worn.g.dispose()}worn=o;p.st=stats();p.hp=Math.min(p.hp,p.st.max);p.mp=Math.min(p.mp,p.st.mp)}
 // Saves from version 1: smaller map, and two more kings now stand before the temple.
 function migrate(s){if(s.v===2)return s;if(s.map&&s.map.length<3000){const o=new Uint8Array(W.seen.length);for(let i=0;i<122*122;i++)if((s.map.charCodeAt(i/6|0)-48)>>(i%6)&1)o[(i/122|0)*W.GW+i%122+56]=1;s.map=pack(o)}if(s.q>=8)s.q=8;s.v=2;return s}
 const pack=a=>{let b='';for(let i=0;i<a.length;i+=6){let v=0;for(let j=0;j<6;j++)v|=(a[i+j]?1:0)<<j;b+=String.fromCharCode(48+v)}return b};
@@ -46,7 +47,7 @@ export async function start(h){
  G.hero=h;const s=G.S=migrate(saves()[h.id]||fresh(h));wt++;const o=await outfit();for(let q=0;q<4;q++)for(const k of ['weapon','helm','armor','gloves','boots','amulet','ring'])itemIcon(iconOf({s:k,q},h));
  clearAll();W.seen.fill(0);if(s.map)for(let i=0;i<W.seen.length;i+=6){const v=s.map.charCodeAt(i/6)-48;for(let j=0;j<6;j++)if(v>>j&1)W.seen[i+j]=1}
  const p=G.p={x:3,z:7,y:0,vx:0,vz:0,dir:1,fx:UX,fz:UZ,r:.7,run:0,act:null,at:0,cd:[0,0,0,0],pcd:0,inv:0,sh:0,shm:0,hurt:0,dead:0,combo:0,hp:0,mp:0,orbs:0};p.st=stats();p.hp=Math.min(s.hp,p.st.max);if(p.hp<=0)p.hp=p.st.max;p.mp=Math.min(s.mp,p.st.mp);
- p.card=new F.Card(scene,o.t,o.m,h.id==='amirah'?2.8:3.1,o.n).through();if(worn){worn.t.dispose();worn.n.dispose()}worn=o;G.c=F.hex(h.col);
+ p.card=new F.Card(scene,o.t,o.m,h.id==='amirah'?2.8:3.1,o.n,o.g).through();if(worn){worn.t.dispose();worn.n.dispose();worn.g&&worn.g.dispose()}worn=o;G.c=F.hex(h.col);
  for(const q of W.seals)q.open=!!s.boss[q.id];W.chests.forEach((c,i)=>{c.i=i;c.open=!!s.ch[i];c.c.set(tex[c.open?'chesto':'chest'],meta[c.open?'chesto':'chest']);c.c.frame(0,1)});
  for(const q of W.spawns)q.done=false;setPet();G.region=-1;G.paused=false;G.camx=p.x;G.camz=p.z;W.flowTo(p.x,p.z)}
 function clearAll(){for(const e of G.foes)e.c.kill();for(const l of G.loot)l.c&&l.c.kill();for(const t of G.turrets)t.c&&t.c.kill();if(G.p&&G.p.card)G.p.card.kill();if(G.pet)G.pet.c.kill();G.foes=[];G.loot=[];G.shots=[];G.timers=[];G.turrets=[];G.texts=[];G.pet=null;G.boss=null}
@@ -198,14 +199,18 @@ const blocked=(x0,z0,x1,z1)=>W.seals.some(s=>{if(s.open)return false;const px=-s
 const dirOf=()=>{const j=G.joy,l=hyp(j.x,j.y)||1,x=j.x/l,y=j.y/l;return[RX*x+UX*y,RZ*x+UZ*y]};
 export function potion(k){const p=G.p,s=G.S;if(!p||p.dead||G.paused)return;if(!s.pot[k]){say(k==='hp'?'No life potions left':'No mana potions left','bad');return}if(p.pcd>0)return;if(k==='hp'?p.hp>=p.st.max:p.mp>=p.st.mp){say(k==='hp'?'Life is already full':'Mana is already full');return}s.pot[k]--;p.pcd=1.2;A.play('glass1',.7);A.syn('orb');const c=k==='hp'?[1,.15,.1]:[.2,.45,1];if(k==='hp')heal(p.st.max*.45);else{const v=Math.round(Math.min(p.st.mp-p.mp,p.st.mp*.55));p.mp+=v;text(p.x,3.4,p.z,'+'+v+' mana','#6fa8ff',1)}F.ring(p.x,p.z,c,5);for(let i=0;i<20;i++)F.glow.add({x:p.x+rr(-1,1),y:0,z:p.z+rr(-1,1),vx:0,vy:rr(2,7),vz:0,w:.45,c,l:.8,thru:1});save()}
 function player(dt){const p=G.p,h=G.hero,u=p.card.u;for(let i=0;i<4;i++)p.cd[i]=Math.max(0,p.cd[i]-dt);p.pcd-=dt;p.inv-=dt;p.hurt-=dt;
- if(p.dead){p.dead+=dt;p.card.frame((p.fc||[0])[0]*6,p.dir);const q=cl(p.dead/.6,0,1);p.card.place(p.x,0,p.z,1,1,1.35*q*p.dir);u.ds.value=cl((p.dead-1.2)/1.2,0,1);light({x:p.x,z:p.z,c:p.card});return}
+ if(p.dead){p.dead+=dt;if(u.rg)u.rg.value=0;p.card.frame((p.fc||[0])[0]*6,p.dir);const q=cl(p.dead/.6,0,1);p.card.place(p.x,0,p.z,1,1,1.35*q*p.dir);u.ds.value=cl((p.dead-1.2)/1.2,0,1);light({x:p.x,z:p.z,c:p.card});return}
  p.mp=Math.min(p.st.mp,p.mp+p.st.mreg*dt);p.hp=Math.min(p.st.max,p.hp+p.st.max*(G.region===0?.06:.004)*dt);if(p.sh>0){p.sht-=dt;if(p.sht<=0)p.sh=0}
  let mv=0;const j=hyp(G.joy.x,G.joy.y);if(p.dash){const d=p.dash;for(let k=0;k<3;k++)W.move(p,d[0]*dt/3,d[1]*dt/3,.7);d[2]-=dt;F.glow.add({x:p.x,y:1.5,z:p.z,w:3,c:G.c,l:.3,a:.6});F.burst(p.x,1.2,p.z,G.c,3,4);area(p.x,p.z,1.8,e=>{if(!p.dhit.includes(e)){p.dhit.push(e);dmgFoe(e,p.dm,{kb:9})}});if(d[2]<=0)p.dash=null}
  else if(j>.12){const [x,z]=dirOf(),s=7.4*(1+p.st.spd/100)*Math.min(1,j*1.2)*(p.act==='atk'?.35:p.act==='cast'?.5:1);mv=s;W.move(p,x*s*dt,z*s*dt,.7);if(!p.act){p.fx=x;p.fz=z;}p.run+=s*dt;const st=Math.floor(p.run/2.1);if(st!==p.stp){p.stp=st;A.play(R()<.5?'step1':'step2',.22,G.region>2?1.5:1);F.dust.add({x:p.x,y:.2,z:p.z,vx:0,vy:.6,vz:0,w:.6,gw:1.2,c:[.5,.45,.4],a:.35,t:F.FX.SMOKE,l:.5})}}
  if(G.atk&&!p.act&&!p.dash)basic();
- let fr=0,sx=1,sy=1,ro=0,y=0;if(p.act){p.at+=dt;const q=p.at/p.al;if(p.act==='atk'){if(!p.hitDone&&q>.34){p.hitDone=1;p.do&&p.do()}fr=q<.3?3:4;const e=cl((q-.3)/.2,0,1);sx=q<.3?.95:1.12-.12*e;sy=q<.3?1.05:.94+.06*e;ro=(q<.3?.07:-.09*(1-e))*p.dir}else{fr=5;y=Math.sin(cl(q,0,1)*3.14)*.35;sy=1.03}if(q>=1){p.act=null}}
- else if(p.dash)fr=4;else if(mv>.5){const c=p.run*.62,q=c%1;fr=[1,2,1,0][Math.floor(c)%4];y=Math.sin(q*3.14)*.13;ro=-.03*p.dir;sy=1+Math.sin(q*3.14)*.03;sx=2-sy}else sy=1+Math.sin(G.time*2.6)*.015;
- u.fl.value=p.hurt>0?.35:0;const q=G.S.eq.weapon;u.rim.value.set(.3,.27,.24);if(p.sh>0)u.rim.value.set(...G.c.map(v=>v*.6));p.tx=p.tx===undefined?p.fx:p.tx+(p.fx-p.tx)*Math.min(1,dt*16);p.tz=p.tz===undefined?p.fz:p.tz+(p.fz-p.tz)*Math.min(1,dt*16);p.fc=F.facing(p.tx,p.tz,5,p.fc);p.dir=p.fc[1];p.card.frame(p.fc[0]*6+fr,p.dir);p.card.place(p.x,y,p.z,sx,sy,ro);light({x:p.x,z:p.z,c:p.card});
+ let fr=0,sx=1,sy=1,ro=0,y=0;if(p.act){p.at+=dt;const q=p.at/p.al;if(p.act==='atk'){if(!p.hitDone&&q>.34){p.hitDone=1;p.do&&p.do()}fr=q<.3?3:4;const e=cl((q-.3)/.2,0,1);sx=q<.3?1-.04*Math.sin(q/.3*3.14):1+.07*Math.sin(e*3.14);sy=2-sx}else{fr=5;y=Math.sin(cl(q,0,1)*3.14)*.35;sy=1.03}if(q>=1){p.act=null}}
+ else if(p.dash)fr=4;else if(mv>.5&&!worn.g){const c=p.run*.62,q=c%1;fr=[1,2,1,0][Math.floor(c)%4];y=Math.sin(q*3.14)*.13;ro=-.03*p.dir;sy=1+Math.sin(q*3.14)*.03;sx=2-sy}else sy=1+Math.sin(G.time*2.6)*.015;
+ u.fl.value=p.hurt>0?.35:0;const q=G.S.eq.weapon;u.rim.value.set(.3,.27,.24);if(p.sh>0)u.rim.value.set(...G.c.map(v=>v*.6));p.tx=p.tx===undefined?p.fx:p.tx+(p.fx-p.tx)*Math.min(1,dt*16);p.tz=p.tz===undefined?p.fz:p.tz+(p.fz-p.tz)*Math.min(1,dt*16);p.fc=F.facing(p.tx,p.tz,5,p.fc);p.dir=p.fc[1];if(worn.g){const go=!p.act&&!p.dash;p.rk=go?(p.rk||0)+((mv>.5?1:0)-(p.rk||0))*Math.min(1,dt*13):0;u.rg.value=p.rk>.03?1:0;if(p.rk>.03){fr=0;runPose(u,worn.m,p.fc[0],p.run/4.2,p.rk)}}
+ if(u.av){if(p.act==='atk')fr=swing(u,worn.m,p.fc[0],p.at/p.al);else lean(u,worn.m,[0,0,0,0]);
+  // a very short blend hides the change of picture
+  if(p.pf!==fr&&p.prk<.03&&p.rk<.03&&p.prw===p.fc[0]){u.xf.value.set((p.pf-fr)/6,0,1);p.xt=.055}else if(p.prw!==p.fc[0])p.xt=0;p.xt=Math.max(0,(p.xt||0)-dt);u.xf.value.z=p.xt/.055;p.pf=fr;p.prk=p.rk;p.prw=p.fc[0]}
+ p.card.frame(p.fc[0]*6+fr,p.dir);p.card.place(p.x,y,p.z,sx,sy,ro);light({x:p.x,z:p.z,c:p.card});
  if(q&&q.q>1&&R()<dt*(q.q>2?22:9))F.glow.add({x:p.x+RX*p.dir*rr(.3,1.3),y:rr(.8,2.6),z:p.z+RZ*p.dir*rr(.3,1.3),vx:0,vy:1.4,vz:0,w:.3,c:F.hex(RAR[q.q].c),l:.6,thru:1});
  if(p.sh>0&&(p.sb=(p.sb||0)-dt)<0){p.sb=.12;F.glow.add({x:p.x,y:1.7,z:p.z,w:4.4,t:F.FX.RING,c:G.c,l:.2,a:.6});F.floor.add({x:p.x,y:.1,z:p.z,w:3.6,t:F.FX.RUNE,c:G.c,l:.2,r:G.time*2,a:.7})}
  if(p.orbs>0){p.orbs-=dt;for(let i=0;i<5;i++){const a=G.time*4.2+i*1.2566,x=p.x+Math.cos(a)*3.1,z=p.z+Math.sin(a)*3.1;F.glow.add({x,y:1.6,z,w:1.3,c:G.c,l:.16});F.glow.add({x,y:1.6,z,w:1.2,t:8,c:[1,1,1],l:.05,r:a});area(x,z,.8,e=>{if(G.time-(e.oh||-1)>.38){e.oh=G.time;dmgFoe(e,p.om,{kb:3})}})}}}
