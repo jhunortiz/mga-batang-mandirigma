@@ -2,12 +2,13 @@
 import * as T from 'three';
 import * as W from './world.js';
 import * as F from './fx.js';
+import * as Post from './post.js';
 import * as A from './audio.js';
 import {HEROES,MON,REG,ROOMS,BOSS,MISSION,NPC,PETS,RAR,makeItem,iconOf} from './data.js';
 import {dress,lookKey} from './gear.js';
 import {runPose,swing,lean} from './run.js';
 const {RX,RZ,UX,UZ,YAW,PITCH,U}=W,R=Math.random,rr=(a,b)=>a+R()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
-export const G={hero:null,S:null,p:null,foes:[],shots:[],loot:[],npc:[],timers:[],turrets:[],texts:[],paused:true,shake:0,stop:0,region:-1,boss:null,near:null,time:0,dist:19,joy:{x:0,y:0},atk:false,ui:{},quality:2,kills:0};
+export const G={hero:null,S:null,p:null,foes:[],shots:[],loot:[],npc:[],timers:[],turrets:[],texts:[],paused:true,shake:0,stop:0,region:-1,boss:null,near:null,time:0,dist:19,joy:{x:0,y:0},atk:false,ui:{},quality:2,scale:1,kills:0};
 export let scene,cam,ren;const tex={},meta={};
 const say=(...a)=>G.ui.toast&&G.ui.toast(...a);
 const tx=(i,mip=1)=>{const t=new T.Texture(i);t.generateMipmaps=!!mip;t.minFilter=mip?T.LinearMipmapLinearFilter:T.LinearFilter;t.needsUpdate=true;return t};
@@ -20,13 +21,13 @@ async function single(n,k,d='p'){const i=await W.loadImg('art/'+d+'/'+n+'.webp')
 const itemIcon=async k=>{if(!tex['i_'+k])await single(k,'i_'+k,'i')};
 export async function init(canvas,progress){
  ren=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setClearColor(0x05050a);scene=new T.Scene();cam=new T.PerspectiveCamera(34,2,1,140);size();
- progress(.1);await W.buildWorld(scene,ren.capabilities.maxTextureSize);progress(.45);F.initFx(scene);
+ progress(.1);await W.buildWorld(scene,ren.capabilities.maxTextureSize);progress(.45);F.setLight(await W.loadImg('art/light.webp'));F.initFx(scene);await F.initFire(scene,W.loadImg);
  const jobs=[sheet('pets'),sheet('npc'),sheet('res'),sheet('obj'),single('chest'),single('chesto'),sheet('m_tiyanak'),sheet('m_bangkay'),...['hp','mp','coins','egg'].map(itemIcon)];let k=0;await Promise.all(jobs.map(p=>p.then(()=>progress(.45+.5*++k/jobs.length))));
  NPC.forEach((n,i)=>{const c=new F.Card(scene,tex.npc,meta.npc,n.id==='healer'?3.5:3.9,norm.npc,'soft');G.npc.push({...n,c,i,d:1});W.addObst(n.x,n.z,.7)});
  relicCards();for(const c of W.chests){c.c=new F.Card(scene,tex.chest,meta.chest,c.big?2.3:1.8);W.addObst(c.x,c.z,1)}
  for(const s of W.seals){s.cards=[];for(let i=-3;i<=3;i++){s.cards.push({x:s.x+s.nx*i*1.6,z:s.z+s.nz*i*1.6})}}
  progress(1)}
-export function size(){const w=innerWidth,h=innerHeight,cap=[.85,1.15,1.6][G.quality];ren.setPixelRatio(Math.min(devicePixelRatio||1,cap));ren.setSize(w,h);cam.aspect=w/h;cam.fov=w/h>1.2?34:46;cam.updateProjectionMatrix()}
+export function size(){const w=innerWidth,h=innerHeight,cap=[.85,1.5,2][G.quality]*(G.quality?G.scale:1),d=devicePixelRatio||1,r=Math.min(d,cap),post=G.quality>0;ren.setPixelRatio(post?Math.min(d,Math.max(r,1.9)):r);ren.setSize(w,h);if(post)Post.sizePost(Math.round(w*r),Math.round(h*r));else Post.drop();cam.aspect=w/h;cam.fov=w/h>1.2?34:46;cam.updateProjectionMatrix()}
 // ---------- saves ----------
 const SK='mbm-rpg-1';export const saves=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}};
 export function save(){if(!G.S)return;const s=G.S,p=G.p;s.hp=p.hp;s.mp=p.mp;s.map=pack(W.seen);const a=saves();a[G.hero.id]=s;try{localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
@@ -287,7 +288,7 @@ export function tick(dt){G.time+=dt;U.uT.value=G.time;let d=dt;if(G.stop>0){G.st
  const rg=REG[Math.max(0,G.region)],k=Math.min(1,dt*1.3),am=U.uAmb.value,fg=U.uFog.value;am.x+=(rg.amb[0]-am.x)*k;am.y+=(rg.amb[1]-am.y)*k;am.z+=(rg.amb[2]-am.z)*k;fg.x+=(rg.fog[0]-fg.x)*k;fg.y+=(rg.fog[1]-fg.y)*k;fg.z+=(rg.fog[2]-fg.z)*k;const us=U.uS.value,st=G.region===5?[-2.7,1,0]:G.region===6?[-6,0,1]:G.region===8?[-3,1,0]:[-13.5,0,0];us.x+=(st[0]-us.x)*k;us.y+=(st[1]-us.y)*k;us.z+=(st[2]-us.z)*k;ren.setClearColor(new T.Color(fg.x*.9,fg.y*.9,fg.z*.9));
  if(p){const f=Math.min(1,dt*(G.boss?3:6)),b=G.boss,q=b?Math.min(.42,7/Math.max(1,hyp(b.x-p.x,b.z-p.z))):0,tx=b?p.x+(b.x-p.x)*q+UX*b.h*.42:p.x+p.fx*1.4,tz=b?p.z+(b.z-p.z)*q+UZ*b.h*.42:p.z+p.fz*1.4;G.camx+=(tx-G.camx)*f;G.camz+=(tz-G.camz)*f;U.uP.value.set(p.x,0,p.z);G.shake=Math.max(0,G.shake-dt*2.6);const s=G.shake*G.shake*.7,D=(G.boss?G.dist*(1.2+G.boss.h*.035):G.dist),dd=G.dd=(G.dd||D)+(D-(G.dd||D))*Math.min(1,dt*2),X=G.camx+rr(-s,s),Z=G.camz+rr(-s,s);cam.position.set(X+Math.sin(YAW)*Math.cos(PITCH)*dd,Math.sin(PITCH)*dd+1+rr(-s,s),Z+Math.cos(YAW)*Math.cos(PITCH)*dd);cam.lookAt(X,1,Z)}
  lightsUp();ambientFx(dt);for(const n of G.npc){if(p){const q=(p.x-n.x)*RX+(p.z-n.z)*RZ;if(Math.abs(q)>.8)n.d=q>0?1:-1}if(n.res!==undefined){const a=G.time*1.6+n.x;n.c.frame(n.i,n.d);n.c.place(n.x,0,n.z,1,1+Math.sin(a)*.009)}else{const t=G.near&&G.near.n===n,a=G.time*(t?3.1:1.7)+n.x,s=t?1.6:1;{melt(n,n.c.u,n.c.meta,t?1:0,0,dt,.16);n.c.u.xf.value.x=0;n.c.u.xf.value.y=(t?1:-1)/n.c.meta.r;}lean(n.c.u,n.c.meta,[.006*s*Math.sin(a*.43),0,.014*s*Math.sin(a*.43+.6)+(t?.02:0),.007*s*Math.sin(a)]);n.c.frame((t?5:0)+n.i,n.d);n.c.place(n.x,0,n.z,1,1+Math.sin(a)*.008)}light({x:n.x,z:n.z,c:n.c})}for(const c of W.chests){c.c.place(c.x,0,c.z);light({x:c.x,z:c.z,c:c.c})}
- if(p)relicTick(d);F.tickFx(d);if(p)drawShadows();mt-=dt;if(p&&mt<0){mt=.1;const f=G.foes.some(e=>e.agro&&!e.dead);A.musicTick(f,!!G.boss,Math.max(0,G.region))}ren.render(scene,cam)}
+ if(p)relicTick(d);F.tickFx(d);if(p)drawShadows();mt-=dt;if(p&&mt<0){mt=.1;const f=G.foes.some(e=>e.agro&&!e.dead);A.musicTick(f,!!G.boss,Math.max(0,G.region))}Post.render(ren,scene,cam)}
 // shadows live in their own tiny instanced mesh so they never crowd out blood marks
 let SM;function drawShadows(){if(!SM){SM=new T.InstancedMesh(new T.CircleGeometry(.5,18).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying vec2 v;void main(){float d=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,.01,.5*smoothstep(1.,.2,d));}'}),70);SM.frustumCulled=false;SM.renderOrder=2;scene.add(SM)}
  const M=new T.Matrix4();let n=0;const a=(x,z,w)=>{if(n<70){M.makeScale(w,1,w*.8);M.setPosition(x,.05,z);SM.setMatrixAt(n++,M)}};if(!G.p.dead)a(G.p.x,G.p.z,1.7);for(const e of G.foes)if(!e.dead)a(e.x,e.z,e.r*2.3);for(const b of G.npc)a(b.x,b.z,2.5);if(G.pet)a(G.pet.x,G.pet.z,1.6);for(const l of G.loot)a(l.x,l.z,.9);SM.count=n;SM.instanceMatrix.needsUpdate=true}
@@ -296,7 +297,7 @@ function lightsUp(){const p=G.p,x=p?p.x:0,z=p?p.z:0,L=U.uL.value,C=U.uC.value;le
  const fl=F.lights.slice(-4);for(const l of fl){const k=1-l.age/l.l;L[i].set(l.x,l.y,l.z,l.r);C[i].set(l.c[0]*k,l.c[1]*k,l.c[2]*k);i++}
  const t=W.torches.filter(t=>Math.abs(t.x-x)+Math.abs(t.z-z)<46).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z));for(const q of t){if(i>=W.NL)break;const far=hyp(q.x-x,q.z-z),f=(q.q?.9+Math.sin(G.time*1.7+q.x)*.1:.88+Math.sin(G.time*11+q.x)*.07+Math.sin(G.time*23+q.z)*.05)*cl((36-far)/8,0,1);L[i].set(q.x,q.y*.6+.6,q.z,q.r);C[i].set(q.c[0]*f,q.c[1]*f,q.c[2]*f);i++}
  for(;i<W.NL;i++){L[i].set(0,-99,0,1);C[i].set(0,0,0)}}
-function ambientFx(dt){const p=G.p;if(!p)return;for(const q of W.torches){if(Math.abs(q.x-p.x)+Math.abs(q.z-p.z)>32)continue;if(q.q){if(R()<dt*5)F.glow.add({x:q.x+rr(-1.3,1.3),y:rr(.3,2),z:q.z+rr(-1.3,1.3),vx:0,vy:rr(.5,1.6),vz:0,w:.3,c:q.c.map(v=>v*.8),l:1.4,thru:1})}else{if(R()<dt*20)F.glow.add({x:q.x+rr(-.2,.2),y:q.y*.86,z:q.z+rr(-.2,.2),vx:rr(-.3,.3),vy:rr(1.4,3),vz:rr(-.3,.3),w:rr(.5,.9),h:rr(.7,1.1),t:F.FX.FLAME,c:[1,.45,.1],a:.38,l:rr(.25,.5),gw:-.6,thru:1});if(R()<dt*3)F.glow.add({x:q.x,y:q.y,z:q.z,vx:rr(-1,1),vy:rr(2,4),vz:rr(-1,1),w:.16,c:[1,.6,.2],l:1.3,thru:1})}}
+function ambientFx(dt){const p=G.p;if(!p)return;for(const q of W.torches){if(Math.abs(q.x-p.x)+Math.abs(q.z-p.z)>32){if(q.fl){q.fl.dead=1;q.fl=null}continue}if(q.q){if(R()<dt*2.2&&G.region!==5)F.floor.add({x:q.x,y:.12,z:q.z,w:rr(3,4),t:F.FX.SWIRL,c:q.c.map(v=>v*.5),a:.5,l:1.6,fi:.4,r:rr(0,6),vr:1.6});if(R()<dt*5)F.glow.add({x:q.x+rr(-1.3,1.3),y:rr(.3,2),z:q.z+rr(-1.3,1.3),vx:0,vy:rr(.5,1.6),vz:0,w:.3,c:q.c.map(v=>v*.8),l:1.4,thru:1})}else{if(!q.fl||q.fl.dead||q.fl.age>1e5)q.fl=F.flame(q.x,q.y*.93,q.z,1.5+.35*Math.sin(q.x*7));if(R()<dt*3)F.glow.add({x:q.x,y:q.y,z:q.z,vx:rr(-1,1),vy:rr(2,4),vz:rr(-1,1),w:.16,c:[1,.6,.2],l:1.3,thru:1})}}
  if(R()<dt*9){const c=[[1,.7,.35],[.5,1,.55],[.55,.65,1],[.5,.4,1],[1,.25,.2],[.35,1,.75],[1,.5,.12],[1,.85,.4],[.4,.9,1],[.75,.4,1]][Math.max(0,G.region)];F.glow.add({x:p.x+rr(-16,16),y:rr(.4,5),z:p.z+rr(-16,16),vx:rr(-.6,.6),vy:rr(-.1,.7),vz:rr(-.6,.6),w:rr(.12,.26),c,l:rr(2,4),fi:.3,thru:1})}
  if(R()<dt*2.4)F.dust.add({x:p.x+rr(-20,20),y:rr(.4,1.4),z:p.z+rr(-20,20),vx:rr(.3,1),vy:0,vz:rr(-.4,.4),w:rr(7,12),c:[.55,.6,.75],a:.13,t:F.FX.SMOKE,l:7,fi:.35,vr:.05,thru:1});
  for(const s of W.seals)if(!s.open&&hyp(s.x-p.x,s.z-p.z)<34)for(const c of s.cards){if(R()<dt*7)F.glow.add({x:c.x,y:rr(0,1),z:c.z,vx:0,vy:rr(2,5),vz:0,w:rr(.8,1.6),h:rr(2,4),c:[.55,.15,1],a:.5,l:.8,t:F.FX.FLAME,thru:1});if(R()<dt*1.2)F.floor.add({x:c.x,y:.08,z:c.z,w:2.6,t:5,c:[.6,.2,1],l:1,vr:1})}}
