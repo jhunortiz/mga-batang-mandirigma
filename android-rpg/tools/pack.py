@@ -1,10 +1,10 @@
-"""Smaller copies of the art for the APK. The Claude app on Android did not download a 35 MB file, 31 MB worked: keep the APK below 30 MB.
+"""Smaller copies of the art for the APK. The Claude app on Android did not download a 35 MB file, 31 MB worked: keep the APK below 31 MB.
 usage: pack.py <www> <staged www>   Reads the full-quality art and writes only the packed copy, so quality is lost once."""
 import sys,os,glob,shutil,io
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 src,dst=sys.argv[1:3]
-Q={'h':75,'m':82,'props.webp':82}
+Q={'h':70,'m':78,'props.webp':78,'g':78}
 def one(f):
     r=os.path.relpath(f,src);k=r.split('/')[1];q=Q.get(k)
     if q is None or r.endswith(('_n.webp','_k.webp')):return 0

@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
                 getWindow().setAttributes(p);
             } catch (Exception ignored) { }
         }
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // the volume keys change the game, not the ringer
         web = new WebView(this);
         web.setBackgroundColor(0xFF000000);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);

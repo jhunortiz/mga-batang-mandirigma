@@ -10,4 +10,4 @@ aapt package -f -M android/AndroidManifest.xml -S android/res -A $B/assets -I $J
 (cd $B && aapt add u.apk classes.dex >/dev/null); zipalign -f 4 $B/u.apk $B/a.apk
 apksigner sign --ks "$KEYSTORE" --ks-pass env:KSPASS --out $B/mandirigma.apk $B/a.apk
 apksigner verify --verbose $B/mandirigma.apk | head -5; aapt dump badging $B/mandirigma.apk | head -4; ls -la $B/mandirigma.apk
-[ $(stat -c %s $B/mandirigma.apk) -lt 30000000 ] || { echo "APK is over 30 MB: the Claude app on Android may not download it"; exit 1; }
+[ $(stat -c %s $B/mandirigma.apk) -lt 30800000 ] || { echo "APK is over 30.8 MB: the Claude app on Android may not download it"; exit 1; }

@@ -23,7 +23,7 @@ export const MON={
  bangkay:{n:'Bangkay',h:3.2,hp:44,dmg:9,sp:2.3,ai:'melee',r:.7,xp:10,snd:'zgroan',blood:'#7a0d0d'},
  aswang:{n:'Aswang',h:2.5,hp:52,dmg:12,sp:6,ai:'leap',r:.9,xp:15,snd:'growl1',blood:'#8a0a0a'},
  tikbalang:{n:'Tikbalang',h:4.6,hp:88,dmg:16,sp:4.4,ai:'charge',r:.9,xp:24,snd:'growl3',blood:'#8a0a0a'},
- kalansay:{n:'Kalansay',h:3.4,hp:64,dmg:13,sp:3.2,ai:'melee',r:.8,xp:17,snd:'bone',blood:'#b9b29a'},
+ kalansay:{n:'Kalansay',h:3.4,hp:64,dmg:13,sp:3.2,ai:'melee',r:.8,xp:17,snd:'bonehit',blood:'#b9b29a'},
  whitelady:{n:'White Lady',h:3.7,hp:58,dmg:14,sp:2.8,ai:'cast',r:.8,xp:21,snd:'fgroan',blood:'#5b0a16',fly:.35},
  manananggal:{n:'Manananggal',h:4,hp:78,dmg:17,sp:5.6,ai:'leap',r:1,xp:28,snd:'scream',blood:'#9a0606',fly:1},
  kapre:{n:'Kapre',h:5.6,hp:190,dmg:24,sp:2.6,ai:'slam',r:1.5,xp:48,snd:'gatk',blood:'#4a2408'},
