@@ -36,7 +36,7 @@ export const MON={
 
 // World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
 export const REG=[
- {n:'Last Light Village',amb:[.52,.45,.46],fog:[.075,.055,.10],lv:1,mus:0,pr:['bush','palm','bush','rock']},
+ {n:'Last Light Village',amb:[.46,.47,.50],fog:[.075,.055,.10],lv:1,mus:0,pr:['bush','palm','bush','rock']},
  {n:'Balete Forest',amb:[.32,.40,.42],fog:[.03,.075,.085],lv:1,mus:1,m:['tiyanak','bangkay','tiyanak','aswang'],pr:['balete','palm','bush','bush','rock','dead','log'],el:'tikbalang'},
  {n:'Graves of the Weeping Bride',amb:[.33,.34,.50],fog:[.055,.06,.13],lv:5,mus:1,m:['bangkay','bangkay','kalansay','whitelady','aswang'],pr:['graves','dead','angel','rock','skulls','graves','fence','tomb'],el:'whitelady'},
  {n:'The Hollow Crypt',amb:[.27,.30,.43],fog:[.025,.035,.08],lv:9,mus:2,m:['kalansay','kalansay','whitelady','tiyanak','kapre'],pr:['pillar','broken','coffin','skulls','crystal','idol'],el:'kalansay'},

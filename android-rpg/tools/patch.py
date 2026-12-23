@@ -23,3 +23,8 @@ for i in range(blade):
         if c<w and s[i,c]:m[i,j]=True
 g=(g|m)&~s;g[blade:]=False;a=fill(a,g);im=Image.fromarray(a);im.save(A+'w/yohann1.webp',quality=92)
 old=Image.open(A+'i/yohann1.webp').convert('RGBA');q=im.rotate(-45,expand=True,resample=Image.BICUBIC);q=q.crop(q.getbbox());b=old.getbbox();f=max(b[2]-b[0],b[3]-b[1])/max(q.size);q=q.resize((int(q.width*f),int(q.height*f)),Image.LANCZOS);o=Image.new('RGBA',old.size);o.alpha_composite(q,((o.width-q.width)//2,(o.height-q.height)//2));o.save(A+'i/yohann1.webp',quality=92)
+# the mana globe came with white paper between the dragon's wings
+from scipy import ndimage as nd
+f='www/art/u/mana.webp';a=np.array(Image.open(f).convert('RGBA'));b=a.astype(int);w=(b[...,:3].min(2)>236)&(b[...,3]>120);l,n=nd.label(w)
+if n:
+    z=nd.sum(w,l,range(1,n+1));g=np.isin(l,[i+1 for i in range(n) if z[i]>30]);a[nd.binary_dilation(g,iterations=3)&(b[...,:3].min(2)>150),3]=0;Image.fromarray(a).save(f,quality=92)

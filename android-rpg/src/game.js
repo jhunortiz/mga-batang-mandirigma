@@ -20,9 +20,9 @@ async function single(n,k,d='p'){const i=await W.loadImg('art/'+d+'/'+n+'.webp')
 const itemIcon=async k=>{if(!tex['i_'+k])await single(k,'i_'+k,'i')};
 export async function init(canvas,progress){
  ren=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setClearColor(0x05050a);scene=new T.Scene();cam=new T.PerspectiveCamera(34,2,1,140);size();
- progress(.1);await W.buildWorld(scene);progress(.45);F.initFx(scene);
+ progress(.1);await W.buildWorld(scene,ren.capabilities.maxTextureSize);progress(.45);F.initFx(scene);
  const jobs=[sheet('pets'),sheet('npc'),single('chest'),single('chesto'),sheet('m_tiyanak'),sheet('m_bangkay'),...['hp','mp','coins','egg'].map(itemIcon)];let k=0;await Promise.all(jobs.map(p=>p.then(()=>progress(.45+.5*++k/jobs.length))));
- NPC.forEach((n,i)=>{const c=new F.Card(scene,tex.npc,meta.npc,n.id==='healer'?3.5:3.9,norm.npc);G.npc.push({...n,c,i,d:1});W.addObst(n.x,n.z,.7)});
+ NPC.forEach((n,i)=>{const c=new F.Card(scene,tex.npc,meta.npc,n.id==='healer'?3.5:3.9,norm.npc,'soft');G.npc.push({...n,c,i,d:1});W.addObst(n.x,n.z,.7)});
  for(const c of W.chests){c.c=new F.Card(scene,tex.chest,meta.chest,c.big?2.3:1.8);W.addObst(c.x,c.z,1)}
  for(const s of W.seals){s.cards=[];for(let i=-3;i<=3;i++){s.cards.push({x:s.x+s.nx*i*1.6,z:s.z+s.nz*i*1.6})}}
  progress(1)}
@@ -74,7 +74,7 @@ export function revive(){const p=G.p,s=G.S,l=Math.floor(s.coin*.1);s.coin-=l;p.d
 // ---------- monsters ----------
 function spawn(k,x,z,lv,o={}){const m=MON[k],b=o.boss&&BOSS[k],el=o.elite,sz=(b?b.sz:el?1.28:rr(.93,1.07)),h=m.h*sz,mh='m_'+k,hp=m.hp*1.2*(1+(lv-1)*.46)*(b?b.mul*1.35:el?3.2:1);
  const e={k,m,x,z,y:0,h,lv,hp,max:hp,dmg:m.dmg*1.15*(1+(lv-1)*.2)*(el?1.3:1),sp:m.sp*(el?1.1:1),r:m.r*sz,st:'idle',t:R(),dir:R()<.5?1:-1,kx:0,kz:0,fl:0,cd:rr(.4,1.6),bc:F.hex(m.blood),boss:!!b,elite:el,ph:R()*9,hx:x,hz:z,slow:0,root:0,n:0};
- e.fx=e.dir*RX;e.fz=e.dir*RZ;e.c=new F.Card(scene,tex[mh],meta[mh],h,norm[mh]);if(el){const c=[[.2,.5,1],[1,.75,.1],[.8,.2,1]][R()*3|0];e.c.u.rim.value.set(...c)}if(b)e.c.u.rim.value.set(.7,.08,.12);G.foes.push(e);return e}
+ e.fx=e.dir*RX;e.fz=e.dir*RZ;e.c=new F.Card(scene,tex[mh],meta[mh],h,norm[mh],'soft');if(el){const c=[[.2,.5,1],[1,.75,.1],[.8,.2,1]][R()*3|0];e.c.u.rim.value.set(...c)}if(b)e.c.u.rim.value.set(.7,.08,.12);G.foes.push(e);return e}
 const ADD={whitelady:['bangkay'],batibat:['tiyanak'],siyokoy:['sigbin'],higante:['santelmo'],bakunawa:['manananggal','kalansay']};
 function spawns(){const p=G.p;for(const s of W.spawns){const d=hyp(p.x-s.x,p.z-s.z);if(s.done){if(s.clr&&G.time-s.clr>150&&d>60&&!s.boss){s.done=false;s.clr=0}continue}if(d>s.rx+32)continue;const rg=REG[s.r];if(!ready([...new Set([...rg.m,rg.el,...(s.boss?[s.boss,...(ADD[s.boss]||[])]:[])])])||d>s.rx+21)continue;s.done=true;s.clr=G.time;const lv=Math.max(1,rg.lv+(G.S.lv>rg.lv+6?G.S.lv-rg.lv-6:0));
   const pt=()=>{for(let i=0;i<30;i++){const a=R()*6.3,q=Math.sqrt(R())*.72,x=s.x+Math.cos(a)*s.rx*q,z=s.z+Math.sin(a)*s.rz*q;if(W.walk(x,z)&&hyp(x-p.x,z-p.z)>8)return[x,z]}return[s.x,s.z]};
@@ -87,6 +87,8 @@ function slam(e,x,z,r,mul){F.boom(x,z,[1,.42,.12],r*.75);A.play('boom',1,.8,pan(
 function places8(){const p=G.p,N=8,use=new Array(N).fill(0),L=[];for(const e of G.foes){e.sl0=e.sl;e.sl=undefined;if(!e.dead&&e.agro&&!e.boss&&e.m.ai!=='cast'&&e.m.ai!=='charge'){e.pd=hyp(e.x-p.x,e.z-p.z);if(e.pd<12)L.push(e)}}
  L.sort((a,b)=>a.pd-b.pd);for(const e of L){const c=Math.atan2(e.z-p.z,e.x-p.x);let b=0,m=1e9;for(let i=0;i<N;i++){const a=i*6.2832/N+.39,x=Math.cos(a),z=Math.sin(a),R0=e.r+1.6;let q=Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c)))+use[i]*3+(use[(i+1)%N]+use[(i+N-1)%N])*.8+Math.max(0,-(x*W.UX+z*W.UZ)-.5)*7;if(e.sl0!==undefined&&Math.abs(e.sl0-a)<.01)q-=.5;if(!W.walk(p.x+x*R0,p.z+z*R0))q+=6;if(q<m){m=q;b=i}}use[b]++;e.sl=b*6.2832/N+.39}}
 const turn=(e,x,z,dt)=>{const l=hyp(x,z)||1,k=Math.min(1,dt*9);e.fx+=(x/l-e.fx)*k;e.fz+=(z/l-e.fz)*k};
+// blends one picture into the next, so few drawings still move smoothly. o keeps the state; returns nothing
+function melt(o,u,m,fr,row,dt,time){if(o.mf===undefined||o.mr!==row){o.mf=fr;o.mt=0}if(o.mf!==fr){u.xf.value.x=(o.mf-fr)/m.c;o.mf=fr;o.mt=o.ml=time}o.mr=row;o.mt=Math.max(0,o.mt-dt);const k=o.mt/(o.ml||1);u.xf.value.z=k*k*(3-2*k)}
 function foe(e,dt){const p=G.p,m=e.m,u=e.c.u;e.t+=dt;e.fl=Math.max(0,e.fl-dt*7);
  if(e.dead){e.dead+=dt;e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=.9;e.kz*=.9;u.ds.value=cl((e.dead-1.6)/1.1,0,1);if(e.dead>2.7){e.c.kill();e.gone=1}e.fc=e.fc||[0,e.dir];e.c.frame(e.fc[0]*6+5,e.fc[1]);e.c.place(e.x,m.fly?Math.max(0,e.y-e.dead*6):0,e.z);light(e);return}
  const dx=p.x-e.x,dz=p.z-e.z,d=hyp(dx,dz)||.01,safe=G.region===0;if(d>58){e.c.kill();e.gone=1;const s=W.spawns.find(s=>hyp(s.x-e.hx,s.z-e.hz)<s.rx+3);if(s)s.done=false;if(e===G.boss)G.boss=null;return}
@@ -109,13 +111,13 @@ function foe(e,dt){const p=G.p,m=e.m,u=e.c.u;e.t+=dt;e.fl=Math.max(0,e.fl-dt*7);
  if(e.kx||e.kz){W.move(e,e.kx*dt,e.kz*dt,.5,m.fly);const f=Math.exp(-7*dt);e.kx*=f;e.kz*=f}
  // pose: frames plus squash, bob and lean so few drawings still move smoothly
  e.fc=F.facing(e.fx,e.fz,3,e.fc);e.dir=e.fc[1];let fr=0,sx=1,sy=1,ro=0,y=0;const c=G.time*(e.sp*k)*(m.h>4?.75:1.25)+e.ph;
- if(e.st==='wind'){const q=cl(e.t/e.wt,0,1);fr=3;sy=1+.07*Math.sin(q*3.14)-.05*q;sx=1+.05*q;ro=.06*e.dir*q+Math.sin(G.time*50)*.008*q}
- else if(e.st==='hit'){fr=4;const q=cl(e.t/.12,0,1);sx=1.14-.14*q;sy=.9+.1*q;ro=-.1*e.dir*(1-q);if(e.go&&m.ai==='leap'&&!m.fly)y=Math.sin(cl(e.t/e.ht,0,1)*3.14)*1.3}
- else if(e.st==='hurt'){fr=3;ro=-.12*e.dir*(1-e.t/.24);sx=1.05;sy=.96}
- else if(mv){fr=1+Math.floor(c)%2;const q=c%1;y=Math.sin(q*3.14)*.07*m.h;ro=(fr===1?1:-1)*Math.sin(q*3.14)*.03;sy=1+Math.sin(q*3.14)*.035;sx=2-sy}
- else sy=1+Math.sin(G.time*2.2+e.ph)*.018;
+ let ln=[0,0,0,0];if(e.st==='wind'){const q=cl(e.t/e.wt,0,1),z=q*q*(3-2*q);fr=3;sy=1+.05*Math.sin(q*3.14)-.03*q;sx=2-sy;ln=[-.03*z,-.03*z,-.09*z+Math.sin(G.time*46)*.006*q,.01*z]}
+ else if(e.st==='hit'){fr=4;const q=cl(e.t/.12,0,1);const w=cl(e.t/e.ht,0,1);sx=1.07-.07*q;sy=2-sx;ln=[.05*(1-w),-.03*(1-w),(.16-.06*q)*(1-w),-.03*(1-w)];if(e.go&&m.ai==='leap'&&!m.fly)y=Math.sin(cl(e.t/e.ht,0,1)*3.14)*1.3}
+ else if(e.st==='hurt'){const w=1-cl(e.t/.24,0,1);fr=3;ln=[-.03*w,-.02*w,-.15*w,.0];sx=1+.04*w;sy=2-sx}
+ else if(mv){fr=1+Math.floor(c)%2;const q=c%1,b=Math.sin(q*3.14);y=b*.045*m.h;ln=[0,-.012+.02*b,.035+.02*Math.sin(c*3.14),.006*b];sy=1+b*.02;sx=2-sy}
+ else{const a=G.time*1.9+e.ph;sy=1+Math.sin(a)*.012;ln=[0,0,.012*Math.sin(a*.6),.008*Math.sin(a)]}
  if(m.fly){const tg=e.st==='hit'?.4:m.fly*2.1+Math.sin(G.time*2.1+e.ph)*.35;e.y+=(tg-e.y)*Math.min(1,dt*6);y+=e.y;if(fr<3)fr=[0,1,0,2][Math.floor(G.time*(mv?6:4)+e.ph)%4]}
- u.fl.value=e.fl*.75;u.tint.value.set(.45,.7,1,e.slow>0||e.root>0?.55:0);e.c.frame(e.fc[0]*6+fr,e.dir);e.c.place(e.x,y,e.z,sx,sy,ro);light(e);
+ u.fl.value=e.fl*.75;u.tint.value.set(.45,.7,1,e.slow>0||e.root>0?.55:0);melt(e,u,e.c.meta,fr,e.fc[0],dt,e.st==='hit'?.05:mv&&!e.st?Math.min(.16,.38/(e.sp*k*(m.h>4?.75:1.25))):.11);lean(u,e.c.meta,ln);e.c.frame(e.fc[0]*6+fr,e.dir);e.c.place(e.x,y,e.z,sx,sy,ro);light(e);
  if(e.elite&&R()<.12)F.glow.add({x:e.x+rr(-1,1),y:rr(.2,1),z:e.z+rr(-1,1),vx:0,vy:rr(1,3),vz:0,w:.3,c:e.c.u.rim.value.toArray(),l:.8,thru:1})}
 function attack(e,d,nx,nz){const m=e.m,p=G.p;e.st='wind';e.t=0;e.did=0;e.go=null;e.gm=1;e.fx=nx;e.fz=nz;const a=Math.atan2(nz,nx);
  if(m.ai==='boss'||e.boss&&(e.n=(e.n+1)%4)>0&&bossMove(e,d,nx,nz,a)){if(m.ai==='boss')bakunawa(e,d,nx,nz,a);return}
@@ -238,7 +240,7 @@ export function tick(dt){G.time+=dt;U.uT.value=G.time;let d=dt;if(G.stop>0){G.st
   const i=W.ci(p.x,p.z),r=i<0?0:W.reg[i];if(r!==G.region){G.region=r;G.ui.region(REG[r],r);A.ambience(REG[r].mus)}}
  const rg=REG[Math.max(0,G.region)],k=Math.min(1,dt*1.3),am=U.uAmb.value,fg=U.uFog.value;am.x+=(rg.amb[0]-am.x)*k;am.y+=(rg.amb[1]-am.y)*k;am.z+=(rg.amb[2]-am.z)*k;fg.x+=(rg.fog[0]-fg.x)*k;fg.y+=(rg.fog[1]-fg.y)*k;fg.z+=(rg.fog[2]-fg.z)*k;const us=U.uS.value,st=G.region===5?[-2.7,1,0]:G.region===6?[-6,0,1]:[-13.5,0,0];us.x+=(st[0]-us.x)*k;us.y+=(st[1]-us.y)*k;us.z+=(st[2]-us.z)*k;ren.setClearColor(new T.Color(fg.x*.9,fg.y*.9,fg.z*.9));
  if(p){const f=Math.min(1,dt*(G.boss?3:6)),b=G.boss,q=b?Math.min(.42,7/Math.max(1,hyp(b.x-p.x,b.z-p.z))):0,tx=b?p.x+(b.x-p.x)*q+UX*b.h*.42:p.x+p.fx*1.4,tz=b?p.z+(b.z-p.z)*q+UZ*b.h*.42:p.z+p.fz*1.4;G.camx+=(tx-G.camx)*f;G.camz+=(tz-G.camz)*f;U.uP.value.set(p.x,0,p.z);G.shake=Math.max(0,G.shake-dt*2.6);const s=G.shake*G.shake*.7,D=(G.boss?G.dist*(1.2+G.boss.h*.035):G.dist),dd=G.dd=(G.dd||D)+(D-(G.dd||D))*Math.min(1,dt*2),X=G.camx+rr(-s,s),Z=G.camz+rr(-s,s);cam.position.set(X+Math.sin(YAW)*Math.cos(PITCH)*dd,Math.sin(PITCH)*dd+1+rr(-s,s),Z+Math.cos(YAW)*Math.cos(PITCH)*dd);cam.lookAt(X,1,Z)}
- lightsUp();ambientFx(dt);for(const n of G.npc){if(p){const q=(p.x-n.x)*RX+(p.z-n.z)*RZ;if(Math.abs(q)>.8)n.d=q>0?1:-1}n.c.frame((G.near&&G.near.n===n?5:0)+n.i,n.d);n.c.place(n.x,0,n.z,1,1+Math.sin(G.time*1.9+n.x)*.012);light({x:n.x,z:n.z,c:n.c})}for(const c of W.chests){c.c.place(c.x,0,c.z);light({x:c.x,z:c.z,c:c.c})}
+ lightsUp();ambientFx(dt);for(const n of G.npc){if(p){const q=(p.x-n.x)*RX+(p.z-n.z)*RZ;if(Math.abs(q)>.8)n.d=q>0?1:-1}{const t=G.near&&G.near.n===n,a=G.time*(t?3.1:1.7)+n.x,s=t?1.6:1;{melt(n,n.c.u,n.c.meta,t?1:0,0,dt,.16);n.c.u.xf.value.x=0;n.c.u.xf.value.y=(t?1:-1)/n.c.meta.r;}lean(n.c.u,n.c.meta,[.006*s*Math.sin(a*.43),0,.014*s*Math.sin(a*.43+.6)+(t?.02:0),.007*s*Math.sin(a)]);n.c.frame((t?5:0)+n.i,n.d);n.c.place(n.x,0,n.z,1,1+Math.sin(a)*.008)}light({x:n.x,z:n.z,c:n.c})}for(const c of W.chests){c.c.place(c.x,0,c.z);light({x:c.x,z:c.z,c:c.c})}
  F.tickFx(d);if(p)drawShadows();mt-=dt;if(p&&mt<0){mt=.1;const f=G.foes.some(e=>e.agro&&!e.dead);A.musicTick(f,!!G.boss,Math.max(0,G.region))}ren.render(scene,cam)}
 // shadows live in their own tiny instanced mesh so they never crowd out blood marks
 let SM;function drawShadows(){if(!SM){SM=new T.InstancedMesh(new T.CircleGeometry(.5,18).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying vec2 v;void main(){float d=length(v-.5)*2.;gl_FragColor=vec4(0.,0.,.01,.5*smoothstep(1.,.2,d));}'}),70);SM.frustumCulled=false;SM.renderOrder=2;scene.add(SM)}
@@ -248,7 +250,7 @@ function lightsUp(){const p=G.p,x=p?p.x:0,z=p?p.z:0,L=U.uL.value,C=U.uC.value;le
  const fl=F.lights.slice(-4);for(const l of fl){const k=1-l.age/l.l;L[i].set(l.x,l.y,l.z,l.r);C[i].set(l.c[0]*k,l.c[1]*k,l.c[2]*k);i++}
  const t=W.torches.filter(t=>Math.abs(t.x-x)+Math.abs(t.z-z)<46).sort((a,b)=>hyp(a.x-x,a.z-z)-hyp(b.x-x,b.z-z));for(const q of t){if(i>=W.NL)break;const far=hyp(q.x-x,q.z-z),f=(q.q?.9+Math.sin(G.time*1.7+q.x)*.1:.88+Math.sin(G.time*11+q.x)*.07+Math.sin(G.time*23+q.z)*.05)*cl((36-far)/8,0,1);L[i].set(q.x,q.y*.6+.6,q.z,q.r);C[i].set(q.c[0]*f,q.c[1]*f,q.c[2]*f);i++}
  for(;i<W.NL;i++){L[i].set(0,-99,0,1);C[i].set(0,0,0)}}
-function ambientFx(dt){const p=G.p;if(!p)return;for(const q of W.torches){if(Math.abs(q.x-p.x)+Math.abs(q.z-p.z)>32)continue;if(q.q){if(R()<dt*5)F.glow.add({x:q.x+rr(-1.3,1.3),y:rr(.3,2),z:q.z+rr(-1.3,1.3),vx:0,vy:rr(.5,1.6),vz:0,w:.3,c:q.c.map(v=>v*.8),l:1.4,thru:1})}else{if(R()<dt*20)F.glow.add({x:q.x+rr(-.2,.2),y:q.y-.1,z:q.z+rr(-.2,.2),vx:rr(-.3,.3),vy:rr(1.4,3),vz:rr(-.3,.3),w:rr(.7,1.3),h:rr(1,1.7),t:F.FX.FLAME,c:[1,.45,.1],a:.7,l:rr(.25,.5),gw:-.6,thru:1});if(R()<dt*3)F.glow.add({x:q.x,y:q.y,z:q.z,vx:rr(-1,1),vy:rr(2,4),vz:rr(-1,1),w:.16,c:[1,.6,.2],l:1.3,thru:1})}}
+function ambientFx(dt){const p=G.p;if(!p)return;for(const q of W.torches){if(Math.abs(q.x-p.x)+Math.abs(q.z-p.z)>32)continue;if(q.q){if(R()<dt*5)F.glow.add({x:q.x+rr(-1.3,1.3),y:rr(.3,2),z:q.z+rr(-1.3,1.3),vx:0,vy:rr(.5,1.6),vz:0,w:.3,c:q.c.map(v=>v*.8),l:1.4,thru:1})}else{if(R()<dt*20)F.glow.add({x:q.x+rr(-.2,.2),y:q.y*.86,z:q.z+rr(-.2,.2),vx:rr(-.3,.3),vy:rr(1.4,3),vz:rr(-.3,.3),w:rr(.5,.9),h:rr(.7,1.1),t:F.FX.FLAME,c:[1,.45,.1],a:.38,l:rr(.25,.5),gw:-.6,thru:1});if(R()<dt*3)F.glow.add({x:q.x,y:q.y,z:q.z,vx:rr(-1,1),vy:rr(2,4),vz:rr(-1,1),w:.16,c:[1,.6,.2],l:1.3,thru:1})}}
  if(R()<dt*9){const c=[[1,.7,.35],[.5,1,.55],[.55,.65,1],[.5,.4,1],[1,.25,.2],[.35,1,.75],[1,.5,.12]][Math.max(0,G.region)];F.glow.add({x:p.x+rr(-16,16),y:rr(.4,5),z:p.z+rr(-16,16),vx:rr(-.6,.6),vy:rr(-.1,.7),vz:rr(-.6,.6),w:rr(.12,.26),c,l:rr(2,4),fi:.3,thru:1})}
  if(R()<dt*2.4)F.dust.add({x:p.x+rr(-20,20),y:rr(.4,1.4),z:p.z+rr(-20,20),vx:rr(.3,1),vy:0,vz:rr(-.4,.4),w:rr(7,12),c:[.55,.6,.75],a:.13,t:F.FX.SMOKE,l:7,fi:.35,vr:.05,thru:1});
  for(const s of W.seals)if(!s.open&&hyp(s.x-p.x,s.z-p.z)<34)for(const c of s.cards){if(R()<dt*7)F.glow.add({x:c.x,y:rr(0,1),z:c.z,vx:0,vy:rr(2,5),vz:0,w:rr(.8,1.6),h:rr(2,4),c:[.55,.15,1],a:.5,l:.8,t:F.FX.FLAME,thru:1});if(R()<dt*1.2)F.floor.add({x:c.x,y:.08,z:c.z,w:2.6,t:5,c:[.6,.2,1],l:1,vr:1})}}
