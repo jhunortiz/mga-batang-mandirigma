@@ -29,7 +29,7 @@ const big=new Map();const grow=m=>{const k=m.k||1;if(k===1)return m;let g=big.ge
 // returns {canvas, meta, normals}
 export async function dress(h,eq,cols=0){
  const n=bodyName(h,eq),q=tier(eq.weapon),ht=tier(eq.helm);
- const [body,key,m0,nrm,wp,hm,hj]=await Promise.all([pic(`art/h/${n}.webp`),pic(`art/h/${n}_k.png`),js(`art/h/${n}.json`),pic(`art/h/${n}_n.webp`),q>=0?pic(`art/w/${h.id}${q}.webp`):null,ht>=0?pic(`art/w/helm${ht}.webp`):null,js('art/w/helm.json')]);
+ const [body,key,m0,nrm,wp,hm,hj]=await Promise.all([pic(`art/h/${n}.webp`),pic(`art/h/${n}_k.webp`),js(`art/h/${n}.json`),pic(`art/h/${n}_n.webp`),q>=0?pic(`art/w/${h.id}${q}.webp`):null,ht>=0?pic(`art/w/helm${ht}.webp`):null,js('art/w/helm.json')]);
  const m=grow(m0),z=m0.k||1,Q=cols||m.c,W=m.w*Q,H=m.h*m.r,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';if(hm)hm.brow=hj.brow[ht];
  const b=px(body,W,H,Q/m.c),k=px(key,W,H,Q/m.c).data,d=b.data,g=new ImageData(W,H),e=g.data,gl=lut(eq.gloves?RAMP[tier(eq.gloves)]:RAMP.cloth),bo=lut(eq.boots?RAMP[tier(eq.boots)]:RAMP.cloth),hb=lut(hexRamp(h.col));
  for(let i=0;i<k.length;i+=4){const id=k[i];if(id<40||id>200&&id<224)continue;const p=id<120?gl:id<200?bo:hb,v=p[k[i+1]];d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];if(id<120){e[i]=v[0];e[i+1]=v[1];e[i+2]=v[2];e[i+3]=d[i+3]}}
