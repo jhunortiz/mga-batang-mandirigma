@@ -16,7 +16,7 @@ export const tier=it=>it?Math.min(3,it.q):-1;
 export const bodyName=(h,eq)=>'h_'+h.id+Math.max(0,tier(eq.armor));
 export const lookKey=(h,eq)=>[h.id,...['armor','weapon','helm','gloves','boots'].map(k=>tier(eq[k]))].join();
 function weapon(x,f,img,wi,X,Y){if(f.x===undefined)return;const u=f.a+Math.PI/2;x.save();x.translate(X+f.x,Y+f.y);let H,w,oy=0,ox=0,flip=1;
- if(wi==='flask'){H=f.l*1.75;w=H*img.width/img.height;x.rotate(0);x.drawImage(img,Math.cos(f.a)*f.l*.35-w/2,Math.sin(f.a)*f.l*.35-H*.55,w,H);x.restore();return}
+ if(wi==='flask'){H=f.l*2.5;w=H*img.width/img.height;x.drawImage(img,Math.cos(f.a)*f.l*.62-w/2,Math.sin(f.a)*f.l*.62-H*.55,w,H);x.restore();return}
  x.rotate(u);const L=f.l+f.b;H=L*(wi==='sword'?1.12:1.04);w=H*img.width/img.height;
  if(wi==='sword'){const b=Math.max(f.b,f.l*.12);H=(f.l+b)*1.14;w=H*img.width/img.height*1.12;oy=b*1.05}
  else if(wi==='gun'){H=(f.l+Math.max(f.b,f.l*.2))*1.12;w=H*img.width/img.height;oy=H*.2;flip=Math.cos(f.a)>0?-1:1;ox=w*.12*flip}
@@ -40,7 +40,7 @@ export async function dress(h,eq,cols=0){
   // clear crumbs of hair and ribbon that are no longer joined to the hero
   const y1=Math.min(m.h,hy+hw|0),lab=new Uint8Array(m.w*y1);for(let q=0;q<lab.length;q++){if(lab[q]||!d[((Y+(q/m.w|0))*W+X+q%m.w)*4+3])continue;const st=[q],all=[];lab[q]=1;let low=false;while(st.length){const c=st.pop();all.push(c);if(c>=lab.length-m.w)low=true;for(const n of [c-1,c+1,c-m.w,c+m.w])if(n>=0&&n<lab.length&&!lab[n]&&d[((Y+(n/m.w|0))*W+X+n%m.w)*4+3]){lab[n]=1;st.push(n)}}if(!low&&all.length<500*z*z)for(const c of all)d[((Y+(c/m.w|0))*W+X+c%m.w)*4+3]=0}});
  const bc=document.createElement('canvas');bc.width=W;bc.height=H;bc.getContext('2d').putImageData(b,0,0);const gc=document.createElement('canvas');gc.width=W;gc.height=H;gc.getContext('2d').putImageData(g,0,0);
- m.f.forEach((f,i)=>{if(i%m.c>=Q)return;const X=i%m.c*m.w,Y=(i/m.c|0)*m.h,row=i/m.c|0,back=f.v!==undefined&&f.v<.6;x.save();x.beginPath();x.rect(X,Y,m.w,m.h);x.clip();
+ m.f.forEach((f,i)=>{if(i%m.c>=Q)return;const X=i%m.c*m.w,Y=(i/m.c|0)*m.h,row=i/m.c|0,back=h.wi!=='flask'&&f.v!==undefined&&f.v<.6;x.save();x.beginPath();x.rect(X,Y,m.w,m.h);x.clip();
   if(wp&&back)weapon(x,f,wp,h.wi,X,Y);x.drawImage(bc,X,Y,m.w,m.h,X,Y,m.w,m.h);if(hm)helmet(x,f,hm,row,X,Y);if(wp&&!back)weapon(x,f,wp,h.wi,X,Y);
   if(wp&&!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const e=Math.hypot(p[0]-f.x,p[1]-f.y);if(e<l){l=e;t=p}}const r=26*z;x.beginPath();x.rect(X+t[0]-r,Y+t[1]-r,r*2,r*2);x.clip();x.drawImage(gc,X,Y,m.w,m.h,X,Y,m.w,m.h)}
   x.restore()});
@@ -49,7 +49,7 @@ export async function dress(h,eq,cols=0){
   // the old painted weapon under the new one must not stay behind when the hand swings
   const bx=bc.getContext('2d',{willReadFrequently:true});for(let r=0;r<m.r;r++){const f=m.f[r*m.c];if(!wp||f.x===undefined)continue;const im=bx.getImageData(0,r*m.h,m.w,m.h),D=im.data,ca=Math.cos(f.a),sa=Math.sin(f.a),R=(h.wi==='sword'?17:12)*z,inS=(a,b)=>{const t=(a-f.x)*ca+(b-f.y)*sa;return Math.abs((b-f.y)*ca-(a-f.x)*sa)<R&&!f.g.some(p=>Math.hypot(p[0]-a,p[1]-b)<19*z)&&t>8*z};
    for(let b=0;b<m.h;b++)for(let a=0;a<m.w;a++){if(!D[(b*m.w+a)*4+3])continue;let e=a,all=true;while(e<m.w&&D[(b*m.w+e)*4+3]){if(!inS(e,b))all=false;e++}for(let c=a;c<e;c++){const j=(b*m.w+c)*4;if(all||inS(c,b)&&(c-a<9*z||e-c<9*z)&&Math.max(D[j],D[j+1],D[j+2])<62)D[j+3]=0}a=e}bx.putImageData(im,0,r*m.h)}
-  for(let r=0;r<m.r;r++){const f=m.f[r*m.c],Y=r*m.h,back=f.v!==undefined&&f.v<.6;y.save();y.beginPath();y.rect(0,Y,m.w,m.h);y.clip();y.drawImage(bc,0,Y,m.w,m.h,0,Y,m.w,m.h);if(hm)helmet(y,f,hm,r,0,Y);y.restore();if(!wp)continue;
+  for(let r=0;r<m.r;r++){const f=m.f[r*m.c],Y=r*m.h,back=h.wi!=='flask'&&f.v!==undefined&&f.v<.6;y.save();y.beginPath();y.rect(0,Y,m.w,m.h);y.clip();y.drawImage(bc,0,Y,m.w,m.h,0,Y,m.w,m.h);if(hm)helmet(y,f,hm,r,0,Y);y.restore();if(!wp)continue;
   y.save();y.beginPath();y.rect(m.w,Y,m.w,m.h);y.clip();weapon(y,f,wp,h.wi,m.w,Y);if(!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const e=Math.hypot(p[0]-f.x,p[1]-f.y);if(e<l){l=e;t=p}}y.beginPath();y.rect(m.w+t[0]-26*z,Y+t[1]-26*z,52*z,52*z);y.clip();y.drawImage(gc,0,Y,m.w,m.h,m.w,Y,m.w,m.h)}y.restore()}
   // third column: one clean leg for the side view, standing on the sole line in the middle of the cell
   const L=m0.rig[2]&&m0.rig[2].leg;if(L){const G=(m0.h-m0.foot)*z,cx=m.w*2+m.w/2,Y=2*m.h,dx=cx-(m.w*2+L.x*z),e=L.s[L.s.length-1][0]-2,dy=G-e*z,hy=G-m0.idle*.98*.36*z,top=L.s[0][0]*z+dy,w=L.w*z*.94;

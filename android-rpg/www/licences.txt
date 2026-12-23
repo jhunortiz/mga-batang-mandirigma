@@ -65,5 +65,5 @@ Light textures by RPicster, CC0 1.0: github.com/RPicster/Godot-particle-and-vfx-
 
 three.js, MIT licence, copyright three.js authors.
 
-Rain, sea, cave and creaking sounds, the anvil and the cloth sound: Meta Open Sound, oculus-audio-pack, CC0 1.0
+Screams of the spirits, rain, sea, cave and creaking sounds, the anvil and the cloth sound: Meta Open Sound, oculus-audio-pack, CC0 1.0
 https://github.com/facebookincubator/Meta-open-sound

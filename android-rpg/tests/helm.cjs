@@ -1,0 +1,4 @@
+// helm.cjs <tier>: every hero in full gear, five views, standing / throwing arm up / lunge
+const L=require(__dirname+'/lib.cjs');(async()=>{const t=+process.argv[2]||1,{b,p}=await L.open(400,300);
+const r=await p.evaluate(async t=>{await go(4,3,9,20);const o=document.createElement('canvas');o.width=1920;o.height=2000;const X=o.getContext('2d');X.fillStyle='#75876c';X.fillRect(0,0,1920,2000);for(let n=0;n<8;n++){const h=DBG.HEROES[n],eq={};for(const s of ['weapon','helm','armor','gloves','boots']){eq[s]=DBG.makeItem(h,20,t,s);eq[s].q=t}const d=await DBG.dress(h,eq);const [w,H]=d.cell;[0,3,4].forEach((c,k)=>{for(let r=0;r<5;r++)X.drawImage(d.canvas,c*w+w*.14,r*H+H*.04,w*.72,H*.9,(n%4)*480+k*160,(n>>2)*1000+r*200,160,200)})}return o.toDataURL('image/jpeg',.9)},t);
+require('fs').writeFileSync('/tmp/helm'+t+'.jpg',Buffer.from(r.split(',')[1],'base64'));await b.close()})()
