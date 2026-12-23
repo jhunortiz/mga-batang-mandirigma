@@ -46,10 +46,16 @@ def var(name,g,n=3,**k):
 crack=lambda d=.03:f(noise(d),1500,9000)*env(d,.0006,170)
 wet=lambda i,d=.35:f(noise(d),300,3200)*np.repeat(R.uniform(0,1,int(d*SR/420)+1)**2.2,420)[:int(d*SR)]*env(d,.004,9) # torn, dripping flesh
 # steps on earth and leaves, stone, water, cinders
-var('s_grass',lambda i:mix((ki('footstep_grass',i),1,0),(f(ki('footstep_snow',i),500),.35,.01),(boomy(.09,150,75,45),.35,0)),5,wet=.05)
-var('s_stone',lambda i:mix((ki('footstep_concrete',i),1,0),(crack(),.25,0),(boomy(.08,190,90,50),.3,0)),5,tail=.7,wet=.3)
-var('s_water',lambda i:mix((sweep(.34,500,2600+R.uniform(0,900),1.,.35),1,0),(f(noise(.3),900,5000)*np.repeat(R.uniform(0,1,60)**3,221)[:int(.3*SR)]*env(.3,.03,9),.6,.03),(ki('footstep_grass',i),.4,0)),4,wet=.1)
-var('s_ash',lambda i:mix((ki('footstep_snow',i),1,0),(ki('footstep_concrete',i),.5,0)),5,wet=.1)
+# The player hears these three times a second: a soft, dark pat with a slow start, no clicks, no distortion, nothing sharp above 1 kHz.
+def soft(name,g,n=5,hi=900,d=.17):
+    for i in range(n):
+        x=g(i);x=np.pad(x,(0,max(0,int(d*SR)-len(x))))[:int(d*SR)];p=max(0,int(np.abs(x).argmax())-int(.03*SR));x=np.pad(x[p:],(0,p))
+        x=f(f(x,110,hi,2),None,hi*1.3,2);t=t_(d)[:len(x)];x=x*np.sin(np.minimum(t/.022,1)*np.pi/2)**2*np.exp(-t*15)*np.minimum((d-t)/.04,1);D[f'{name}{i+1}']=nm(x)*.5
+pad_=lambda:boomy(.12,170,105,30)
+soft('s_grass',lambda i:mix((ki('footstep_snow',i),1,0),(ki('footstep_grass',i),.4,0),(pad_(),.3,.004)))
+soft('s_stone',lambda i:mix((ki('footstep_snow',i),.8,0),(ki('footstep_concrete',i),.35,0),(pad_(),.45,.004)),hi=800)
+soft('s_water',lambda i:mix((sweep(.2,350,900,1.,.35),1,0),(ki('footstep_snow',i),.4,0)),4,hi=1100,d=.2)
+soft('s_ash',lambda i:mix((ki('footstep_snow',i),1,0),(pad_(),.3,.004)),hi=850)
 # blades
 var('swing',lambda i:mix((sweep(.3,500,[3300,4100,2900][i],1.1,.42),1,0),(sweep(.24,1800,7800,1.6,.45),.45,.02),(ring(.4,[1180,1420,990][i],11),.07,.08)),3,wet=.08)
 var('swingbig',lambda i:mix((sweep(.46,300,[2500,2900][i],1.,.45),1,0),(sweep(.36,1500,6500,1.5,.5),.5,.04),(ring(.7,[820,930][i],6),.13,.14),(kr('drawKnife2'),.25,.05)),2,wet=.14)

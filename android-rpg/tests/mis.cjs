@@ -1,0 +1,10 @@
+// mission screens and one whole mission: kills, three objects, king, cage, result. mis.cjs <out>
+const L=require(__dirname+'/lib.cjs');const out=process.argv[2]||'mis';(async()=>{const {b,p,S}=await L.open(1000,460);const n=[],s=async k=>{await p.waitForTimeout(500);await S(out+k);n.push(out+k)};
+await p.evaluate(async()=>{await go(0,-34,33,20);DBG.G.paused=false;ff(40)});await s(0);
+const r=await p.evaluate(async()=>{const {G,Gm,W}=DBG,log=[];DBG.close();const near=async o=>{G.p.x=o.x+1.9;G.p.z=o.z+1.6;G.p.inv=99;G.paused=false;ff(6)};for(const o of W.relics.filter(o=>o.m===1)){await near(o);log.push(G.near&&G.near.t);if(G.near&&G.near.t==='relic')Gm.useRelic(o);ff(30)}Gm.ms(1).k=14;return log});await p.evaluate(()=>{DBG.G.camx=DBG.G.p.x;DBG.G.camz=DBG.G.p.z;shot()});await s(1);
+const r2=await p.evaluate(async()=>{const {G,Gm,W}=DBG,log=[];const o=W.cages.find(c=>c.m===1);G.p.x=-92;G.p.z=78;G.p.inv=99;G.camx=G.p.x;G.camz=G.p.z;ff(10);await new Promise(r=>setTimeout(r,1500));ff(30);const e=G.foes.find(e=>e.boss);log.push(!!e);if(e){e.hp=1;G.p.x=e.x+2;G.p.z=e.z+2;for(let i=0;i<80&&!e.dead;i++){G.atk=true;ff(3)}G.atk=false;ff(6);log.push(!!e.dead)}G.camx=G.p.x;G.camz=G.p.z;ff(4);shot();return log});await s(2);
+const r3=await p.evaluate(async()=>{const {G,Gm,W}=DBG,log=[];const o=W.cages.find(c=>c.m===1);G.p.x=o.x+1.6;G.p.z=o.z+2.4;G.camx=G.p.x;G.camz=G.p.z;ff(50);log.push(G.near&&G.near.l);shot();return log});await s(3);
+await p.evaluate(()=>{DBG.Gm.useCage(DBG.G.near.o);ff(40)});await s(4);await p.evaluate(()=>{document.querySelector('.dlg .btn').click();ff(30)});await s(5);
+const r4=await p.evaluate(()=>{const {G,Gm}=DBG;const d=Gm.ms(1).d,q=[...document.querySelectorAll('.win .btn')].map(b=>b.click()).length;DBG.missions();return[d,q,Gm.saved(),G.npc.length]});await s(6);
+await p.evaluate(()=>{DBG.close();DBG.Gm.travel(0);DBG.G.p.x=1;DBG.G.p.z=3;for(const i of [0,2,3,4,5,6,7,8]){DBG.Gm.ms(i).r=1}DBG.Gm.save()});await p.evaluate(async()=>{await go(0,0,0);DBG.G.paused=false;ff(20);shot()});await s(7);
+console.log(JSON.stringify([r,r2,r3,r4]));L.grid(n,out);await b.close()})()

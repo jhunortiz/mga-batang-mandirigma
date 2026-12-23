@@ -4,7 +4,7 @@ let C,master,sfx,mus,vox,buf={},wait={},last={},live=[],vo=null,duck=1,amb=null,
 export const vol={sfx:1,mus:.8,on:true};
 // name -> [file stem, how many versions, loudness]
 const V={swing:['swing',3,.75],swingbig:['swingbig',2,.85],cut:['cut',4,.9],thud:['thud',4,.9],crit:['crit',3,1],gore:['gore',3,.95],bonehit:['bonehit',3,1],clash:['clash',3,.8],arrow:['arrow',3,.8],sling:['sling',3,.8],gun:['gun',3,.85],spell:['spell',3,.6],boom:['boom',3,.9],blast:['blast',3,.75],bolt:['bolt',3,.85],smash:['smash',2,1],
- s_grass:['s_grass',5,.62],s_stone:['s_stone',5,.95],s_water:['s_water',4,.4],s_ash:['s_ash',5,.65]};
+ s_grass:['s_grass',5,.2],s_stone:['s_stone',5,.2],s_water:['s_water',4,.18],s_ash:['s_ash',5,.2]};
 const ONE=['shield','heal','cast','dash','meteor','orb','portal','coin','coins','equip','chest','click','glass1','glass2','d_small','d_beast','d_big','d_ghost','d_zombie','d_boss','a_beast','a_big','a_small','a_zombie','a_ghost','p_beast','p_zombie','gatk','ghurt','gdie','growl1','growl2','growl3','fgroan','zgroan','scream','whisper','laugh','power','legend','levelup','victory','loss','chains','organ'];
 const LOUD={gatk:1.6,ghurt:1.6,gdie:1.5,growl2:1.3,zgroan:1.2,power:1.2,levelup:1.3,chains:1.4,organ:1.4,scream:.6,shield:.8,heal:.7,meteor:.7,portal:.7,orb:.6,cast:.65,dash:.7};
 const files=()=>[...Object.values(V).flatMap(([s,n])=>Array.from({length:n},(_,i)=>s+(i+1))),...ONE];
@@ -35,7 +35,7 @@ export const stopVoice=()=>{if(vo){try{vo.s.stop()}catch(e){}vo=null;duck=1;if(m
 const level=()=>vol.on?vol.mus*.62*duck:0,ramp=()=>mus.gain.setTargetAtTime(level(),C.currentTime,.25);
 export function setVol(){if(!C)return;sfx.gain.value=vox.gain.value=vol.on?vol.sfx:0;ramp()}
 // ---------- music: one tune for the land, one for the fight on top of it. Both loop without a seam and only their volume changes.
-const LAND=['m_village','m_wild','m_wild','m_dark','m_dark','m_wild','m_ember'];
+const LAND=['m_village','m_wild','m_wild','m_dark','m_dark','m_wild','m_ember','m_wild','m_wild','m_dark'];
 function loop(n,g){const o={n,g:0,node:null,s:null};o.to=v=>{o.g=v;if(o.node)o.node.gain.setTargetAtTime(v,C.currentTime,v?.5:.9)};load(n).then(b=>{if(!b||o.dead)return;const s=o.s=C.createBufferSource();o.node=C.createGain();o.node.gain.value=0;s.buffer=b;s.loop=true;if(n[1]==='_'){s.loopStart=.25;s.loopEnd=b.duration-.25}s.connect(o.node);o.node.connect(mus);s.start(0,s.loopStart);o.to(o.g)});o.to(g);
  o.end=()=>{o.dead=1;if(!o.s)return;o.node.gain.setTargetAtTime(0,C.currentTime,.7);const s=o.s,k=o.node;s.stop(C.currentTime+4);s.onended=()=>k.disconnect()};return o}
 let fight=0;

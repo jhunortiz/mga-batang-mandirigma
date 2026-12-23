@@ -4,10 +4,11 @@ import sys,os,glob,shutil,io
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 src,dst=sys.argv[1:3]
-Q={'h':70,'m':78,'props.webp':78,'g':78}
+Q={'h':60,'i':76,'w':78,'s':78,'m':70,'props.webp':72,'g':72}
+NRM=68 # the soft light maps (_n)
 def one(f):
-    r=os.path.relpath(f,src);k=r.split('/')[1];q=Q.get(k)
-    if q is None or r.endswith(('_n.webp','_k.webp')):return 0
+    r=os.path.relpath(f,src);k=r.split('/')[1];q=NRM if r.endswith('_n.webp') else Q.get(k)
+    if q is None or r.endswith('_k.webp'):return 0
     b=io.BytesIO();Image.open(f).convert('RGBA').save(b,'WEBP',quality=q,method=6,alpha_quality=92);n=os.path.getsize(f)-len(b.getvalue())
     if n<=0:return 0
     open(f'{dst}/{r}','wb').write(b.getvalue());return n

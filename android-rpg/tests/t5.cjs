@@ -1,4 +1,4 @@
-const L=require('/tmp/lib.cjs');(async()=>{const {b,p,S}=await L.open(915,412,{hasTouch:true,isMobile:true});
+const L=require('./lib.cjs');(async()=>{const {b,p,S}=await L.open(915,412,{hasTouch:true,isMobile:true});
 await p.waitForTimeout(500);await S('z0');await p.tap('.kid:nth-child(3)');await p.waitForTimeout(500);console.log('selected',await p.textContent('#who h1'));await p.tap('#who .btn');await p.waitForSelector('.intro',{timeout:15000});await p.waitForTimeout(600);await S('z1');await p.tap('.intro .btn');await p.waitForTimeout(300);
 const c=await p.context().newCDPSession(p),T=(t,pts)=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});const pos=()=>p.evaluate(()=>[DBG.G.p.x.toFixed(1),DBG.G.p.z.toFixed(1),DBG.G.atk]);
 console.log('start',await pos());await T('touchStart',[[120,320,1]]);await T('touchMove',[[120,260,1]]);await p.evaluate(()=>ff(12));console.log('stick',await pos());await T('touchStart',[[120,260,1],[830,340,2]]);await p.evaluate(()=>ff(6));console.log('stick+attack',await pos());await T('touchEnd',[]);console.log('released',await pos(),await p.evaluate(()=>DBG.G.joy));

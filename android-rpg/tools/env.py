@@ -3,7 +3,7 @@ import sys,json,os
 src=open(__file__.rsplit('/',1)[0]+'/hero.py').read().replace("main(*sys.argv[1:6])","");exec(src)
 RAW,OUT=sys.argv[1:3];RAW=RAW.replace('raw2','raw3')
 S={'p_a':(3,4,'balete dead palm bush rock hut well cart torch stall crates log'),'p_b':(3,4,'graves angel tomb fence pillar broken idol coffin brazier skulls crystal portal'),
-'p_c':(3,4,'mangrove reeds lotus boat ribs shack coral spire vent obsidian burnt eidol'),'p_d':(4,6,' '.join('b%d'%i for i in range(24)))}
+'p_c':(3,4,'mangrove reeds lotus boat ribs shack coral spire vent obsidian burnt eidol'),'p_e':(3,4,'rice bale scare wall wreck anchor cpalm beacon shroom etree bloom arch'),'p_d':(4,6,' '.join('b%d'%i for i in range(24)))}
 def cells(p,R,C):
     # parts of one picture (flames, sparks) may be loose, so take the cell: every blob goes to the cell that holds its centre.
     # works on the sharp copy (raw3, three times as large, see tools/up.py): its paper is clean white, also between leaves and twigs
@@ -17,6 +17,15 @@ def cells(p,R,C):
         for c in range(C):
             q=np.isin(L,cell.get((r,c),[]));ys,xs=np.where(q)
             if len(ys):yield r*C+c,a[ys.min():ys.max()+1,xs.min():xs.max()+1],q[ys.min():ys.max()+1,xs.min():xs.max()+1]
+def peel(rgb,m,t=168,n=60):
+    # pale glow painted around lights: take away what is light and touches the outside
+    j=rgb.astype(np.int16);g=(j.min(2)>t)&m;o=~m;
+    for _ in range(n):
+        q=nd.binary_dilation(o)&g
+        if not q.any():break
+        o|=q;g&=~q
+    return nd.binary_opening(~o&m,iterations=2)
+if __name__!='__main__':S={}
 P=[]
 for f,(R,C,names) in S.items():
     p=f'{RAW}/{f}.png';names=names.split()
@@ -24,8 +33,11 @@ for f,(R,C,names) in S.items():
     n=0
     for i,rgb,m in cells(p,R,C):
         n+=1;pad=4
-        if names[i] in('balete','mangrove','dead','bush'): # pale slits of paper left between leaves and roots
+        if f=='p_e':m=peel(rgb,m,150 if names[i] in('shroom','etree') else 175)
+        if names[i] in('balete','mangrove','dead','bush','rice','scare','anchor','wreck','arch','bloom'): # pale slits of paper left between leaves and roots
             j=rgb.astype(np.int16);g=nd.binary_dilation((j.min(2)>150)&(j.max(2)-j.min(2)<34),iterations=1)&(j.min(2)>110);l,k0=nd.label(g);z=np.bincount(l.ravel());bad=z>60;bad[0]=False;m=m&~bad[l]
+        if names[i]=='shroom':
+            j=rgb.astype(np.int16);g=nd.binary_opening((j[...,0]>165)&(j.min(2)>165),iterations=3);l,k0=nd.label(g);z=np.bincount(l.ravel());bad=z>900;bad[0]=False;m=m&~nd.binary_dilation(bad[l],iterations=5)
         if names[i] in('hut','cart','crates','stall'): # the painted grey floor shadow; the game draws its own
             j=rgb.astype(np.int16);g=(j.min(2)>105)&(j.max(2)-j.min(2)<16);g[:int(len(g)*.72)]=False;g=nd.binary_dilation(nd.binary_opening(g,iterations=3),iterations=5)&(j.max(2)-j.min(2)<24)&(j.min(2)>70);m=nd.binary_opening(m&~g,iterations=2)
         m=np.pad(m,pad);rgb=np.pad(rgb,((pad,pad),(pad,pad),(0,0)),mode='edge');inn=nd.binary_erosion(m);ix=nd.distance_transform_edt(~inn,return_distances=False,return_indices=True);z=rgb[ix[0],ix[1]]
