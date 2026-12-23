@@ -1,7 +1,7 @@
 // Rain and thunder. One mesh of thin streaks that follows the hero; everything moves on the graphics chip.
 import * as T from 'three';
 import * as F from './fx.js';
-const N=760,B=34,WET=[0,0,1,0,0,.75,0,0,.6,0,.35,0,0];let M=null,k=0,bolt=8;
+const N=1300,B=48,WET=[0,0,1,0,0,.75,0,0,.6,0,.35,0,0];let M=null,k=0,bolt=8;
 export function weather(scene,cam,uT,p,region,dt,amb,sound,quality){const to=quality?WET[Math.max(0,region)]||0:0;k+=(to-k)*Math.min(1,dt*.6);
  if(!M){if(k<.02)return;const P=[],A=[],I=[];for(let i=0;i<N;i++){const x=Math.random()*B,y=Math.random()*18,z=Math.random()*B,s=.75+Math.random()*.6;for(const [a,b] of [[-1,0],[1,0],[1,1],[-1,1]]){P.push(x,y,z);A.push(a,b,s)}const b=i*4;I.push(b,b+1,b+2,b,b+2,b+3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('q',new T.Float32BufferAttribute(A,3));g.setIndex(I);

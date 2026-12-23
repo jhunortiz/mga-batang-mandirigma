@@ -104,3 +104,5 @@ h1,h2,h3{font-family:Title,serif;font-weight:400;line-height:1}
 #pty{position:absolute;right:calc(1.6vw + var(--u)*17.4);top:2.4vh;width:calc(var(--u)*10.6);display:flex;flex-direction:column;gap:calc(var(--u)*.45);text-shadow:0 1px 3px #000,0 0 4px #000}#pty div{line-height:1;font-size:calc(var(--u)*1.75)}#pty b{color:var(--c)}#pty u{display:block;height:calc(var(--u)*.75);background:#000b;margin-top:2px;border:1px solid #0008}#pty i{display:block;height:100%;background:linear-gradient(#ff5a45,#a3150f)}#pty .dn b{color:#ff6a5a}#pty p{font-size:calc(var(--u)*1.7);line-height:1.1;font-weight:800}
 .co #card{top:calc(2.4vh + var(--u)*11.4)}#tl .live{color:#7dff9a}
 .fall{background:radial-gradient(#0000 30%,#2a0304d0)!important;place-items:start center!important}.fall>div{text-align:center;margin-top:9vh;text-shadow:0 2px 8px #000,0 0 4px #000}.fall h1{font-size:9vh;color:#ff5a45}.fall p{margin:.4em 0 .8em;font-size:1.15em}
+/* a little smaller than before, so more of the land is seen */
+#hud{--u:min(.86vw,1.64vh)}
