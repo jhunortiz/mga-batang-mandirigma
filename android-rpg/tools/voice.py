@@ -29,25 +29,28 @@ L={
 'legend':(9,.9,"A legendary treasure."),
 'dead':(9,.8,"You have fallen."),
 # missions: the storyteller opens each map, the captive thanks the hero (m0-m9, r0-r9 read their text from src/data.js)
-'intro4':(9,.88,"Ten of our people sit in iron cages, one in every cursed land. Find them. Bring them home."),
+'intro4':(9,.88,"Thirteen of our people sit in iron cages, one in every cursed land. Find them. Bring them home."),
 'b_tikb':(5,.76,"You are lost, child. You were lost the moment you saw me."),
 'b_kapi':(6,.74,"All hands on deck! We have a new sailor."),
 'b_mang':(2,.74,"Such small bones. They will make a lovely crown."),
+'b_tikt':(1,.74,"Tik. Tik. Tik. Do you hear me, child? Then it is already too late."),
+'b_cent':(5,.74,"Run, little foal. I like it better when they run."),
+'b_pugo':(9,.66,"I have no head. I will take yours."),
 'done':(9,.9,"Mission complete."),
-'win0':(10,.92,"Look at them. All ten are home, and the moons are back in the sky. Eat with us tonight, little warrior."),
+'win0':(10,.92,"Look at them. Everyone is home, and the moons are back in the sky. Eat with us tonight, little warrior."),
 }
 import re
-src=open('/home/user/rpg/src/data.js').read();M=re.findall(r"v:'(m\d)',say:'(.*?)',.*?v2:'(r\d)',thx:'(.*?)',give",src,re.S);assert len(M)==10
-WHO=dict(r0=(4,1.05),r1=(10,.84),r2=(3,.92),r3=(6,.86),r4=(5,1.02),r5=(8,1.02),r6=(7,.9),r7=(5,.86),r8=(1,.9),r9=(0,.84))
+src=open('/home/user/rpg/src/data.js').read();M=re.findall(r"v:'(m\d+)',say:'(.*?)',.*?v2:'(r\d+)',thx:'(.*?)',give",src,re.S);assert len(M)==13
+WHO=dict(r0=(4,1.05),r1=(10,.84),r2=(3,.92),r3=(6,.86),r4=(5,1.02),r5=(8,1.02),r6=(7,.9),r7=(5,.86),r8=(1,.9),r9=(0,.84),r10=(8,.88),r11=(5,1.0),r12=(10,.94))
 for a,x,b,y in M:L[a]=(9,.92,x);L[b]=(*WHO[b],y)
-Q=re.findall(r"by:(\d).*?say:'(.*?)'\}",open('/home/user/rpg/src/sidedata.js').read());assert len(Q)==27
+Q=re.findall(r"by:(\d).*?say:'(.*?)'\}",open('/home/user/rpg/src/sidedata.js').read());assert len(Q)==36
 BY=[(10,.92),(5,.95),(7,.92),(8,.95),(6,1.0)]
 for i,(b,x) in enumerate(Q):L[f'q{i}']=(*BY[int(b)],x)
 t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=D+'model.onnx',voices=D+'voices.bin',tokens=D+'tokens.txt',data_dir=D+'espeak-ng-data'),num_threads=4)))
-FX={'r0':'asetrate=28800,aresample=24000,atempo=.88','r5':'asetrate=27600,aresample=24000,atempo=.9,aecho=.8:.6:60:.15','r7':'asetrate=22000,aresample=24000','r9':'aecho=.8:.8:80|160:.3|.2','b_tikb':'asetrate=17760,aresample=24000,aecho=.8:.7:50|100:.4|.25,bass=g=7','b_kapi':'asetrate=18700,aresample=24000,aecho=.8:.8:35|70|130:.45|.35|.2,highpass=f=120','b_mang':'asetrate=19700,aresample=24000,aecho=.8:.8:70|150:.4|.3','b_siyo':'asetrate=17760,aresample=24000,aecho=.8:.8:30|60|120:.5|.4|.3,lowpass=f=2600,bass=g=6','b_higa':'asetrate=15120,aresample=24000,aecho=.8:.8:70|140:.5|.35,bass=g=10','b_kapre':'asetrate=17280,aresample=24000,aecho=.8:.7:60|110:.4|.25,bass=g=8','b_baku':'asetrate=15840,aresample=24000,aecho=.8:.8:50|90|170:.5|.35|.2,bass=g=9','b_batibat':'asetrate=17760,aresample=24000,aecho=.8:.7:70|130:.4|.3,bass=g=5','b_lady':'aecho=.8:.85:90|180|320:.5|.35|.25,highpass=f=220','b_mana':'asetrate=20640,aresample=24000,aecho=.8:.8:40|75:.5|.35'}
+FX={'b_tikt':'asetrate=19400,aresample=24000,aecho=.8:.85:60|130|240:.45|.35|.2,highpass=f=170','b_cent':'asetrate=18600,aresample=24000,aecho=.8:.7:60|120:.4|.25,bass=g=6','b_pugo':'asetrate=14900,aresample=24000,aecho=.8:.8:45|95|180:.5|.35|.25,bass=g=9','r0':'asetrate=28800,aresample=24000,atempo=.88','r5':'asetrate=27600,aresample=24000,atempo=.9,aecho=.8:.6:60:.15','r7':'asetrate=22000,aresample=24000','r9':'aecho=.8:.8:80|160:.3|.2','b_tikb':'asetrate=17760,aresample=24000,aecho=.8:.7:50|100:.4|.25,bass=g=7','b_kapi':'asetrate=18700,aresample=24000,aecho=.8:.8:35|70|130:.45|.35|.2,highpass=f=120','b_mang':'asetrate=19700,aresample=24000,aecho=.8:.8:70|150:.4|.3','b_siyo':'asetrate=17760,aresample=24000,aecho=.8:.8:30|60|120:.5|.4|.3,lowpass=f=2600,bass=g=6','b_higa':'asetrate=15120,aresample=24000,aecho=.8:.8:70|140:.5|.35,bass=g=10','b_kapre':'asetrate=17280,aresample=24000,aecho=.8:.7:60|110:.4|.25,bass=g=8','b_baku':'asetrate=15840,aresample=24000,aecho=.8:.8:50|90|170:.5|.35|.2,bass=g=9','b_batibat':'asetrate=17760,aresample=24000,aecho=.8:.7:70|130:.4|.3,bass=g=5','b_lady':'aecho=.8:.85:90|180|320:.5|.35|.25,highpass=f=220','b_mana':'asetrate=20640,aresample=24000,aecho=.8:.8:40|75:.5|.35'}
 for k,(s,v,x) in L.items():
     if os.path.exists(O+'v_'+k+'.ogg') and os.path.getsize(O+'v_'+k+'.ogg')>3000: continue
     a=t.generate(x,sid=s,speed=v);w=f'/tmp/k/{k}.wav';sf.write(w,a.samples,a.sample_rate)
     f=FX.get(k,'aecho=.8:.6:45:.16' if s==9 else 'anull')
-    subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-af',f+',loudnorm=I=-16','-ar','32000','-c:a','libvorbis','-q:a','1' if k[0] in 'mrq' and k[1:].isdigit() else '3',O+'v_'+k+'.ogg'],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-af',f+',loudnorm=I=-16',*(['-ar','48000','-c:a','libopus','-b:a','28k'] if k[0] in 'mrq' and k[1:].isdigit() else ['-ar','32000','-c:a','libvorbis','-q:a','2']),O+'v_'+k+'.ogg'],check=True)
     print(k,round(len(a.samples)/a.sample_rate,1),flush=True)

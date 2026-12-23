@@ -100,7 +100,7 @@ export class Card{constructor(scene,tx,meta,h,nm,rig){this.meta=meta;const GE=ri
   if(vol>.5){vec3 n=texture2D(nm,nu).xyz*2.-1.;n.x*=sign(f.z);n=normalize(n);float k=max(0.,dot(n,ld)),s=pow(max(0.,dot(n,normalize(ld+vec3(0.,0.,1.)))),18.),r=pow(1.-max(0.,n.z),2.2);
    o=b*(am*(.72+.28*n.y+.18*n.z)+lt*(.28+.72*k))+b*lt*s*.35+b*r*vec3(.2,.2,.32)*max(0.,.35-n.x*ld.x);o*=.72+.3*smoothstep(0.,.5,vQ.y);}
   else o=b*(am+lt);
-  o=tone(o*1.1);o+=rim*smoothstep(.95,.4,c.a)*.55+rim*.1*g;o=mix(o,vec3(1.,.93,.85),fl*.62);if(d<.09&&ds>0.)o=vec3(1.6,.55,.12);gl_FragColor=vec4(o,smoothstep(.35,.7,c.a)*al);}`}));
+  o=tone(o*1.1);o+=rim*smoothstep(.95,.4,c.a)*.55+rim*.1*g;o=mix(o,vec3(1.,.93,.85),fl*.62);if(d<.09&&ds>0.)o=mix(vec3(1.6,.55,.12),rim*2.4,step(.55,rim.b));gl_FragColor=vec4(o,smoothstep(.35,.7,c.a)*al);}`}));
   this.m.rotation.order='YXZ';this.m.rotation.y=YAW;this.m.renderOrder=5;this.m.frustumCulled=true;scene.add(this.m);
   this.s=new T.Mesh(GE,new T.ShaderMaterial({uniforms:{...this.u,b:{value:new T.Vector4()},z:{value:new T.Vector2(1,1)}},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:`varying vec2 vU,vQ;uniform vec4 f,b,sd;uniform vec2 z;${vh}void main(){vQ=uv;vU=f.xy+uv*f.zw;vec3 P=bend(position);vec2 r=vec2(${RX.toFixed(4)},${RZ.toFixed(4)});vec2 p=b.xy+r*P.x*z.x+sd.xy*(P.y-b.w)*z.y;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.07,p.y,1.);}`,
   fragmentShader:`precision highp float;uniform sampler2D map;uniform vec4 sd,f;uniform float ds;varying vec2 vU,vQ;${FR}${fh}void main(){vec2 nu;float a=drawn(map,vU,f,nu).a;if(a<.3||h(vQ)<ds*1.1)discard;gl_FragColor=vec4(0.,0.,.015,sd.w*(1.-vQ.y*.75));}`}));

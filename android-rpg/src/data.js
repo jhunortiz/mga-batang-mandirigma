@@ -35,6 +35,11 @@ export const MON={
  bungisngis:{n:'Bungisngis',h:5,hp:150,dmg:22,sp:2.9,ai:'slam',r:1.4,xp:40,snd:'laugh',blood:'#6a0c0c'},
  kapitan:{n:'Drowned Captain',h:4.4,hp:200,dmg:22,sp:3.2,ai:'melee',r:1,xp:60,snd:'bonehit',blood:'#7a1010'},
  mangkukulam:{n:'Mangkukulam',h:4.6,hp:190,dmg:21,sp:2.8,ai:'cast',r:1.1,xp:60,snd:'laugh',blood:'#5a0a4a'},
+ tiktik:{n:'Tiktik',h:3.9,hp:86,dmg:18,sp:5.4,ai:'leap',r:1,xp:30,snd:'scream',blood:'#8a0610'},
+ busaw:{n:'Busaw',h:3.4,hp:98,dmg:17,sp:3.8,ai:'melee',r:.9,xp:27,snd:'zgroan',blood:'#5a1408'},
+ centaur:{n:'Centaur',h:5.1,hp:135,dmg:22,sp:5.2,ai:'charge',r:1.3,xp:44,snd:'growl3',blood:'#960a0a'},
+ nuno:{n:'Nuno sa Punso',h:2.5,hp:78,dmg:20,sp:2.8,ai:'cast',r:.7,xp:36,snd:'laugh',blood:'#6a1010'},
+ pugot:{n:'Pugot',h:5.2,hp:240,dmg:28,sp:2.7,ai:'slam',r:1.5,xp:66,snd:'gatk',blood:'#8e0606'},
  bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#96061c'}};
 
 // World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
@@ -48,7 +53,10 @@ export const REG=[
  {n:'Mount of Embers',amb:[.46,.32,.28],fog:[.17,.05,.02],lv:15,mus:2,m:['santelmo','sigbin','santelmo','tikbalang','kapre'],pr:['spire','burnt','obsidian','vent','spire','burnt'],el:'santelmo'},
  {n:'The Weeping Terraces',amb:[.47,.42,.34],fog:[.12,.09,.045],lv:3,mus:1,m:['bangkay','tiyanak','aswang','bungisngis','bangkay'],pr:['rice','scare','rice','wall','bush','rice','bale','dead'],el:'bungisngis'},
  {n:'Coast of Broken Ships',amb:[.33,.42,.47],fog:[.035,.085,.11],lv:7,mus:1,m:['kalansay','siyokoy','bangkay','sigbin','kalansay'],pr:['cpalm','anchor','wreck','coral','ribs','cpalm','boat','crates'],el:'siyokoy'},
- {n:'Grove of the Engkanto',amb:[.36,.36,.52],fog:[.07,.04,.15],lv:10,mus:1,m:['tiyanak','whitelady','sigbin','bungisngis','aswang'],pr:['etree','shroom','bloom','shroom','arch','bloom','rock'],el:'whitelady'}];
+ {n:'Grove of the Engkanto',amb:[.36,.36,.52],fog:[.07,.04,.15],lv:10,mus:1,m:['tiyanak','whitelady','sigbin','bungisngis','aswang'],pr:['etree','shroom','bloom','shroom','arch','bloom','rock'],el:'whitelady'},
+ {n:'Barrio of the Tiktik',amb:[.33,.36,.46],fog:[.05,.055,.10],lv:11,mus:2,m:['tiktik','busaw','busaw','tiktik','whitelady'],pr:['nipa','bamboo','bamboo','altar','dead','fence','jars','bush'],el:'tiktik'},
+ {n:'Plains of the Centaur Kings',amb:[.50,.42,.33],fog:[.15,.085,.04],lv:14,mus:1,m:['centaur','centaur','busaw','centaur','tikbalang'],pr:['acacia','stakes','wtent','skullpole','rock','acacia','ribs','bush'],el:'centaur'},
+ {n:'Mounds of the Old Ones',amb:[.32,.42,.36],fog:[.03,.09,.055],lv:17,mus:2,m:['nuno','pugot','nuno','busaw','sigbin'],pr:['punso','rootarch','toad','jars','punso','toad','dead','rock'],el:'pugot'}];
 export const ROOMS=[ // x,z,rx,rz,region,shape,role
  [0,0,17,16,0,'c','town'],
  [-4,-36,12,11,1,'c'],[-34,-46,11,10,1,'c'],[28,-40,11,11,1,'c'],[-6,-68,13,12,1,'c','shrine'],[-42,-78,9,9,1,'c','cache'],[30,-78,14,13,1,'c','kapre'],[58,-30,8,8,1,'c','cache'],
@@ -59,19 +67,25 @@ export const ROOMS=[ // x,z,rx,rz,region,shape,role
  [-138,-104,12,11,6,'c','shrine'],[-112,-122,11,10,6,'c'],[-146,-140,11,11,6,'c'],[-116,-154,12,11,6,'c'],[-150,-170,8,8,6,'c','cache'],[-84,-140,8,8,6,'c','cache'],[-112,-188,16,14,6,'c','higante'],
  [-34,30,12,11,7,'c','shrine'],[-64,22,11,10,7,'c'],[-60,52,12,11,7,'c'],[-92,38,12,11,7,'c'],[-34,60,9,9,7,'c','cache'],[-102,8,9,9,7,'c','cache'],[-126,46,10,10,7,'c'],[-92,74,15,13,7,'c','tikbalang'],
  [-58,104,12,10,8,'c','shrine'],[-26,96,12,11,8,'c'],[-34,128,12,10,8,'c'],[4,112,12,11,8,'c'],[-66,132,9,8,8,'c','cache'],[4,82,8,8,8,'c','cache'],[38,124,16,13,8,'c','kapitan'],
- [66,98,12,11,9,'c','shrine'],[88,74,12,11,9,'c'],[58,62,11,10,9,'c'],[96,104,11,10,9,'c'],[32,60,8,8,9,'c','cache'],[120,92,10,10,9,'c'],[126,64,8,8,9,'c','cache'],[94,40,15,13,9,'c','mangkukulam']];
+ [66,98,12,11,9,'c','shrine'],[88,74,12,11,9,'c'],[58,62,11,10,9,'c'],[96,104,11,10,9,'c'],[32,60,8,8,9,'c','cache'],[120,92,10,10,9,'c'],[126,64,8,8,9,'c','cache'],[94,40,15,13,9,'c','mangkukulam'],
+ [-30,166,12,11,10,'c','shrine'],[-2,182,12,11,10,'c'],[-38,196,11,10,10,'c'],[-8,214,12,11,10,'c'],[26,168,9,9,10,'c','cache'],[28,204,11,11,10,'c'],[-38,226,9,8,10,'c','cache'],[18,238,15,13,10,'c','tiktik'],
+ [-78,186,14,13,11,'c','shrine'],[-110,168,15,13,11,'c'],[-112,204,16,14,11,'c'],[-78,220,14,12,11,'c'],[-146,184,14,13,11,'c'],[-70,248,10,9,11,'c','cache'],[-108,238,12,10,11,'c'],[-148,150,10,9,11,'c','cache'],[-148,224,17,15,11,'c','centaur'],
+ [60,218,11,10,12,'c','shrine'],[88,204,12,11,12,'c'],[86,236,12,10,12,'c'],[114,220,12,11,12,'c'],[112,190,10,9,12,'c','cache'],[116,248,9,8,12,'c','cache'],[142,202,11,10,12,'c'],[148,236,15,13,12,'c','pugot']];
 export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'kapre'],[8,9],[8,10],[10,11],[9,12],[10,12],[9,13],[12,14,'whitelady'],[14,15],[15,16],[15,17],[16,18],[18,19],[16,20],[18,20],[20,21,'higante'],[21,22],[21,23],[22,24],[23,24],[22,25],[23,26],[24,27,'manananggal'],[5,28,'batibat'],[28,29],[28,30],[29,30],[30,31],[29,32],[30,32],[29,33],[32,34,'siyokoy'],[34,35],[34,36],[35,37],[36,37],[36,38],[35,39],[37,40],[40,27,'manananggal'],
  [0,41],[41,42],[41,45],[42,43],[45,43],[42,44],[42,46],[43,44],[44,47],[47,48],[43,48],[48,49,'tikbalang'],
  [49,50],[49,51],[50,51],[50,52],[51,52],[51,53],[50,54],[52,55],[51,55],[55,56,'kapitan'],
- [56,57],[56,58],[56,59],[57,58],[58,60],[57,59],[59,61],[57,61],[61,62],[57,63],[58,63]];
-export const BIG=['tikbalang','kapitan','mangkukulam','kapre','whitelady','batibat','siyokoy','higante','manananggal','bakunawa'];
+ [56,57],[56,58],[56,59],[57,58],[58,60],[57,59],[59,61],[57,61],[61,62],[57,63],[58,63],
+ [51,64],[64,65],[64,66],[65,66],[65,67],[66,67],[65,68],[67,69],[65,69],[66,70],[67,71],[69,71],
+ [66,72,'tiktik'],[72,73],[72,74],[73,74],[72,75],[74,75],[73,76],[74,76],[75,77],[75,78],[74,78],[73,79],[76,80],[74,80],
+ [71,81,'centaur'],[81,82],[81,83],[82,83],[82,84],[83,84],[82,85],[83,86],[84,87],[87,88],[84,88]];
+export const BIG=['tikbalang','kapitan','mangkukulam','kapre','whitelady','batibat','siyokoy','higante','manananggal','bakunawa','tiktik','centaur','pugot'];
 
-export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23}};
+export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},tiktik:{n:'Inang Tiktik, Eater of the Unborn',mul:9.5,sz:1.55,v:'b_tikt',lv:13},centaur:{n:'Sandugo, Lord of the Centaurs',mul:8,sz:1.4,v:'b_cent',lv:16},pugot:{n:'Pugot Mamu, the Headless King',mul:6.2,sz:1.5,v:'b_pugo',lv:18},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23}};
 
 // One mission for every map: a story, monsters to kill, three objects to deal with, a king to defeat and somebody to bring home.
 // kill = how many, obj = [picture, how many, text of the goal, text on the button, what happens], who = the captive, cell = their picture
 export const MISSION=[
- {r:1,t:'Smoke in the Balete',v:'m0',say:'On the night the moon turned red, the Bakunawa sent its kings to our village. They took ten of us in cages. The first cage is close. Kiko, the grandson of the chief, is calling from the great balete tree.',
+ {r:1,t:'Smoke in the Balete',v:'m0',say:'On the night the moon turned red, the Bakunawa sent its kings to our village. They took our people away in cages. The first cage is close. Kiko, the grandson of the chief, is calling from the great balete tree.',
   kill:12,obj:[0,3,'Destroy the cursed roots','Destroy the root','The root screams and dies'],boss:'kapre',who:'Kiko',cell:0,h:2.7,v2:'r0',thx:'I was not scared! Well, a little. They took the others farther than I could see. Please find them.',give:[150,'hp']},
  {r:7,t:'The Harvest of the Dead',v:'m1',say:'The rice still grows on the terraces, but the dead are the ones who harvest it. Apo Lakay stayed behind so the children could run. The Night Rider keeps him now.',
   kill:14,obj:[1,3,'Wake the rice guardians','Wake the guardian','The guardian opens its eyes'],boss:'tikbalang',who:'Apo Lakay',cell:1,h:3.7,v2:'r1',thx:'Eighty harvests, and I never saw a child fight like that. The old guardians are awake again. The fields will heal.',give:[220,'egg']},
@@ -90,8 +104,16 @@ export const MISSION=[
  {r:4,t:'The Voice of the Moon',v:'m8',say:'Tala is the last priestess who knows the song that calls the moons. Salome cut her own body in half to serve the serpent. She guards Tala, and she never sleeps.',
   kill:20,obj:[8,3,'Silence the blood bells','Silence the bell','The bell will never ring again'],boss:'manananggal',who:'Tala',cell:8,h:3.4,v2:'r8',thx:'The song is not finished. The moon herself is in the last cage, behind that door. Go. I will sing while you fight.',give:[900,'leg']},
  {r:4,t:'The Moon Eater',v:'m9',say:'Every cage was bait, and every king was a lock. Behind the last door waits the Bakunawa, and in its coils is Mayari, the moon herself. Bring her home.',
-  boss:'bakunawa',who:'Mayari',cell:9,h:4.4,v2:'r9',thx:'You were called the forgotten children. No one will ever forget you again. Look up. The moons are coming home.',give:[1500,'leg']}];
-export const INTRO=[['intro1','Long ago, seven moons lit the islands. The great serpent Bakunawa devoured six of them.'],['intro2','Now the last moon bleeds red. The dead walk, and the old monsters are hungry again.'],['intro3','The warriors are gone. Only the forgotten children remain.'],['intro4','Ten of our people sit in iron cages, one in every cursed land. Find them. Bring them home.']];
+  boss:'bakunawa',who:'Mayari',cell:9,h:4.4,v2:'r9',thx:'You were called the forgotten children. No one will ever forget you again. Look up. The moons are coming home.',give:[1500,'leg']},
+ {r:10,t:'The Night of the Tiktik',v:'m10',say:'Listen. Tik, tik, tik. When the sound is far, the monster is close. It emptied a whole barrio in one night. Aling Sela, the midwife, stayed behind to hide the babies, and now they keep her for their mother.',
+  kill:18,obj:[13,3,'Smash the tiktik eggs','Smash the eggs','The eggs burst open'],boss:'tiktik',who:'Aling Sela',cell:10,h:3.6,v2:'r10',thx:'I have brought four hundred children into this world. You are the first one who carried me out of a cage. Bless you, little one.',give:[560,'it']},
+ {r:11,t:'Drums of the Centaur Kings',v:'m11',say:'The centaurs were once the guards of these plains. Then the red moon spoke to Sandugo, and he turned his spears against us. Elias kept the horses of our village. He ran with them for three days before the riders caught him.',
+  kill:20,obj:[12,3,'Break the war drums','Break the drum','The drum will never call them again'],boss:'centaur',who:'Elias',cell:11,h:3.8,v2:'r11',thx:'They made me clean their spears. I counted every one of them, so I could tell you. I never thought that you would beat them all.',give:[680,'it']},
+ {r:12,t:'The Old Ones Below',v:'m12',say:'Say excuse me when you walk past a mound. The nuno were here before the first of us, and they never forget an insult. But something without a head sits on their throne now, and Mang Tasyo, the mushroom healer, went to ask it for peace.',
+  kill:20,obj:[14,3,'Break the cursed jars','Break the jar','The curse blows away'],boss:'pugot',who:'Mang Tasyo',cell:12,h:3.7,v2:'r12',thx:'I asked it nicely. It had no ears. You asked with your fists, and that it understood. Come, I will make you a soup.',give:[820,'leg']}];
+// the order in which the story is told; the last one is always the Moon Eater
+export const ORDER=[0,1,2,3,4,5,10,6,11,7,12,8,9];
+export const INTRO=[['intro1','Long ago, seven moons lit the islands. The great serpent Bakunawa devoured six of them.'],['intro2','Now the last moon bleeds red. The dead walk, and the old monsters are hungry again.'],['intro3','The warriors are gone. Only the forgotten children remain.'],['intro4','Thirteen of our people sit in iron cages, one in every cursed land. Find them. Bring them home.']];
 export const NPC=[{id:'chief',n:'Datu Amang',x:-1,z:-7},{id:'smith',n:'Berto the Smith',x:-10,z:-4,say:'Good steel. Fair price. Try not to die in it.'},{id:'healer',n:'Lola Ising, Healer',x:8,z:-8,say:'Red for blood, blue for magic. Drink before you need it.'},{id:'beast',n:'Mira the Beastkeeper',x:11,z:2,say:'Every egg chooses its own friend. Which one is calling you?'},{id:'trader',n:'One-Eye Pido',x:-9,z:7,say:'Got something shiny? I buy everything. I ask nothing.'}];
 export const PETS=[
  {id:'lumi',n:'Lumi',k:'Golden dragon',col:'#ffc23d',a:'fire',d:'Spits fire at enemies.'},{id:'pip',n:'Pip',k:'Emerald fox',col:'#3df29a',a:'bite',d:'Bites fast and finds more coins.'},

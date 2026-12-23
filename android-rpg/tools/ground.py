@@ -1,9 +1,10 @@
-"""Make the painted ground pictures repeat without seams: ground.py raw2 www/art/g"""
+"""Make the painted ground pictures repeat without seams: ground.py raw2 www/art/g [names]"""
 import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-raw,out=sys.argv[1:3];os.makedirs(out,exist_ok=True)
-for n in 'village forest grave crypt temple swamp ember path cliff rice shore grove'.split():
+raw,out=sys.argv[1:3];only=sys.argv[3:];os.makedirs(out,exist_ok=True)
+for n in 'village forest grave crypt temple swamp ember path cliff rice shore grove barrio plains mound'.split():
+    if only and n not in only:continue
     p=f'{raw}/g_{n}.png'
     if not os.path.exists(p):print('missing',n);continue
     a=np.array(Image.open(p).convert('RGB').crop((3,3,788,788)).resize((768,768),Image.LANCZOS)).astype(np.float32);S=768;B=80

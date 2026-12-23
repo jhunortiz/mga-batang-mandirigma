@@ -4,8 +4,8 @@ import sys,os,glob,shutil,io
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 src,dst=sys.argv[1:3]
-AV={'h':48,'m':56,'props.webp':56,'g':56} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
-Q={'h':60,'i':76,'w':78,'s':78,'m':70,'props.webp':72,'g':72}
+AV={'h':48,'m':56,'props.webp':56,'props2.webp':54,'g':56} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
+Q={'h':60,'i':76,'w':78,'s':78,'m':70,'props.webp':72,'props2.webp':72,'g':72}
 NRM=68 # the soft light maps (_n)
 import hashlib;CACHE='/tmp/packcache';os.makedirs(CACHE,exist_ok=True)
 def cached(f,tag,fn): # the same picture at the same quality is packed only once
@@ -20,8 +20,8 @@ def one(f):
     if q is None or r.endswith('_k.webp'):return 0
     v=None if r.endswith('_n.webp') else AV.get(k)
     def go():
-        b=io.BytesIO();a=Image.open(f).convert('RGBA');a.save(b,'AVIF',quality=v,speed=6,max_threads=1) if v else a.save(b,'WEBP',quality=q,method=6,alpha_quality=92);return b.getvalue()
-    d=cached(f,f'{v} {q}',go);n=os.path.getsize(f)-len(d)
+        b=io.BytesIO();a=Image.open(f).convert('RGBA');a.save(b,'AVIF',quality=v,speed=3,max_threads=1) if v else a.save(b,'WEBP',quality=q,method=6,alpha_quality=92);return b.getvalue()
+    d=cached(f,f'{v} {q} s3',go);n=os.path.getsize(f)-len(d)
     if n<=0:return 0
     open(f'{dst}/{r}','wb').write(d);return n
 if __name__=='__main__':

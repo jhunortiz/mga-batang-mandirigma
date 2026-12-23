@@ -23,7 +23,7 @@ const plural=(n,s)=>n>1?s+'s':s;
 export const aim=q=>q.k==='beast'?'Kill '+q.nm:q.k==='hunt'?'Kill '+q.n+' '+MON[q.m].n:q.k==='gather'?'Find '+q.n+' '+plural(q.n,q.it)+' on '+MON[q.m].n:q.k==='hold'?'Hold the ring for '+q.n+' seconds':'Touch the 4 lights in '+q.n+' seconds';
 const short=q=>q.k==='gather'?plural(2,q.it)[0].toUpperCase()+plural(2,q.it).slice(1):q.k==='hunt'?MON[q.m].n:q.k==='hold'?'Hold the ring':q.k==='race'?'Lights'+(run&&run.q===q?', '+Math.ceil(run.t)+' seconds left':''):'Kill '+q.nm;
 // ---- bounties
-function bounty(){const s=G.S,ok=[1,2,3,4,5,6,7,8,9].filter(r=>s.vis[r]&&REG[r].lv<=s.lv+2),r=pick(ok.length?ok:[1]),rg=REG[r],m=pick([...new Set(rg.m)]),b=R()<.5;
+function bounty(){const s=G.S,ok=[1,2,3,4,5,6,7,8,9,10,11,12].filter(r=>s.vis[r]&&REG[r].lv<=s.lv+2),r=pick(ok.length?ok:[1]),rg=REG[r],m=pick([...new Set(rg.m)]),b=R()<.5;
  return b?{b:1,r,k:'beast',m:pick([rg.el,m]),nm:pick(BEASTS)+' '+pick(EPI),at:R()*9|0,c:0,u:Date.now()%1e9+R()*1e3|0}:{b:1,r,k:'hunt',m,n:8+(R()*7|0),c:0,u:Date.now()%1e9+R()*1e3|0}}
 export const title=q=>q.t||(q.k==='beast'?'Wanted: '+q.nm:'Hunt: '+MON[q.m].n);
 export function prep(){const s=G.S;s.sd=s.sd||{};s.vis=s.vis||{};s.shr.forEach(i=>{const o=W.shrines[i-1];if(o)s.vis[W.reg[W.ci(o.x,o.z)]]=1});s.bn=s.bn||[];while(s.bn.length<3)s.bn.push(bounty());s.bd=s.bd||0;run=null;hold=null;pts.clear();clear()}

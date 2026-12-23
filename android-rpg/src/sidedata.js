@@ -27,5 +27,14 @@ export const SIDE=[
  {r:6,k:'race',n:80,by:3,t:'Eggs in the Ash',say:'There are fire bird nests on the slope, and the lava is rising. Touch the nests and the mothers will carry them away. Go, go, go!'},
  {r:4,k:'beast',m:'manananggal',nm:'Gabi, Mother of Halves',by:2,t:'Mother of Halves',say:'Salome was a girl from my street. Gabi taught her how to cut herself in two. I want the teacher dead before the next lesson.'},
  {r:4,k:'gather',m:'manananggal',n:9,it:'moon shard',by:0,t:'Shards of a Moon',say:'When the serpent bit the sixth moon, pieces fell on the temple. The wing demons swallow them. Cut them out, and bring us our sky.'},
- {r:4,k:'hold',n:45,by:1,t:'The Last Bell',say:'There is a ring before the altar where every hero of these islands has died. I have made you good steel. Go and be the first who lives.'}];
+ {r:4,k:'hold',n:45,by:1,t:'The Last Bell',say:'There is a ring before the altar where every hero of these islands has died. I have made you good steel. Go and be the first who lives.'},
+ {r:10,k:'beast',m:'busaw',nm:'Lamon, the Grave Belly',by:2,t:'The Grave Belly',say:'It digs up the ones I could not save, and it eats them. I promised those people a quiet sleep. Help me keep my promise.'},
+ {r:10,k:'gather',m:'tiktik',n:8,it:'black feather',by:3,t:'Feathers Before Dawn',say:'A house with tiktik feathers over the door is safe. They fear the smell of their own dead. We have many doors here. Bring me feathers.'},
+ {r:10,k:'hold',n:40,by:0,t:'The Chapel Bell',say:'When the barrio fell, somebody was still ringing the bell. Stand where they stood until the last echo ends. Let them know that we heard it.'},
+ {r:11,k:'beast',m:'centaur',nm:'Kidlat, the Storm Rider',by:1,t:'The Storm Rider',say:'He is the fastest of them, and he laughs at iron. I made the arrow that he carries in his shoulder. Go and finish my work.'},
+ {r:11,k:'hunt',m:'centaur',n:14,by:0,t:'Break the Charge',say:'If they ride together, our gate will not hold. So they must not ride together. Meet them on the grass, a few at a time, and stay on your feet.'},
+ {r:11,k:'race',n:80,by:3,t:'The Lost Horses',say:'Elias let four foals run free in the tall grass. Each one wears a little light around the neck. Reach them before the riders do!'},
+ {r:12,k:'beast',m:'nuno',nm:'Apo Sumpa, the First Curse',by:4,t:'The First Curse',say:'I stepped on his roof once. Just once! Seven years of bad luck, and one eye gone. Tell him Pido says hello. Then hit him.'},
+ {r:12,k:'gather',m:'nuno',n:8,it:'curse stone',by:2,t:'Stones of Bad Luck',say:'Half of my sick are not sick. They are cursed. The curse lives in a small green stone that the nuno carry. Bring me the stones, and I will break them.'},
+ {r:12,k:'hunt',m:'pugot',n:9,by:1,t:'Too Many Necks',say:'No head, no helmet. No helmet, no money for the smith. I am joking, child. They took my brother. Cut them down.'}];
 export const BEASTS=['Kagat','Dugo','Uhaw','Sakmal','Lagim','Kilabot','Pangil','Lason','Ngatngat','Halimaw','Dilim','Tinik'],EPI=['the Child Eater','the Red Tooth','the Whisperer','the Patient One','of the Long Night','the Grave Robber','the Widow Maker','the Skinless'];

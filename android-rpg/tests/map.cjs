@@ -1,0 +1,1 @@
+const L=require(__dirname+'/lib.cjs');(async()=>{const {b,p,S}=await L.open(1000,460);await p.evaluate(async()=>{await go(0,3,8);DBG.W.seen.fill(1);ff(10);shot();DBG.map()});await p.waitForTimeout(900);await S('map');await b.close()})()

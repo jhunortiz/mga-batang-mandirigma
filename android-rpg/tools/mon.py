@@ -9,9 +9,9 @@ import os
 hi=raw.replace('raw2','raw3');K=3 if os.path.exists(hi) else 1;HI=np.array(Image.open(hi).convert('RGB')) if K==3 else None;KEEP=dict(m_whitelady=9999,m_bakunawa=60,npc=60,pets=60,m_kalansay=40)
 def crumbs(rgb,m):
     # paper seen through hair, wings and bent arms
-    a=rgb.astype(np.int16);w=(a.min(2)>232)&(a.max(2)-a.min(2)<16)&m;l,n=nd.label(w);out=m.copy()
+    a=rgb.astype(np.int16);HARD=name in('m_centaur','m_tiktik','m_pugot','m_busaw');w=(a.min(2)>(212 if HARD else 232))&(a.max(2)-a.min(2)<(24 if HARD else 16))&m;l,n=nd.label(w);out=m.copy()
     if n:
-        z=nd.sum(w,l,range(1,n+1));t=nd.mean(a.min(2)>249,l,range(1,n+1));g=nd.binary_dilation(np.isin(l,[i+1 for i in range(n) if z[i]>KEEP.get(name,16) and (t[i]>.2 or z[i]>4*KEEP.get(name,16))]));out&=~g
+        z=nd.sum(w,l,range(1,n+1));t=nd.mean(a.min(2)>249,l,range(1,n+1));g=nd.binary_dilation(np.isin(l,[i+1 for i in range(n) if z[i]>(9 if HARD else KEEP.get(name,16)) and (HARD or t[i]>.2 or z[i]>4*KEEP.get(name,16))]));out&=~g
     return nd.binary_opening(out)|(out&nd.binary_erosion(m,iterations=3))
 f=[(a,crumbs(a,m),x,y) for a,m,x,y in f]
 assert len(f)==R*C,(name,len(f))
