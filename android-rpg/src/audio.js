@@ -5,12 +5,13 @@ export const vol={sfx:1,mus:.8,on:true};
 // name -> [file stem, how many versions, loudness]
 const V={swing:['swing',3,.75],swingbig:['swingbig',2,.85],cut:['cut',4,.9],thud:['thud',4,.9],crit:['crit',3,1],gore:['gore',3,.95],bonehit:['bonehit',3,1],clash:['clash',3,.8],arrow:['arrow',3,.8],sling:['sling',3,.8],gun:['gun',3,.85],spell:['spell',3,.6],boom:['boom',3,.9],blast:['blast',3,.75],bolt:['bolt',3,.85],smash:['smash',2,1],
  s_grass:['s_grass',5,.2],s_stone:['s_stone',5,.2],s_water:['s_water',4,.18],s_ash:['s_ash',5,.2]};
-const ONE=['shield','heal','cast','dash','meteor','orb','portal','coin','coins','equip','chest','click','glass1','glass2','d_small','d_beast','d_big','d_ghost','d_zombie','d_boss','a_beast','a_big','a_small','a_zombie','a_ghost','p_beast','p_zombie','gatk','ghurt','gdie','growl1','growl2','growl3','fgroan','zgroan','scream','whisper','laugh','power','legend','levelup','victory','loss','chains','organ'];
-const LOUD={gatk:1.6,ghurt:1.6,gdie:1.5,growl2:1.3,zgroan:1.2,power:1.2,levelup:1.3,chains:1.4,organ:1.4,scream:.6,shield:.8,heal:.7,meteor:.7,portal:.7,orb:.6,cast:.65,dash:.7};
+const ONE=['shield','heal','cast','dash','meteor','orb','portal','coin','coins','equip','chest','click','glass1','glass2','d_small','d_beast','d_big','d_ghost','d_zombie','d_boss','a_beast','a_big','a_small','a_zombie','a_ghost','p_beast','p_zombie','gatk','ghurt','gdie','growl1','growl2','growl3','fgroan','zgroan','scream','whisper','laugh','power','legend','levelup','victory','loss','chains','organ','roll','thunder','anvil','eerie1','eerie2','eerie3','eerie4','eerie5'];
+const LOUD={gatk:1.6,ghurt:1.6,gdie:1.5,growl2:1.3,zgroan:1.2,power:1.2,levelup:1.3,chains:1.4,organ:1.4,scream:.6,shield:.8,heal:.7,meteor:.7,portal:.7,orb:.6,cast:.65,dash:.7,roll:.5,thunder:.8,anvil:.8};
+const AMB=[null,['amb_forest',.55],['amb_rain',.5],['amb_deep',.4],['amb_deep',.4],['amb_rain',.4],['amb_deep',.3],['amb_forest',.55],['amb_sea',.55],['amb_forest',.55]];let eer=20;
 const files=()=>[...Object.values(V).flatMap(([s,n])=>Array.from({length:n},(_,i)=>s+(i+1))),...ONE];
 export function initAudio(){if(C){wake();return}
  C=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});
- master=C.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=5;master.attack.value=.004;master.release.value=.14;const top=C.createGain();top.gain.value=.62;master.connect(top);top.connect(C.destination);
+ master=C.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=5;master.attack.value=.004;master.release.value=.14;const top=C.createGain();top.gain.value=.58;master.connect(top);top.connect(C.destination);
  [sfx,mus,vox]=[0,0,0].map(()=>{const g=C.createGain();g.connect(master);return g});setVol();
  C.onstatechange=()=>setTimeout(wake,60);setInterval(tend,500);
  // four at a time, the ones needed first: the phone decodes them without holding up the game
@@ -40,10 +41,13 @@ function loop(n,g){const o={n,g:0,node:null,s:null};o.to=v=>{o.g=v;if(o.node)o.n
  o.end=()=>{o.dead=1;if(!o.s)return;o.node.gain.setTargetAtTime(0,C.currentTime,.7);const s=o.s,k=o.node;s.stop(C.currentTime+4);s.onended=()=>k.disconnect()};return o}
 let fight=0;
 export function musicTick(inFight,boss,region){if(!C)return;const n=LAND[region]||'m_wild',w=boss?'m_boss':'m_fight';fight=inFight||boss?1:Math.max(0,fight-.025); // the drums stay for four seconds after the last blow
- if(!track||track.n!==n){track&&track.end();track=loop(n,1);if(amb)amb.end();amb=region===0||region===3||region===4?null:loop('amb_forest',.55);for(const k of Object.keys(buf))if(k.startsWith('m_')&&k!==n&&k!=='m_fight')delete buf[k]}
+ if(!track||track.n!==n){track&&track.end();track=loop(n,1);for(const k of Object.keys(buf))if(k.startsWith('m_')&&k!==n&&k!=='m_fight')delete buf[k]}
  if(fight>.02&&(!war||war.n!==w)){war&&war.end();war=loop(w,0)}
+ const m=AMB[region];if((amb&&amb.n)!==(m?m[0]:null)){if(amb)amb.end();amb=m?loop(m[0],m[1]):null}
+ // now and then something moves far away
+ if(region>0&&!fight&&(eer-=.1)<0){eer=20+Math.random()*28;play('eerie'+(1+(Math.random()*5|0)),.22,.95,Math.random()*1.4-.7)}
  const a=fight>.02?1:0;if(war&&war.g!==a)war.to(a);const b=a?.12:1;if(track.g!==b)track.to(b);if(!a&&war&&war.n==='m_boss'){war.end();war=null}}
-export function titleMusic(){if(C)musicTick(false,false,2)}
+export function titleMusic(){if(C)musicTick(false,false,1)}
 function tend(){wake()}
 export const suspend=()=>C&&C.suspend(),resume=()=>wake();
 export const report=()=>C?`${C.state}, ${C.sampleRate} Hz, ${Math.round((C.outputLatency||C.baseLatency||0)*1000)} ms, ${Object.keys(buf).length} loaded, ${stats.played} played`:'off';

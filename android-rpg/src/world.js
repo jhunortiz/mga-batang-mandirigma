@@ -132,7 +132,7 @@ function cards(scene,list,at,uni,wind){const S=36,m=new Map();for(const p of lis
  gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);vS=gl_Position;vQ=projectionMatrix*viewMatrix*vec4(uP+vec3(0.,2.,0.),1.);}`,
  fragmentShader:`precision highp float;uniform sampler2D map,nm;varying vec2 vU,vH;varying vec3 vP,vA,vL,vD,vB;varying vec4 vS,vQ;varying float vF;uniform vec3 uFog,uP;${TONE}
  void main(){vec4 c=texture2D(map,vU);if(c.a<.4)discard;vec2 d=vS.xy/vS.w-vQ.xy/vQ.w;d.x*=1.9;float f=dot(vB.xy-uP.xz,vec2(${(-UX).toFixed(3)},${(-UZ).toFixed(3)}));
- if(f>.6&&vH.y>3.4){float k=smoothstep(.62,.28,length(d));if(k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25))+.125)*1.15)discard;}
+ if(f>.6&&vH.y>3.4){float k=smoothstep(.62,.28,length(d));if(k>fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*1.1+.03)discard;}
  vec3 n=texture2D(nm,vU).xyz*2.-1.;n.x*=sign(vF);n=normalize(n);float k=max(0.,dot(n,vD));vec3 o=c.rgb*(vA*(.85+.35*n.y+.15*n.z)+vL*(.35+.85*k))*1.25+c.rgb*pow(1.-max(0.,n.z),2.)*vec3(.13,.14,.2);o*=.6+.4*smoothstep(0.,2.2,vH.x);
  float w=smoothstep(.55,.95,c.r)*smoothstep(.12,.5,c.r-c.b);o+=c.rgb*w*.3;o=tone(o*1.16);
  o=mix(o,uFog*1.25,smoothstep(-1.,-13.,vP.y)*.9);float q=smoothstep(20.,46.,distance(vB.xy,uP.xz))*.92;gl_FragColor=vec4(mix(o,uFog,q),smoothstep(.4,.75,c.a));}`});

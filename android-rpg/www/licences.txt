@@ -64,3 +64,6 @@ option) any later version, see `/usr/share/common-licenses/GPL-2'.
 Light textures by RPicster, CC0 1.0: github.com/RPicster/Godot-particle-and-vfx-textures
 
 three.js, MIT licence, copyright three.js authors.
+
+Rain, sea, cave and creaking sounds, the anvil and the cloth sound: Meta Open Sound, oculus-audio-pack, CC0 1.0
+https://github.com/facebookincubator/Meta-open-sound

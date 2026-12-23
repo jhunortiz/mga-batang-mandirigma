@@ -1,0 +1,31 @@
+// Side missions: three for every land, asked for by somebody in the village.
+// k = beast (one named monster in its den), hunt (kill n of one kind), gather (find n things on monsters), hold (stay in the ring for n seconds), race (touch every light before the time is over)
+export const SIDE=[
+ {r:1,k:'beast',m:'aswang',nm:'Gutom, the Night Mouth',by:3,t:'The Night Mouth',say:'Something took my goats and left only the bells. It is an aswang, bigger than a carabao. Follow the bells, and be careful.'},
+ {r:1,k:'gather',m:'tiyanak',n:6,it:'silver rattle',by:2,t:'Six Silver Rattles',say:'The tiyanak were babies once. Each one still carries its silver rattle. Bring them to me, and I will pray for every name.'},
+ {r:1,k:'hold',n:30,by:0,t:'Hold the Old Road',say:'There is a ring of stones on the forest road. When a child of our blood stands inside, the dead come running. Stand there. Do not fall.'},
+ {r:7,k:'beast',m:'bungisngis',nm:'Tawa, the Laughing Hill',by:4,t:'The Laughing Hill',say:'I sold that giant a hat once. He laughed, and then he ate my mule. Make him stop laughing, and I will pay you well.'},
+ {r:7,k:'hunt',m:'bangkay',n:14,by:0,t:'Bury Them Twice',say:'I knew every farmer who walks those terraces now. They would hate what they have become. Put them to rest, child. All of them.'},
+ {r:7,k:'race',n:75,by:3,t:'The Lost Fireflies',say:'My fireflies flew to the terraces, and they are dying in the cold. Touch them all quickly, before the last light goes out.'},
+ {r:2,k:'beast',m:'kalansay',nm:'Heneral Buto',by:1,t:'The General of Bones',say:'He wears the armor my grandfather made. He was a cruel man when he had skin. Break him, and bring no piece of him home.'},
+ {r:2,k:'gather',m:'bangkay',n:8,it:'burial coin',by:4,t:'Coins for the Ferryman',say:'The dead were buried with coins under the tongue. No coin, no crossing. Get the coins back, and the poor souls can finally leave.'},
+ {r:2,k:'hold',n:35,by:2,t:'One Quiet Prayer',say:'I need one quiet prayer said in the middle of that graveyard. It takes only half a minute. They will try to stop you.'},
+ {r:8,k:'beast',m:'siyokoy',nm:'Pangil of the Deep',by:1,t:'Teeth of the Deep',say:'My best harpoon is still stuck in that monster. I have waited nine years to hear that it is dead. Tell me it was slow.'},
+ {r:8,k:'race',n:75,by:0,t:'Light the Beacons',say:'Ships are still coming home in the dark, and they will break on the rocks. Run along the coast. Light every beacon before the tide turns.'},
+ {r:8,k:'gather',m:'kalansay',n:8,it:'sailor name plate',by:2,t:'Names of the Crew',say:'A sailor without a name wanders forever. Take the little brass plates from their necks, and I will read the names to the sea.'},
+ {r:3,k:'beast',m:'kapre',nm:'Abo, the Smoke Below',by:4,t:'The Smoke Below',say:'There is a kapre who lives under the ground and smokes the bones of kings. His pipe is worth more than my shop. So is his head.'},
+ {r:3,k:'hold',n:40,by:0,t:'The Last Watch',say:'Our warriors held that hall for one night so the village could run. They are still there. Stand with them once, and they can go.'},
+ {r:3,k:'hunt',m:'kalansay',n:16,by:1,t:'Bones for the Forge',say:'I need the marrow ash of old warriors to harden a blade. They are not using their bones. Well, they are. Convince them.'},
+ {r:9,k:'beast',m:'whitelady',nm:'Hinagpis, the Hollow Bride',by:2,t:'The Hollow Bride',say:'She was my sister, before the witch cut out her heart and planted it. I cannot go to her. Please. Be quick, and be kind.'},
+ {r:9,k:'gather',m:'tiyanak',n:8,it:'stolen seed',by:3,t:'Stolen Seeds',say:'The little devils chew the seeds of the spirit trees. If they eat the last one, the grove will never bloom again. Get them back.'},
+ {r:9,k:'race',n:75,by:2,t:'The Dying Stars',say:'When an engkanto dies, a small star hangs in the air for one minute. There are stars in that grove tonight. Catch them, child. Run.'},
+ {r:5,k:'beast',m:'sigbin',nm:'Baliktad, the Backward Beast',by:3,t:'The Backward Beast',say:'It walks backward with its head between its legs, and it drinks shadows. If it drinks yours, you are dead by morning.'},
+ {r:5,k:'gather',m:'siyokoy',n:8,it:'poison gland',by:2,t:'The Cure for Black Water',say:'Four children drank the swamp water. I can save them, but the cure is made from the poison itself. Bring me the glands. Hurry.'},
+ {r:5,k:'hold',n:40,by:4,t:'Bait',say:'I lost a chest in the swamp, and monsters guard it. So, you stand in the middle and shout. I grab the chest. We are partners now.'},
+ {r:6,k:'beast',m:'santelmo',nm:'Liyab, the First Fire',by:1,t:'The First Fire',say:'Every forge fire in the islands was lit from that one spirit. Now it burns people. Put it out. I will learn to work with cold hands.'},
+ {r:6,k:'hunt',m:'santelmo',n:14,by:0,t:'Burning Souls',say:'Those flames are the souls of the miners. They think that they are still trapped. End the fire, and they will see the way out.'},
+ {r:6,k:'race',n:80,by:3,t:'Eggs in the Ash',say:'There are fire bird nests on the slope, and the lava is rising. Touch the nests and the mothers will carry them away. Go, go, go!'},
+ {r:4,k:'beast',m:'manananggal',nm:'Gabi, Mother of Halves',by:2,t:'Mother of Halves',say:'Salome was a girl from my street. Gabi taught her how to cut herself in two. I want the teacher dead before the next lesson.'},
+ {r:4,k:'gather',m:'manananggal',n:9,it:'moon shard',by:0,t:'Shards of a Moon',say:'When the serpent bit the sixth moon, pieces fell on the temple. The wing demons swallow them. Cut them out, and bring us our sky.'},
+ {r:4,k:'hold',n:45,by:1,t:'The Last Bell',say:'There is a ring before the altar where every hero of these islands has died. I have made you good steel. Go and be the first who lives.'}];
+export const BEASTS=['Kagat','Dugo','Uhaw','Sakmal','Lagim','Kilabot','Pangil','Lason','Ngatngat','Halimaw','Dilim','Tinik'],EPI=['the Child Eater','the Red Tooth','the Whisperer','the Patient One','of the Long Night','the Grave Robber','the Widow Maker','the Skinless'];

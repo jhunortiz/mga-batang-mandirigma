@@ -45,12 +45,16 @@ export async function dress(h,eq,cols=0){
   if(wp&&!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const e=Math.hypot(p[0]-f.x,p[1]-f.y);if(e<l){l=e;t=p}}const r=26*z;x.beginPath();x.rect(X+t[0]-r,Y+t[1]-r,r*2,r*2);x.clip();x.drawImage(gc,X,Y,m.w,m.h,X,Y,m.w,m.h)}
   x.restore()});
  // standing pose taken apart for the run: body on the left, weapon with the hand that holds it on the right
- let rig=null;if(!cols&&m.rig){rig=document.createElement('canvas');rig.width=m.w*2;rig.height=H;const y=rig.getContext('2d');y.imageSmoothingQuality='high';
+ let rig=null;if(!cols&&m.rig){rig=document.createElement('canvas');rig.width=m.w*3;rig.height=H;const y=rig.getContext('2d');y.imageSmoothingQuality='high';
   // the old painted weapon under the new one must not stay behind when the hand swings
   const bx=bc.getContext('2d',{willReadFrequently:true});for(let r=0;r<m.r;r++){const f=m.f[r*m.c];if(!wp||f.x===undefined)continue;const im=bx.getImageData(0,r*m.h,m.w,m.h),D=im.data,ca=Math.cos(f.a),sa=Math.sin(f.a),R=(h.wi==='sword'?17:12)*z,inS=(a,b)=>{const t=(a-f.x)*ca+(b-f.y)*sa;return Math.abs((b-f.y)*ca-(a-f.x)*sa)<R&&!f.g.some(p=>Math.hypot(p[0]-a,p[1]-b)<19*z)&&t>8*z};
    for(let b=0;b<m.h;b++)for(let a=0;a<m.w;a++){if(!D[(b*m.w+a)*4+3])continue;let e=a,all=true;while(e<m.w&&D[(b*m.w+e)*4+3]){if(!inS(e,b))all=false;e++}for(let c=a;c<e;c++){const j=(b*m.w+c)*4;if(all||inS(c,b)&&(c-a<9*z||e-c<9*z)&&Math.max(D[j],D[j+1],D[j+2])<62)D[j+3]=0}a=e}bx.putImageData(im,0,r*m.h)}
   for(let r=0;r<m.r;r++){const f=m.f[r*m.c],Y=r*m.h,back=f.v!==undefined&&f.v<.6;y.save();y.beginPath();y.rect(0,Y,m.w,m.h);y.clip();y.drawImage(bc,0,Y,m.w,m.h,0,Y,m.w,m.h);if(hm)helmet(y,f,hm,r,0,Y);y.restore();if(!wp)continue;
-  y.save();y.beginPath();y.rect(m.w,Y,m.w,m.h);y.clip();weapon(y,f,wp,h.wi,m.w,Y);if(!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const e=Math.hypot(p[0]-f.x,p[1]-f.y);if(e<l){l=e;t=p}}y.beginPath();y.rect(m.w+t[0]-26*z,Y+t[1]-26*z,52*z,52*z);y.clip();y.drawImage(gc,0,Y,m.w,m.h,m.w,Y,m.w,m.h)}y.restore()}}
+  y.save();y.beginPath();y.rect(m.w,Y,m.w,m.h);y.clip();weapon(y,f,wp,h.wi,m.w,Y);if(!back&&f.x!==undefined&&f.g.length){let t=f.g[0],l=1e9;for(const p of f.g){const e=Math.hypot(p[0]-f.x,p[1]-f.y);if(e<l){l=e;t=p}}y.beginPath();y.rect(m.w+t[0]-26*z,Y+t[1]-26*z,52*z,52*z);y.clip();y.drawImage(gc,0,Y,m.w,m.h,m.w,Y,m.w,m.h)}y.restore()}
+  // third column: one clean leg for the side view, standing on the sole line in the middle of the cell
+  const L=m0.rig[2]&&m0.rig[2].leg;if(L){const G=(m0.h-m0.foot)*z,cx=m.w*2+m.w/2,Y=2*m.h,dx=cx-(m.w*2+L.x*z),e=L.s[L.s.length-1][0]-2,dy=G-e*z,hy=G-m0.idle*.98*.36*z,top=L.s[0][0]*z+dy,w=L.w*z*.94;
+   const [a,b,sw,sh]=L.src.map(v=>v*z);y.drawImage(bc,a,Y+b,sw,sh,cx-w/2,Y+hy-6*z,w,top-hy+10*z);y.fillStyle='#17110f';y.fillRect(cx-w/2-1*z,Y+hy-6*z,2.2*z,top-hy+8*z);y.fillRect(cx+w/2-1.2*z,Y+hy-6*z,2.2*z,top-hy+8*z);
+   y.save();y.beginPath();L.s.forEach(([v,l,r],i)=>y[i?'lineTo':'moveTo'](l*z+dx+m.w*2,Y+v*z+dy));for(const [v,l,r] of [...L.s].reverse())y.lineTo(r*z+dx+m.w*2,Y+(v+1)*z+dy);y.closePath();y.clip();y.drawImage(bc,m.w*2,Y,m.w,m.h,m.w*2+dx,Y+dy,m.w,m.h);y.restore()}}
  return{canvas:c,meta:m0,normals:nrm,rig,cell:[m.w,m.h]}}
 
 // Five standing views of a dressed hero, for the bag, the shops and the hero select screen.
