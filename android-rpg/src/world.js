@@ -161,8 +161,8 @@ let gates=-1;const cell=(x,z)=>{const i=Math.floor(x-GX),j=Math.floor(z-GZ);retu
 export function wayOut(x,z,r=7){const c=cell(x,z);if(c<0)return null;let b=null,m=r;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=c+i+j*NX,d=Math.hypot(i,j);if(d<m&&q>=0&&!blk[q]&&dist[q]<FAR){m=d;b=[GX+q%NX+.5,GZ+(q/NX|0)+.5]}}return b}
 const barred=(x,z)=>seals.some(s=>!s.open&&Math.abs((x-s.x)*-s.nz+(z-s.z)*s.nx)<1.5&&Math.abs((x-s.x)*s.nx+(z-s.z)*s.nz)<s.w);
 function mapCells(){gates=seals.filter(s=>s.open).length;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX+i+.5,z=GZ+j+.5;blk[j*NX+i]=!walk(x+.5,z)||!walk(x-.5,z)||!walk(x,z+.5)||!walk(x,z-.5)||near(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<o.r*.8+.5)||barred(x,z)?1:0}}
-export function flowTo(x,z){if(gates!==seals.filter(s=>s.open).length)mapCells();dist.fill(FAR);const c=cell(x,z);if(c<0)return;const B=[[c]];dist[c]=0;
- if(blk[c])for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const q=c+i+j*NX,d=Math.hypot(i,j);if(d<3.2&&q>=0&&!blk[q]){dist[q]=d;const t=d*2|0;(B[t]=B[t]||[]).push(q)}} // the hero leans against a tree or a cage: start from the free ground around
+export function flowTo(x,z,more=[]){if(gates!==seals.filter(s=>s.open).length)mapCells();dist.fill(FAR);const B=[[]];for(const o of [{x,z},...more]){const c=cell(o.x,o.z);if(c<0)continue;B[0].push(c);dist[c]=0;
+ if(blk[c])for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const q=c+i+j*NX,d=Math.hypot(i,j);if(d<3.2&&q>=0&&!blk[q]){dist[q]=d;const t=d*2|0;(B[t]=B[t]||[]).push(q)}}} // the hero leans against a tree or a cage: start from the free ground around
 
  for(let k=0;k<REACH*2;k++)for(let n=0;B[k]&&n<B[k].length;n++){const i=B[k][n],d=dist[i];if((d*2|0)<k)continue;for(const [a,b,w] of NB){const j=i+a+b*NX,q=d+w;if(blk[j]||dist[j]<=q||a&&b&&(blk[i+a]||blk[i+b*NX]))continue;dist[j]=q;const t=q*2|0;(B[t]=B[t]||[]).push(j)}}}
 export const clear=(x,z,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x,z1-z)/.6);for(let i=1;i<n;i++){const c=cell(x+(x1-x)*i/n,z+(z1-z)*i/n);if(c<0||blk[c])return false}return true};

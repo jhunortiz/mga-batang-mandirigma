@@ -95,3 +95,12 @@ h1,h2,h3{font-family:Title,serif;font-weight:400;line-height:1}
 #dg{right:calc(2.2vw + var(--u)*31.2);bottom:2.2vh;width:calc(var(--u)*9);height:calc(var(--u)*9)}#dg img{object-fit:contain}
 /* on less wide screens the dodge button would cover the mana, so it stands above it */
 @media(max-aspect-ratio:47/20){#dg{right:calc(2.2vw + var(--u)*27.8);bottom:calc(2.4vh + var(--u)*14.6)}}
+
+/* playing together */
+#title .go{flex-wrap:wrap;width:46vw;gap:.9em 1.1em}#title .go .btn{white-space:nowrap}
+.frn{margin:auto;width:min(38em,90%)}.frn h2{text-align:center}.frn .l{display:flex;flex-direction:column;gap:.55em}.frn p{text-align:center}.code{text-align:center;line-height:1}.code small{display:block;color:var(--dim);margin-bottom:.3em}.code b{font-size:calc(var(--u)*7);color:#ffd35c;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.55em;width:min(24em,100%);margin:auto}.keys .btn{padding:.42em 0;font-size:1.15em}
+.pl{padding:.35em .6em}.dot1{width:.9em;height:.9em;border-radius:50%;background:var(--c);flex:none}
+#pty{position:absolute;right:calc(1.6vw + var(--u)*17.4);top:2.4vh;width:calc(var(--u)*10.6);display:flex;flex-direction:column;gap:calc(var(--u)*.45);text-shadow:0 1px 3px #000,0 0 4px #000}#pty div{line-height:1;font-size:calc(var(--u)*1.75)}#pty b{color:var(--c)}#pty u{display:block;height:calc(var(--u)*.75);background:#000b;margin-top:2px;border:1px solid #0008}#pty i{display:block;height:100%;background:linear-gradient(#ff5a45,#a3150f)}#pty .dn b{color:#ff6a5a}#pty p{font-size:calc(var(--u)*1.7);line-height:1.1;font-weight:800}
+.co #card{top:calc(2.4vh + var(--u)*11.4)}#tl .live{color:#7dff9a}
+.fall{background:radial-gradient(#0000 30%,#2a0304d0)!important;place-items:start center!important}.fall>div{text-align:center;margin-top:9vh;text-shadow:0 2px 8px #000,0 0 4px #000}.fall h1{font-size:9vh;color:#ff5a45}.fall p{margin:.4em 0 .8em;font-size:1.15em}
