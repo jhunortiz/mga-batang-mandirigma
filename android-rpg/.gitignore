@@ -2,3 +2,4 @@ node_modules/
 www/game.js
 *.keystore
 password.txt
+android/.gradle/

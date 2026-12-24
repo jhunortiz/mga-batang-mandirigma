@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+// Called by build.sh, which packs the web files and passes the paths, the version and the key.
+def env = { String k, String d -> System.getenv(k) ?: d }
+layout.buildDirectory = file(env('OUT', '/tmp/apk') + '/gradle')
+
+android {
+    namespace 'com.forgottenchildren.mandirigma'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.forgottenchildren.mandirigma'
+        minSdk 24
+        targetSdk 36
+        versionCode env('VC', '1').toInteger()
+        versionName env('VN', '1.0')
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['java']
+        res.srcDirs = ['res']
+        assets.srcDirs = [env('OUT', '/tmp/apk') + '/assets']
+    }
+    signingConfigs {
+        release {
+            storeFile file(env('KEYSTORE', 'missing.keystore'))
+            storePassword env('KSPASS', '')
+            keyAlias env('KSALIAS', '')
+            keyPassword env('KSPASS', '')
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false } // lint cannot read the newer Kotlin files inside AdMob; there is no Kotlin here
+    androidResources { noCompress 'webp', 'ogg', 'woff2', 'mp4' }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
