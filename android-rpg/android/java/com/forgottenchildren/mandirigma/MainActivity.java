@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -25,6 +27,7 @@ import java.io.InputStream;
 /** Full-screen shell. The whole game ships in assets/www and is served from a private https origin. */
 public class MainActivity extends Activity {
     private static final String HOST = "game.mandirigma.local";
+    private static long restarted = -60000;
     private WebView web;
     private Ads ads;
 
@@ -61,6 +64,13 @@ public class MainActivity extends Activity {
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
                 }
+            }
+            /** Android may stop the page's process, for example when memory is low. Start the page again instead of crashing. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                long now = SystemClock.elapsedRealtime();
+                if (now - restarted < 60000) finish(); // twice in a minute: do not loop
+                else { restarted = now; recreate(); }
+                return true;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return !HOST.equals(Uri.parse(url).getHost());
