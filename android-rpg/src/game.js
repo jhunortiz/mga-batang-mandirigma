@@ -125,7 +125,8 @@ function hurt(v,from){if(CX){if(G.co&&G.co.host)G.co.hurt(CX,v);return}const p=G
  d=Math.round(d);p.hp-=d;p.hurt=.22;text(p.x,3.3,p.z,'-'+d,'#ff5148',1);F.blood(p.x,1.6,p.z,[.6,.04,.04],7);A.play('thud',1,.9);G.shake=Math.max(G.shake,cl(d/p.st.max*3,.12,.7));G.ui.hit&&G.ui.hit(d/p.st.max);if(navigator.vibrate&&G.vib!==false)try{navigator.vibrate(18)}catch(e){}
  if(p.hp<p.st.max*.25&&G.time-(p.lw||-99)>25){p.lw=G.time;A.voice('lowhp')}
  if(p.hp<=0){p.hp=0;p.dead=.01;p.act=null;A.play('loss',.8);A.voice('dead');after(2.2,()=>p.dead&&G.ui.dead())}}
-export function revive(){const p=G.p,s=G.S,l=Math.floor(s.coin*.1);s.coin-=l;p.dead=0;p.x=3;p.z=7;p.hp=p.st.max;p.mp=p.st.mp;p.inv=2;p.card.u.ds.value=0;if(!G.co){for(const e of G.foes)e.c.kill();G.foes=[];G.shots=[];G.boss=null;for(const q of W.spawns)q.done=false}G.camx=p.x;G.camz=p.z;setPet();save();return l}
+export const bonus=c=>{G.S.coin+=c;save()};
+export function revive(free){const p=G.p,s=G.S,l=free?0:Math.floor(s.coin*.1);s.coin-=l;p.dead=0;p.x=3;p.z=7;p.hp=p.st.max;p.mp=p.st.mp;p.inv=2;p.card.u.ds.value=0;if(!G.co){for(const e of G.foes)e.c.kill();G.foes=[];G.shots=[];G.boss=null;for(const q of W.spawns)q.done=false}G.camx=p.x;G.camz=p.z;setPet();save();return l}
 // a friend stands beside the fallen hero for a moment and helps them up
 function helpUp(dt){const p=G.p;if(!G.co||!p.dead||p.dead<1.2){p.up=0;return}const h=G.co.pups.find(x=>x.p&&!x.p.dead&&hyp(x.p.x-p.x,x.p.z-p.z)<3.4);p.up=cl((p.up||0)+(h?dt/2.4:-dt),0,1);if(h&&R()<dt*30)F0.glow.add({x:p.x+rr(-1,1),y:0,z:p.z+rr(-1,1),vx:0,vy:rr(2,5),vz:0,w:.4,c:[.5,1,.6],l:.8,thru:1});
  if(p.up>=1){p.up=0;p.dead=0;p.hp=p.st.max*.45;p.inv=2.5;p.card.u.ds.value=0;F0.ring(p.x,p.z,[.5,1,.6],8,.8);A0.syn('heal');A0.play('power',.7);G.ui.upped()}}
