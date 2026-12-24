@@ -109,3 +109,4 @@ h1,h2,h3{font-family:Title,serif;font-weight:400;line-height:1}
 #film{background:#000;z-index:90;transition:opacity .5s}#film.out{opacity:0;pointer-events:none}#film video{width:100%;height:100%;object-fit:cover}#film .btn{position:absolute;right:3vw;bottom:5vh;opacity:.8}
 /* 16:9 phones and tablets: the boss bar stands between the menu buttons and the round map */
 @media(max-aspect-ratio:2/1){#boss{left:62%;width:32vw}}
+.vid{margin-left:.8em}.btn:disabled{opacity:.5}
