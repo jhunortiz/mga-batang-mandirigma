@@ -4,9 +4,9 @@ import sys,os,glob,shutil,io
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 src,dst=sys.argv[1:3]
-AV={'h':48,'m':56,'props.webp':56,'props2.webp':54,'g':56} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
+AV={'h':48,'m':47,'props.webp':49,'props2.webp':48,'g':48} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
 Q={'h':60,'i':76,'w':78,'s':78,'m':70,'props.webp':72,'props2.webp':72,'g':72}
-NRM=68 # the soft light maps (_n)
+NRM=56 # the soft light maps (_n)
 import hashlib;CACHE='/tmp/packcache';os.makedirs(CACHE,exist_ok=True)
 def cached(f,tag,fn): # the same picture at the same quality is packed only once
     c=f'{CACHE}/{hashlib.sha1(open(f,"rb").read()+tag.encode()).hexdigest()}'
