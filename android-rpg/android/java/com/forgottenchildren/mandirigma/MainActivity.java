@@ -18,12 +18,15 @@ import android.webkit.WebViewClient;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 /** Full-screen shell. The whole game ships in assets/www and is served from a private https origin. */
 public class MainActivity extends Activity {
     private static final String HOST = "game.mandirigma.local";
     private WebView web;
+    private Ads ads;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,6 +56,7 @@ public class MainActivity extends Activity {
                 String path = u.getPath();
                 if (path == null || path.equals("/")) path = "/index.html";
                 try {
+                    if (path.equals("/index.html")) return new WebResourceResponse("text/html", "utf-8", page());
                     return new WebResourceResponse(mime(path), path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css") || path.endsWith(".json") ? "utf-8" : null, getAssets().open("www" + path));
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
@@ -62,9 +66,20 @@ public class MainActivity extends Activity {
                 return !HOST.equals(Uri.parse(url).getHost());
             }
         });
+        ads = new Ads(this, web);
         setContentView(web);
         immersive();
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** index.html with window.Ads added before the game's own scripts. */
+    private InputStream page() throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream in = getAssets().open("www/index.html")) {
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+        }
+        return new ByteArrayInputStream(out.toString("UTF-8").replace("</head>", Ads.SCRIPT + "</head>").getBytes("UTF-8"));
     }
 
     private static String mime(String p) {
@@ -87,8 +102,8 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); immersive(); }
+    @Override protected void onPause() { super.onPause(); ads.onPause(); web.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); ads.onResume(); immersive(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     @Override public void onBackPressed() { back(); }
