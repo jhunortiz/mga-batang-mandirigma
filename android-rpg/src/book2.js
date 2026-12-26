@@ -56,8 +56,13 @@ const balls=[];function moon(j,i,x,y,z,s,k){out.push([j,-1,-10-i,0,x,y,z,s,k,0,1
 const figs=new Map();let out=[];
 function fig(id,sp,x,y,z,s=1,k=.7,c=SOFT,dir=1){out.push([id,sp.p===undefined?-1:sp.p,sp.o===undefined?-1:sp.o,sp.h,x,y,z,s,k,c,dir]);draw(id,sp,x,y,z,s,k,c,dir)}
 const SOFT=[1,.8,.45];
-function draw(id,sp,x,y,z,s,k,c,dir){let f=figs.get(id);const key=sp.p+'.'+sp.o;if(f&&f.key!==key){drop(id);f=null}if(!f){f={key,c:X.figure(sp),l:{x,z,y:2.4,c:[0,0,0],r:11,q:1},ph:R()*6,px:x,pz:z};figs.set(id,f);W.torches.push(f.l)}
- f.seen=1;const mv=hyp(x-f.px,z-f.pz)>.012,t=G.time*(mv?9:1.8)+f.ph;f.px=x;f.pz=z;f.c.frame(sp.p!==undefined?sp.p:sp.o,dir);const bob=sp.p!==undefined?(mv?Math.abs(Math.sin(t))*.16:0):0;f.c.place(x,y+bob,z,s*(1-(mv?0:Math.sin(t)*.006)),s*(1+(mv?Math.sin(t*2)*.012:Math.sin(t)*.009)),mv&&sp.p!==undefined?Math.sin(t)*.035:0);X.light({x,z,c:f.c});f.c.u.rim.value.set(...c.map(v=>v*k*.45));f.l.x=x;f.l.z=z;f.l.y=y+1.8;f.l.c=c.map(v=>v*k*.9);
+// People who go with the hero have drawings from the front and from behind and two steps; all others only stand.
+const WALK=new Set([2,5,15,16,17,18,21,25]);
+function stride(f,x,z,s,dir,h){const dt=G.dt||.016,dx=x-f.px,dz=z-f.pz,d=hyp(dx,dz),go=d>.012&&d<3;if(go){const k=Math.min(1,dt*9);f.vx=(f.vx||0)+(dx/d-(f.vx||0))*k;f.vz=(f.vz||0)+(dz/d-(f.vz||0))*k;f.rest=0;f.way=(f.way||0)+d/(h*.44)}else f.rest=(f.rest||0)+dt;
+ const on=f.rest<.12&&f.way;if(on||f.rest<1.6&&f.fc)f.fc=F.facing(f.vx,f.vz,3,f.fc);else f.fc=[0,dir];const row=f.fc[0]===2?1:0,q=f.way||0,fr=on?[1,0,2,0][Math.floor(q)%4]:0,m=f.c.meta;X.melt(f,f.c.u,m,fr,row,dt,on?.09:.14);f.c.frame(row*3+fr,f.fc[1]);
+ const b=on?Math.abs(Math.sin(q*Math.PI/2+.8)):0;return[b*.035*h,on?.02*b:0]}
+function draw(id,sp,x,y,z,s,k,c,dir){let f=figs.get(id);const wk=WALK.has(sp.p)&&X.walker(sp.p),key=sp.p+'.'+sp.o+(wk?'w':'');if(f&&f.key!==key){drop(id);f=null}if(!f){f={key,c:wk?X.figureW(sp):X.figure(sp),l:{x,z,y:2.4,c:[0,0,0],r:11,q:1},ph:R()*6,px:x,pz:z};figs.set(id,f);W.torches.push(f.l)}
+ f.seen=1;let st=wk?stride(f,x,z,s,dir,sp.h||3.5):null;const mv=hyp(x-f.px,z-f.pz)>.012,t=G.time*(mv?9:1.8)+f.ph;f.px=x;f.pz=z;if(!wk)f.c.frame(sp.p!==undefined?sp.p:sp.o,dir);const bob=st?st[0]:sp.p!==undefined?(mv?Math.abs(Math.sin(t))*.16:0):0;f.c.place(x,y+bob,z,s*(1-(mv?0:Math.sin(t)*.006)),s*(1+(st&&mv?st[1]:mv?Math.sin(t*2)*.012:Math.sin(t)*.009)),mv&&!st&&sp.p!==undefined?Math.sin(t)*.035:0);X.light({x,z,c:f.c});f.c.u.rim.value.set(...c.map(v=>v*k*.45));f.l.x=x;f.l.z=z;f.l.y=y+1.8;f.l.c=c.map(v=>v*k*.9);
  if(k>.4&&R()<.12*k)F.glow.add({x:x+rr(-1,1),y:y+rr(.1,1.6),z:z+rr(-1,1),vx:0,vy:rr(.6,2),vz:0,w:rr(.16,.34),c,l:1,thru:1})}
 function drop(id){const f=figs.get(id);if(!f)return;f.c.kill();const i=W.torches.indexOf(f.l);if(i>=0)W.torches.splice(i,1);figs.delete(id)}
 function hide(all){for(const o of balls)if(o&&o.on&&(all||!o.seen)){o.on=0;o.m.removeFromParent();const i=W.torches.indexOf(o.l);if(i>=0)W.torches.splice(i,1)}else if(o)o.seen=0}
