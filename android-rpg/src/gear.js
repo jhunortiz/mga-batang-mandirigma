@@ -8,7 +8,7 @@ const RAMP={ // dark, middle, light
 const cache={};
 export const pic=s=>cache[s]||(cache[s]=new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error('missing '+s));i.src=s}));
 export const js=s=>cache[s]||(cache[s]=fetch(s).then(r=>r.json()));
-const px=(img,w,h,q=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(img,0,0,img.width*q,img.height,0,0,w,h);return x.getImageData(0,0,w,h)};
+const px=(img,w,h,q=1,soft=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=soft;x.drawImage(img,0,0,img.width*q,img.height,0,0,w,h);return x.getImageData(0,0,w,h)};
 const ramp=(p,v)=>{const [a,b,c]=p,k=v<.5?v*2:v*2-1,q=v<.5?a:b,r=v<.5?b:c;return[q[0]+(r[0]-q[0])*k,q[1]+(r[1]-q[1])*k,q[2]+(r[2]-q[2])*k]};
 const lut=p=>Array.from({length:256},(_,i)=>ramp(p,i/255));
 const hexRamp=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return[c.map(v=>v*.22),c.map(v=>v*.72),c.map(v=>v*.6+100)]};
@@ -29,10 +29,10 @@ const big=new Map();const grow=m=>{const k=m.k||1;if(k===1)return m;let g=big.ge
 // returns {canvas, meta, normals}
 export async function dress(h,eq,cols=0){
  const n=bodyName(h,eq),q=tier(eq.weapon),ht=tier(eq.helm);
- const [body,key,m0,nrm,wp,hm,hj]=await Promise.all([pic(`art/h/${n}.webp`),pic(`art/h/${n}_k.webp`),js(`art/h/${n}.json`),pic(`art/h/${n}_n.webp`),q>=0?pic(`art/w/${h.id}${q}.webp`):null,ht>=0?pic(`art/w/helm${ht}.webp`):null,js('art/w/helm.json')]);
+ const [body,key,sha,m0,nrm,wp,hm,hj]=await Promise.all([pic(`art/h/${n}.webp`),pic(`art/h/${n}_k.webp`),pic(`art/h/${n}_s.webp`),js(`art/h/${n}.json`),pic(`art/h/${n}_n.webp`),q>=0?pic(`art/w/${h.id}${q}.webp`):null,ht>=0?pic(`art/w/helm${ht}.webp`):null,js('art/w/helm.json')]);
  const m=grow(m0),z=m0.k||1,Q=cols||m.c,W=m.w*Q,H=m.h*m.r,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';if(hm)hm.brow=hj.brow[ht];
- const b=px(body,W,H,Q/m.c),k=px(key,W,H,Q/m.c).data,d=b.data,g=new ImageData(W,H),e=g.data,gl=lut(eq.gloves?RAMP[tier(eq.gloves)]:RAMP.cloth),bo=lut(eq.boots?RAMP[tier(eq.boots)]:RAMP.cloth),hb=lut(hexRamp(h.col));
- for(let i=0;i<k.length;i+=4){const id=k[i];if(id<40||id>200&&id<224)continue;const p=id<120?gl:id<200?bo:hb,v=p[k[i+1]];d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];if(id<120){e[i]=v[0];e[i+1]=v[1];e[i+2]=v[2];e[i+3]=d[i+3]}}
+ const b=px(body,W,H,Q/m.c),k=px(key,W,H,Q/m.c).data,sh=px(sha,W,H,Q/m.c,true).data,d=b.data,g=new ImageData(W,H),e=g.data,gl=lut(eq.gloves?RAMP[tier(eq.gloves)]:RAMP.cloth),bo=lut(eq.boots?RAMP[tier(eq.boots)]:RAMP.cloth),hb=lut(hexRamp(h.col));
+ for(let i=0;i<k.length;i+=4){const id=k[i];if(id<40||id>200&&id<224)continue;const p=id<120?gl:id<200?bo:hb,v=p[sh[i]];d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];if(id<120){e[i]=v[0];e[i+1]=v[1];e[i+2]=v[2];e[i+3]=d[i+3]}}
  if(hm)m.f.forEach((f,i)=>{if(!f.h||i%m.c>=Q)return;const X=i%m.c*m.w,Y=(i/m.c|0)*m.h,[hx,hy,hw,sl]=f.h,R=hw*.95;
   // hair above the brow and the headband with its loose ends go under the helmet
   for(let y=0;y<Math.min(m.h,hy+hw);y++)for(let a=Math.max(0,hx-hw*1.5|0);a<Math.min(m.w,hx+hw*1.5);a++){const j=((Y+y)*W+X+a)*4;if(!d[j+3])continue;let kill=k[j]>200;

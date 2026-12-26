@@ -1,3 +1,4 @@
+import {KINGS,KBOSS} from './kings.js';
 // Everything that describes the game: heroes, skills, monsters, items, world layout and story.
 export const HEROES=[
  {id:'yohann',name:'Yohann',title:'The Lightbringer',cls:'Sword fighter',col:'#ffb62e',melee:1,range:3.4,rate:.44,hp:130,mp:60,dmg:13,wpn:'Sword',wi:'sword',bio:'He carried the last torch out of a burning village. He never put it down.',
@@ -40,7 +41,7 @@ export const MON={
  centaur:{n:'Centaur',h:5.1,hp:135,dmg:22,sp:5.2,ai:'charge',r:1.3,xp:44,snd:'growl3',blood:'#960a0a'},
  nuno:{n:'Nuno sa Punso',h:2.5,hp:78,dmg:20,sp:2.8,ai:'cast',r:.7,xp:36,snd:'laugh',blood:'#6a1010'},
  pugot:{n:'Pugot',h:5.2,hp:240,dmg:28,sp:2.7,ai:'slam',r:1.5,xp:66,snd:'gatk',blood:'#8e0606'},
- bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#96061c'}};
+ bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#96061c'},...KINGS};
 
 // World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
 export const REG=[
@@ -80,7 +81,7 @@ export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'
  [71,81,'centaur'],[81,82],[81,83],[82,83],[82,84],[83,84],[82,85],[83,86],[84,87],[87,88],[84,88]];
 export const BIG=['tikbalang','kapitan','mangkukulam','kapre','whitelady','batibat','siyokoy','higante','manananggal','bakunawa','tiktik','centaur','pugot'];
 
-export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},tiktik:{n:'Inang Tiktik, Eater of the Unborn',mul:9.5,sz:1.55,v:'b_tikt',lv:13},centaur:{n:'Sandugo, Lord of the Centaurs',mul:8,sz:1.4,v:'b_cent',lv:16},pugot:{n:'Pugot Mamu, the Headless King',mul:6.2,sz:1.5,v:'b_pugo',lv:18},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23}};
+export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},tiktik:{n:'Inang Tiktik, Eater of the Unborn',mul:9.5,sz:1.55,v:'b_tikt',lv:13},centaur:{n:'Sandugo, Lord of the Centaurs',mul:8,sz:1.4,v:'b_cent',lv:16},pugot:{n:'Pugot Mamu, the Headless King',mul:6.2,sz:1.5,v:'b_pugo',lv:18},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23},...KBOSS};
 
 // One mission for every map: a story, monsters to kill, three objects to deal with, a king to defeat and somebody to bring home.
 // kill = how many, obj = [picture, how many, text of the goal, text on the button, what happens], who = the captive, cell = their picture
