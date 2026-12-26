@@ -3,4 +3,5 @@
   <string name="ad_app" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
   <string name="ad_reward" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
   <string name="ad_break" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+  <string name="ad_side" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
 </resources>

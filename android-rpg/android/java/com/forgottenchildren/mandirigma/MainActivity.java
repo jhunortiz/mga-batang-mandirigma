@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
     @Override protected void onPause() { super.onPause(); ads.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); ads.onResume(); immersive(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { ads.onDestroy(); web.destroy(); super.onDestroy(); }
 
     @Override public void onBackPressed() { back(); }
 
