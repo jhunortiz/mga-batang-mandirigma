@@ -1,0 +1,125 @@
+// Heroes and people as real three-dimensional bodies with bones. A Body answers to the same calls as a drawn Card, so the game treats both alike.
+import * as T from 'three';
+import {TONE,HAZE,U,YAW,RX,RZ,UX,UZ,loadImg} from './world.js';
+const NB=18,PAR=[-1,0,1,2,2,4,5,2,7,8,0,10,11,12,0,14,15,16],HANDR=9,HEAD=3;
+const got={},bin=s=>got[s]||(got[s]=fetch(s).then(r=>{if(!r.ok)throw Error('missing '+s);return r.arrayBuffer()}));
+let moves=null;
+export async function loadMoves(){if(moves)return moves;const b=await bin('art/b/moves.bin'),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));moves={};for(const [k,f,t,o] of h){const p=4+n+o;moves[k]={f,t,q:new Int16Array(b,p,(f+1)*NB*4),r:new Int16Array(b,p+(f+1)*NB*8,(f+1)*3)}}return moves}
+const shapes={},skins={};
+// the shapes in the app are packed (tools/pack.py): differences between neighbours, low and high bytes apart
+function unpack(b,p,h){const N=h.n,[z0,z1,z2,z3]=h.z,B=new Uint8Array(b),o=new ArrayBuffer(N*24+(h.t*3+h.l1+h.l2)*2),I16=new Int16Array(o,0,N*4),I8=new Int8Array(o,N*8,N*4),U2=new Uint16Array(o,N*12,N*2),U8=new Uint8Array(o,N*16,N*8),X=new Uint16Array(o,N*24);
+ const get=c=>{const r=new Int16Array(c);for(let i=0;i<c;i++){const v=B[p+i]|B[p+c+i]<<8;r[i]=(v>>>1)^-(v&1)}p+=c*2;return r};
+ let d=get(N*3);for(let j=0;j<3;j++)for(let i=0,s=0;i<N;i++){s+=d[j*N+i];I16[i*4+j]=(s<<z0)+(1<<z0-1)}
+ for(let j=0;j<3;j++)for(let i=0;i<N;i++)I8[i*4+j]=((B[p++]<<24>>24)<<z1)+(1<<z1-1);
+ d=get(N*2);for(let j=0;j<2;j++)for(let i=0,s=0;i<N;i++){s=(s+d[j*N+i])&65535;U2[i*2+j]=(s<<z2)+(1<<z2-1)}
+ for(let j=0;j<4;j++)for(let i=0;i<N;i++)U8[i*4+j]=B[p++];for(let i=0;i<N;i++){let s=0;for(let j=1;j<4;j++){const w=B[p+j*N+i],v=w?(w<<z3)+(1<<z3-1):0;s+=v;U8[N*4+i*4+j]=v}U8[N*4+i*4]=255-Math.min(255,s)}p+=N*4;
+ d=get(h.t*3);let m=0;for(let i=0;i<d.length;i++){const v=m-d[i];X[i]=v;if(v>=m)m=v+1}let at=d.length;for(const c of [h.l1,h.l2]){if(at>h.t*3&&h.same){X.copyWithin(at,h.t*3,h.t*3+c);break}d=get(c);for(let i=0,s=0;i<c;i++){s+=d[i];X[at++]=s}}return o}
+export function shape(n){return shapes[n]||(shapes[n]=bin('art/b/'+n+'.m3').then(b=>{const k=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)));let p=4+k;if(h.z){b=unpack(b,p,h);p=0}const N=h.n,g=new T.BufferGeometry(),a=(name,C,s,norm)=>{const v=new C(b,p,N*s);p+=v.byteLength;g.setAttribute(name,new T.BufferAttribute(v,s,norm))};
+ a('position',Int16Array,4,true);a('normal',Int8Array,4,true);a('uv',Uint16Array,2,true);a('bi',Uint8Array,4,false);a('bw',Uint8Array,4,true);g.setIndex(new T.BufferAttribute(new Uint16Array(b,p,h.t*3),1));p+=h.t*6;const lo=c=>{const q=new T.BufferGeometry();for(const n in g.attributes)q.setAttribute(n,g.attributes[n]);q.setIndex(new T.BufferAttribute(new Uint16Array(b,p,c),1));p+=c*2;return q};h.g1=h.l1?lo(h.l1):g;h.g2=h.l2?lo(h.l2):g;g.boundingSphere=h.g1.boundingSphere=h.g2.boundingSphere=new T.Sphere(new T.Vector3(0,.5,0),1.7);h.g=g;
+ if(h.inv){h.iv=h.inv.map(m=>new T.Matrix4().fromArray(m));h.of=h.off.map(v=>new T.Vector3(...v))}return h}))}
+export function skin(n){return skins[n]||(skins[n]=loadImg('art/b/'+n+'.webp').then(i=>{const t=new T.Texture(i);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return t}))}
+const SKIN=`attribute vec4 bi,bw;uniform vec4 bo[${NB*3}];mat4 bone(float i){int k=int(i+.5)*3;vec4 a=bo[k],b=bo[k+1],c=bo[k+2];return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}mat4 skinM(){return bone(bi.x)*bw.x+bone(bi.y)*bw.y+bone(bi.z)*bw.z+bone(bi.w)*bw.w;}`;
+const LIT=`uniform vec3 lt,am,ld,rim;uniform vec4 tint;uniform float fl,al,ds;varying vec2 vU;varying vec3 vN,vP;varying float vZ;${TONE}
+ float hh(vec3 p){return fract(sin(dot(floor(p*14.),vec3(12.9,78.2,37.7)))*437.5);}
+ vec4 lit(vec3 c){float d=ds>0.?hh(vP)-ds*1.1:1.;if(d<0.)discard;float g=dot(c,vec3(.33));vec3 b=mix(c,g*tint.rgb*1.7,tint.a),n=normalize(vN);
+  float k=max(0.,dot(n,ld)*.82+.18),s=pow(max(0.,dot(n,normalize(ld+vec3(0.,.55,.83)))),22.),r=pow(1.-clamp(dot(n,vec3(0.,.55,.83)),0.,1.),2.6);
+  b=mix(b,b*b*1.25,.38);vec3 o=b*(am*(.42+.24*n.y+.1*n.z)+lt*(.12+.64*k))+(b*.55+.05)*lt*s*.3+(b*.6+.03)*r*(am*.35+lt*.25);
+  o=tone(o*1.12);o=mix(o,tone((am+lt)*vec3(.34,.37,.43)),vZ);o+=rim*r*.5;o=mix(o,vec3(1.,.93,.85),fl*.62);if(d<.09&&ds>0.)o=mix(vec3(1.6,.55,.12),rim*2.4,step(.55,rim.b));return vec4(o,al);}`;
+const RAMP={cloth:[[52,36,26],[158,122,84],[226,198,156]],0:[[34,17,8],[124,74,38],[204,146,88]],1:[[20,24,32],[104,114,130],[230,238,248]],2:[[44,24,8],[190,136,44],[255,240,178]],3:[[74,14,0],[236,112,18],[255,246,190]]};
+const v3=(n=0)=>new T.Vector3(n,n,n),ramp=()=>[v3(),v3(),v3()],fill=(u,r)=>u.value.forEach((v,i)=>v.set(...r[i]).multiplyScalar(1/255));
+const Q=Array.from({length:NB},()=>new T.Quaternion()),q0=new T.Quaternion(),q1=new T.Quaternion(),V0=new T.Vector3(),ONE=new T.Vector3(1,1,1),ZX=new T.Vector3(0,0,1),XX=new T.Vector3(1,0,0),WQ=Array.from({length:NB},()=>new T.Quaternion()),WP=Array.from({length:NB},()=>new T.Vector3()),M0=new T.Matrix4(),M1=new T.Matrix4(),M2=new T.Matrix4(),GT=new T.Matrix4().makeTranslation(0,.062,-.012),GI=GT.clone().invert();
+const at=(c,t,loop)=>{let f=t/c.t*c.f;f=loop?((f%c.f)+c.f)%c.f:Math.max(0,Math.min(c.f-1e-4,f));return f};
+// the camera looks steeply down; like the drawn figures, bodies stand a little taller so that faces and armor show
+const TALL=1.28,HEADS={_:[.105,.005,.118]};
+// helmets: how wide, how high above the neck, how far forward
+const CAP=[[.29,.165,-.006],[.29,.165,-.006],[.4,.165,-.004],[.4,.175,-.006]].map(([w,y,z])=>new T.Matrix4().makeTranslation(0,y,z).multiply(new T.Matrix4().makeRotationX(-.22)).multiply(new T.Matrix4().makeScale(w,w,w*.94)));
+export class Body{
+ constructor(scene,h){this.b3=1;this.h=h;this.k=1;this.G=new T.Group();this.m=this.G;const u=this.u={map:{value:null},bo:{value:Array.from({length:NB*3},()=>new T.Vector4())},lt:{value:v3(1)},am:{value:v3(1)},ld:{value:new T.Vector3(-.4,.6,.7)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:v3()},sd:{value:new T.Vector4(.5,-.5,.6,1)},gl:{value:ramp()},bt:{value:ramp()},hb:{value:ramp()},ky:{value:1},hm:{value:0},hc:{value:new T.Vector4(0,.85,0,.12)},uMist:U.uMist,uT:U.uT,fy:{value:0},nr:{value:0}};
+  const vs=`varying vec2 vU;varying vec3 vN,vP;varying float vZ,vG,vB,vH;uniform float uT,hm,nr;uniform vec4 hc;${HAZE}${SKIN}void main(){vU=uv;mat4 s=skinM();vec3 p=position;
+   vG=0.;vB=0.;vH=0.;for(int i=0;i<4;i++){float b=bi[i],w=bw[i];vG+=(abs(b-5.)<1.5||abs(b-8.)<1.5)&&abs(b-4.)>.5&&abs(b-7.)>.5?w:0.;vB+=b>10.5&&abs(b-14.)>.5?w:0.;vH+=abs(b-3.)<.5?w:0.;}
+   if(hm>0.&&vH>.4){vec3 d=p-hc.xyz;float l=length(d),t=hc.w*(d.y<-.05?1.25:1.);if(l>t)p=hc.xyz+d*mix(1.,t/l,smoothstep(-.09,-.03,d.y));}vP=p;vec4 w=modelMatrix*(s*vec4(p,1.));vec3 n=normalize(mat3(modelMatrix)*(mat3(s)*normal));vN=vec3(n.x*${RX.toFixed(5)}+n.z*${RZ.toFixed(5)},n.y,-(n.x*${UX.toFixed(5)}+n.z*${UZ.toFixed(5)}));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`;
+  const fs=`precision highp float;uniform sampler2D map;uniform vec3 gl[3],bt[3],hb[3];uniform float ky;varying float vG,vB,vH;${LIT}
+   vec3 rmp(vec3 r[3],float v){v=clamp(v,0.,1.);return v<.5?mix(r[0],r[1],v*2.):mix(r[1],r[2],v*2.-1.);}
+   void main(){vec3 c=texture2D(map,vU,-.9).rgb;c=clamp(c+(c-texture2D(map,vU,3.).rgb)*(ky<-.5?.4:.25),0.,1.);if(ky<-.5){c=mix(vec3(dot(c,vec3(.33))),c,1.18)*1.45;c/=1.+.3*c;}if(ky>.5){float l=max(c.r,max(c.g,c.b));
+    float g=smoothstep(1.05,1.25,c.g/(max(c.r,c.b)+.01))*smoothstep(.35,.6,vG),b=smoothstep(1.25,1.6,min(c.g,c.b)/(c.r+.01))*smoothstep(.3,.5,vB),h=smoothstep(1.35,1.75,c.b/(c.r+.02))*smoothstep(1.08,1.25,c.b/(c.g+.02))*smoothstep(.16,.26,c.b)*smoothstep(.12,.4,vH);
+    if(g>0.)c=mix(c,rmp(gl,l*1.22-.12),g);if(b>0.)c=mix(c,rmp(bt,l*.98-.1),b);if(h>0.)c=mix(c,rmp(hb,l*.85),h);}gl_FragColor=lit(c);
+    if(ky<-.5&&ds<=0.){float a=max(c.r,max(c.g,c.b)),i=min(c.r,min(c.g,c.b));gl_FragColor.rgb+=c*c*1.15*smoothstep(.42,.72,a-i)*smoothstep(.72,.95,a);}}`;
+  this.mat=new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,side:T.DoubleSide});
+  this.shm=new T.ShaderMaterial({uniforms:{bo:u.bo,sd:u.sd,ds:u.ds,fy:u.fy},transparent:true,depthWrite:true,depthFunc:T.LessDepth,side:T.DoubleSide,vertexShader:`uniform vec4 sd;uniform float fy;${SKIN}void main(){vec4 w=modelMatrix*(skinM()*vec4(position,1.));float y=max(0.,w.y-.02);gl_Position=projectionMatrix*viewMatrix*vec4(w.x+sd.x*y*.8,.075,w.z+sd.y*y*.8,1.);}`,fragmentShader:'precision highp float;uniform vec4 sd;uniform float ds;void main(){if(ds>.5)discard;gl_FragColor=vec4(0.,0.,.015,sd.w*.36);}'});
+  scene.add(this.G);this.s={};this.cur=null;this.was=null;this.fd=0;this.fl=1;this.ct=0;this.yaw=0;this.up=0;this.tw=0;this.meta={idle:1,h:1,w:1,r:1,c:1}}
+ // what the body looks like: the shape and its colours, what the hands hold, the helmet
+ async wear(o){const [s,t,ws,wt,hs,ht]=await Promise.all([shape(o.body),skin(o.body),o.weapon&&shape(o.weapon),o.weapon&&skin(o.weapon),o.helm&&shape(o.helm),o.helm&&skin(o.helm),loadMoves()]);if(this.dead)return;
+  if(this.mesh){this.G.remove(this.mesh);this.sh.removeFromParent()}this.s=s;this.u.map.value=t;const m=this.mesh=new T.Mesh(s.g,this.mat);m.renderOrder=6;m.layers.enable(1);this.G.add(m);const sh=this.sh=new T.Mesh(s.g2,this.shm);sh.renderOrder=2;this.G.add(sh);
+  fill(this.u.gl,RAMP[o.gloves<0||o.gloves===undefined?'cloth':o.gloves]);fill(this.u.bt,RAMP[o.boots<0||o.boots===undefined?'cloth':o.boots]);if(o.band)fill(this.u.hb,o.band);this.u.ky.value=o.key===undefined?1:o.key;
+  this.part('wp',ws,wt,o.hold);this.part('hl',hs,ht,o.cap);this.u.hm.value=hs?1:0;{const y=s.of[0].y+s.of[1].y+s.of[2].y+s.of[3].y,q=o.head||HEADS._;this.u.hc.value.set(0,y+q[0],s.of[0].z+q[1],q[2])}return this}
+ part(k,s,t,o){const old=this[k];if(old){old.removeFromParent();old.material.dispose();this[k]=null}if(!s)return;const u={...this.u,map:{value:t}},m=this[k]=new T.Mesh(s.g,new T.ShaderMaterial({uniforms:u,transparent:true,side:T.DoubleSide,vertexShader:`varying vec2 vU;varying vec3 vN,vP;varying float vZ;uniform float uT,nr;${HAZE}void main(){vU=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelMatrix)*normal);vN=vec3(n.x*${RX.toFixed(5)}+n.z*${RZ.toFixed(5)},n.y,-(n.x*${UX.toFixed(5)}+n.z*${UZ.toFixed(5)}));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`,fragmentShader:`precision highp float;uniform sampler2D map;${LIT}void main(){gl_FragColor=lit(texture2D(map,vU,-.6).rgb);}`}));m.o=o;m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=6;m.layers.enable(1);this.G.add(m)}
+ // which motion, how fast, and how long the change from the last one takes
+ play(n,{t,loop=true,sp=1,fade=.14,re=false}={}){if(this.cur!==n||re){if(this.cur){this.was=this.pose0?this.pose0.map(q=>q.clone()):null;this.wasR=this.root0&&this.root0.clone();this.fd=0;this.fz=fade}this.cur=n;this.ct=0}this.loop=loop;this.sp=sp;if(t!==undefined)this.ct=t*moves[n].t}
+ tick(dt){if(!this.mesh||!moves||!this.cur)return;const c=moves[this.cur];if(!c)return;this.ct+=dt*this.sp;this.fd+=dt;const f=at(c,this.ct,this.loop),i=f|0,k=f-i,q=c.q,a=i*NB*4,b=Math.min(i+1,c.f)*NB*4,P=this.pose0||(this.pose0=Array.from({length:NB},()=>new T.Quaternion())),R=this.root0||(this.root0=v3());
+  const w=this.was?Math.min(1,this.fd/this.fz):1,e=w*w*(3-2*w);if(w>=1)this.was=null;
+  for(let j=0;j<NB;j++){const x=a+j*4,y=b+j*4;q0.set(q[x],q[x+1],q[x+2],q[x+3]).normalize();q1.set(q[y],q[y+1],q[y+2],q[y+3]).normalize();q0.slerp(q1,k);if(w<1)P[j].copy(this.was[j]).slerp(q0,e);else P[j].copy(q0)}
+  const r=c.r,x=i*3,y=Math.min(i+1,c.f)*3;V0.set(r[x]+(r[y]-r[x])*k,r[x+1]+(r[y+1]-r[x+1])*k,r[x+2]+(r[y+2]-r[x+2])*k).multiplyScalar(1/8192);if(w<1&&this.wasR)R.copy(this.wasR).lerp(V0,e);else R.copy(V0);
+  if(this.twist)this.twist(P);const s=this.s,L=s.leg,A=this.u.bo.value;
+  if(s.wing){q0.setFromAxisAngle(ZX,this.flap||0);P[13].copy(q0);P[17].copy(q0).invert()}
+  for(let j=0;j<NB;j++){const p=s.wing&&(j===13||j===17)?2:PAR[j];if(p<0){WQ[0].copy(P[0]);WP[0].set(R.x*L,s.of[0].y+(R.y-1)*L,s.of[0].z+R.z*L)}else{WQ[j].copy(WQ[p]).multiply(P[j]);WP[j].copy(s.of[j]).applyQuaternion(WQ[p]).add(WP[p])}
+   M0.compose(WP[j],WQ[j],j===HEAD&&this.hz||ONE);if(j===HANDR&&this.wp){this.tw+=((this.up||0)-this.tw)*Math.min(1,dt*12);this.hang(this.wp,this.tw?M1.copy(M0).multiply(GT).multiply(M2.makeRotationZ(this.tw)).multiply(GI):M0)}if(j===HEAD&&this.hl)this.hang(this.hl,M0);M1.multiplyMatrices(M0,s.iv[j]);const m=M1.elements;for(let n=0;n<3;n++)A[j*3+n].set(m[n],m[4+n],m[8+n],m[12+n])}}
+ // the lighter surface, for small figures in a crowd
+ // on: 0 full, 1 lighter, 2 lightest and without its own long shadow (a round one stays)
+ light(on){if(!this.mesh)return;const s=this.s,g=on>1?s.g2:on?s.g1:s.g;if(this.mesh.geometry!==g)this.mesh.geometry=g;this.sh.visible=on<2}
+ hang(m,M){m.matrix.copy(M);if(m.o)m.matrix.multiply(m.o)}
+ // the same calls as a drawn figure
+ place(x,y,z,sx=1,sy=1){const H=this.h*this.k;this.G.position.set(x,y,z);this.G.scale.set(H*sx,H*sy*TALL,H*sx);this.G.rotation.set(0,this.yaw,0);this.u.fy.value=y}
+ face(x,z,k=1){const a=Math.atan2(x,z);let d=a-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*k}
+ frame(){}flow(){}ghost(){return this}set(){}
+ through(){this.u.nr.value=1;return this} // this phone's own hero is never hidden by trees, walls or effects
+ kill(){this.dead=1;this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl'])if(this[k])this[k].material.dispose()}}
+Body.prototype.len=function(){return moves&&moves[this.cur]?moves[this.cur].t:1};
+// what each hero holds: how long it is and where the hand grips it (parts of its length)
+const HOLD={sword:[.66,.1],staff:[.98,.42],flask:[.24,.45],sling:[.36,.2],bow:[.85,.5],gun:[.52,.18]},ROT={bow:[0,Math.PI/2,0]};
+const hexRamp=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return[c.map(v=>v*.22),c.map(v=>v*.72),c.map(v=>v*.6+100)]};
+const tier=it=>it?Math.min(3,it.q):-1,holds={};
+export const grip=w=>holds[w]||(holds[w]=(([L,g],r)=>new T.Matrix4().makeTranslation(0,.062,-.012).multiply(new T.Matrix4().makeRotationZ(Math.PI/2)).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(...r))).multiply(new T.Matrix4().makeScale(L,L,L)).multiply(new T.Matrix4().makeTranslation(0,-g,0)))(HOLD[w],ROT[w]||[0,0,0]));
+export function look(h,eq){const q=tier(eq.weapon);return{body:h.id+Math.max(0,tier(eq.armor)),weapon:q>=0?'w_'+h.id+q:null,hold:grip(h.wi),helm:tier(eq.helm)>=0?'helm'+tier(eq.helm):null,cap:CAP[tier(eq.helm)],head:HEADS[h.id],gloves:tier(eq.gloves),boots:tier(eq.boots),band:hexRamp(h.col)}}
+// People of the land. They look around, walk where the story takes them and turn as they go, without being told: place() sees that they moved.
+export const FOLK=new Set(['n0','n1','n2','n3','n4','r0','r1','r10','r11','r12','r13','r14','r15','r17','r18','r19','r2','r20','r21','r22','r23','r24','r26','r3','r4','r5','r6','r7','r8','r9']);
+// lo: 1 on Low and Medium, where people and heroes use their lighter surface
+export const DETAIL={lo:0};
+export class Folk extends Body{
+ constructor(scene,id,h){super(scene,h*1.27);this.want=0;this.yaw=Math.atan2(-UX,-UZ);this.lt0=U.uT.value;this.px=1e9;this.pz=0;this.v=0;this.ph=Math.random()*3;this.wear({body:id,key:0}).then(()=>{if(!this.dead){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
+ frame(f,dir=1){this.dir=dir}
+ place(x,y,z,sx=1,sy=1){const t=U.uT.value,dt=Math.min(.1,Math.max(0,t-this.lt0));this.lt0=t;const dx=x-this.px,dz=z-this.pz,d=Math.hypot(dx,dz),far=d>3;this.px=x;this.pz=z;if(dt>0){this.v+=((far?0:d/dt)-this.v)*Math.min(1,dt*9);
+  const go=this.v>.5;if(go&&d>.002)this.face(dx,dz,Math.min(1,dt*9));else if(!go){const a=this.dir<0?-.55:.55;this.face(-UX*Math.cos(a)+RX*Math.sin(a),-UZ*Math.cos(a)+RZ*Math.sin(a),Math.min(1,dt*4))}
+  if(this.mesh){if(go)this.play(this.v>5?'run':'walk',{sp:this.v/(this.v>5?7.2:3.1)*(3.6/this.h)});else this.play(this.act||'rest',{sp:.9});this.tick(dt)}}
+  this.light(DETAIL.lo);super.place(x,0,z,sx,sx<1?sx:1)}}
+
+// Monsters. w walk, i stand, a the ways to strike (the blow lands at 42% of the motion), b how far the back is bent, wp what the hand holds
+const claws=['claw','claw2'];
+const FI={bangkay:{w:'zwalk',i:'zidle',a:claws,b:.16},busaw:{w:'zwalk',i:'zidle',a:claws,b:.3},aswang:{a:['leap','claw2'],b:.42},tiyanak:{a:['leap','claw2'],b:.22},tiktik:{a:['leap','claw2'],b:.3},
+ tikbalang:{a:['claw2','smash'],b:.14},siyokoy:{a:claws,b:.24},kapre:{w:'zwalk',a:['smash'],b:.2},higante:{w:'zwalk',a:['smash'],b:.16},bungisngis:{w:'zwalk',a:['smash'],b:.18},batibat:{w:'zwalk',a:['smash'],b:.1},pugot:{w:'zwalk',a:['smash','claw'],b:.08},
+ kalansay:{i:'idle',a:['a1','a2','a3'],b:.08,wp:'w_yohann0'},kapitan:{i:'idle',a:['a1','a2','stab'],b:.04,wp:'w_yohann0'},whitelady:{a:['cast'],b:.05},mangkukulam:{a:['cast'],b:.18,wp:'w_zaina0',up:1.35},nuno:{a:['cast'],b:.1,wp:'w_amirah0',up:1.35},
+ manananggal:{a:['leap','claw2'],b:.12},laugher:{w:'zwalk',a:['smash','claw2'],b:.2},bellman:{w:'zwalk',i:'zidle',a:['smash'],b:.24},sarangay:{a:['smash','claw2'],b:.12},nameless:{a:['cast'],b:.06},suneater:{w:'zwalk',a:['smash','claw2'],b:.16},needle:{a:['cast','claw2'],b:.2}};
+export const FIENDS=new Set(['aswang','bangkay','batibat','bellman','bungisngis','busaw','higante','kalansay','kapitan','kapre','laugher','manananggal','mangkukulam','nameless','needle','nuno','pugot','sarangay','siyokoy','suneater','tikbalang','tiktik','tiyanak','whitelady']),FIEND=FI;
+const wpk=n=>n&&n.startsWith('w_yohann')?'sword':'staff',ready0={};
+// true when the monster can be shown; the first call starts to fetch it
+export function fiendReady(k){const r=ready0[k];if(r!==undefined)return r===1;ready0[k]=0;const n='m_'+k,w=FI[k].wp;Promise.all([shape(n),skin(n),w&&shape(w),w&&skin(w),loadMoves()]).then(()=>ready0[k]=1).catch(e=>{console.error(e);delete ready0[k]});return false}
+const cl1=v=>Math.max(0,Math.min(1,v)),QX=new T.Quaternion(),bend=(P,j,a)=>P[j].multiply(QX.setFromAxisAngle(XX,a));
+export class Fiend extends Body{
+ constructor(scene,k,h,fly){super(scene,h*1.16);this.f=FI[k];this.hz=new T.Vector3().setScalar(h<4?1.2:1.1);this.fly=fly;this.u.rim.value.set(.1,.08,.11);this.n=Math.random()*9|0;this.bk=this.f.b;this.ph=Math.random()*6;const w=this.f.wp;this.wear({body:'m_'+k,key:-1,weapon:w||null,hold:w?grip(wpk(w)):null}).then(()=>{if(!this.dead&&!this.cur){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
+ twist(P){const b=this.bk;bend(P,1,b);bend(P,2,b*.4);bend(P,3,-b*1.3-.38+(this.hd||0));if(this.fly){bend(P,0,this.tl||0);bend(P,10,.15);bend(P,14,.15)}}
+ // a little wider, so that small ones do not look thin from above
+ place(x,y,z,sx=1,sy=1){super.place(x,y,z,sx*1.13,sy)}
+ // e: the monster of the game, mv: how fast it goes (0..1), ds: seconds since the last picture, t: the clock
+ act(e,dt,mv,t){const f=this.f,st=e.st,L=()=>this.len();let want=f.b,hd=0,tl=0,sp=0;
+  if(st==='wind'||st==='hit'&&!this.at0){if(this.st0!=='wind')this.at0=f.a[this.n++%f.a.length]}
+  if(st==='wind'){const q=cl1(e.t/e.wt);this.play(this.at0,{loop:false,sp:0,fade:.12});this.ct=(1-(1-q)*(1-q))*.36*L()+Math.sin(t*46)*.006*q;want*=.75;hd=-.12*q}
+  else if(st==='hit'){const q=cl1(e.t/e.ht);if(e.go&&e.m.ai==='charge'){this.play('run2',{sp:2.1,fade:.06});want=f.b+.45}else{this.play(this.at0,{loop:false,sp:0,fade:.05});this.ct=(.36+.5*(1-(1-q)*(1-q)))*L()}want+=.12;tl=.3}
+  else if(st==='hurt'){this.play('hit',{loop:false,sp:0,fade:.04});this.ct=cl1(e.t/.24)*.8*L();want*=.3}
+  else if(mv&&!this.fly){const v=e.sp*mv*(e.slow>0?.45:1),k=3.6/this.h;if(v*k>3.6)this.play('run2',{sp:v/6.6*k,fade:.16});else this.play(f.w||'walk',{sp:Math.max(.55,v/(f.w?2.1:2.9)*k),fade:.16})}
+  else{this.play(this.fly?'zidle':e.agro?f.i||'idle':f.i||'rest',{sp:.9,fade:.22});if(mv)tl=.38}
+  this.at1=st;if(st!=='wind'&&st!=='hit')this.at0=null;this.st0=st;const k=Math.min(1,dt*10);this.bk+=(want-this.bk)*k;this.hd=(this.hd||0)+(hd-(this.hd||0))*k;this.tl=(this.tl||0)+(tl-(this.tl||0))*k;
+  this.wave(t,mv||st==='hit'?1:.55);this.up=f.up&&st!=='wind'&&st!=='hit'?f.up:0;this.face(e.fx,e.fz,1);this.tick(dt)}
+ wave(t,k){this.flap=this.s&&this.s.wing?.12+Math.sin(t*(this.fly?9:5)+this.ph)*(this.fly?.42:.2)*k:0}
+ // pulled up by its own spirit (up), then thrown down; the body stays lying
+ end(e,dt,up,t){const k=Math.min(1,dt*8);if(up){this.play('hit',{loop:false,sp:0,fade:.2});this.ct=.42*this.len();this.bk+=(-.42-this.bk)*k;this.hd=(this.hd||0)+(-.35-(this.hd||0))*k}
+  else{if(this.cur!=='die'&&this.cur!=='die2'){const n=this.n%2?'die':'die2';this.play(n,{loop:false,fade:.1,sp:n==='die'?1.5:2.6})}this.bk+=(0-this.bk)*k;this.hd=(this.hd||0)*(1-k)}
+  this.tl=(this.tl||0)*(1-k);this.up=0;this.flap=(this.flap||0)*(1-k*.4);this.tick(dt)}}

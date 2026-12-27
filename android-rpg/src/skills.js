@@ -14,7 +14,7 @@ export const UL=[1,3,5,7,10,14,18],TOP=6;
 export const RUNE=[{at:3,o:[['Light Hand','Costs 30% less mana'],['Quick Hand','Ready again 25% sooner']]},{at:5,o:[['Heavy Hand','Much stronger, like two more ranks'],['Echo','Three times out of ten it happens twice']]}];
 export const rune=(s,i,k)=>{const r=s.ru&&s.ru[i];return r?r[k]:undefined};
 // an old save knows only four skills
-export function fix(s){while(s.sk.length<7)s.sk.push(1);if(!Array.isArray(s.on)||s.on.length!==4||new Set(s.on).size!==4||s.on.some(i=>!(i>=0&&i<7)))s.on=[0,1,2,3];s.ru=s.ru||{};s.bag=s.bag||0;s.belt=s.belt||0;s.box=s.box||{hp:0,mp:0};
+export function fix(s){while(s.sk.length<7)s.sk.push(1);if(!Array.isArray(s.on)||s.on.length!==4||new Set(s.on).size!==4||s.on.some(i=>!(i>=0&&i<7)))s.on=[0,1,2,3];s.ru=s.ru||{};s.bag=s.bag||0;s.belt=s.belt||0;s.vig=Math.max(0,Math.min(VIG.length,s.vig|0));s.box=s.box||{hp:0,mp:0};
  // the belt holds only a few potions; the others wait in the chest at home and nothing is lost
  for(const k of ['hp','mp']){const m=belt(s);if(s.pot[k]>m){s.box[k]+=s.pot[k]-m;s.pot[k]=m}}return s}
 // A skill always takes the same part of the mana a hero of this level has without gear. Amulets and rings with mana help on top.
@@ -25,6 +25,8 @@ export const power=(s,i)=>s.sk[i]+(rune(s,i,1)===0?2:0);
 export const echo=(s,i)=>rune(s,i,1)===1&&Math.random()<.3;
 // the bag and the belt can be made bigger
 export const BAG=30,room=s=>BAG+(s.bag||0)*10,BAGS=[400,1200,3000,6500,12000,20000],belt=s=>6+(s.belt||0)*2,BELTS=[500,1800,5000];
-export const DRINK=12; // seconds between two potions of one kind
+// the healer's training: more life for good, and stronger healing of every kind
+export const VIG=[300,600,1000,1600,2400,3500,5000,7000,9500,13000],life=s=>1.3*(1+.1*(s.vig||0)),mend=s=>1+.05*(s.vig||0),drink=s=>.45+.02*(s.vig||0);
+export const DRINK=9; // seconds between two potions of one kind
 // how hard the enemies hit and how much they can take
-export const HARD=[{n:'Easy',d:.9,h:1.1,c:1},{n:'Normal',d:1.42,h:1.65,c:1},{n:'Hard',d:2.2,h:2.2,c:1.5}];
+export const HARD=[{n:'Easy',d:.6,h:.95,c:1,at:2},{n:'Normal',d:1.25,h:1.4,c:1,at:3},{n:'Hard',d:1.9,h:2,c:1.5,at:6}];

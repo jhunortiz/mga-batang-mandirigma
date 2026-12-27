@@ -13,7 +13,7 @@ const pack=m=>JSON.stringify(m,(k,v)=>typeof v==='number'&&v%1?Math.round(v*100)
 const send=(c,...m)=>{if(c&&c.open)try{c.send(pack(m))}catch(e){}};
 const busy=c=>c&&c.dataChannel&&c.dataChannel.bufferedAmount>60000;
 // ---------- what a hero looks like to the others ----------
-const profile=()=>({h:G.hero.id,lv:G.S.lv,eq:Object.fromEntries(SLOTS.map(k=>[k,G.S.eq[k]]).filter(x=>x[1])),sk:G.S.sk,pet:G.S.pet,pets:G.S.pet?{[G.S.pet]:G.S.pets[G.S.pet]}:{}});
+const profile=()=>({h:G.hero.id,lv:G.S.lv,eq:Object.fromEntries(SLOTS.map(k=>[k,G.S.eq[k]]).filter(x=>x[1])),sk:G.S.sk,vig:G.S.vig||0,pet:G.S.pet,pets:G.S.pet?{[G.S.pet]:G.S.pets[G.S.pet]}:{}});
 // everything that comes over the wire is checked before it is used
 const plain=(o,d=0)=>{const r={};if(o&&typeof o==='object')for(const k of Object.keys(o).slice(0,16)){const v=o[k];if(!/^\w{1,12}$/.test(k)||k==='__proto__')continue;if(Number.isFinite(v))r[k]=num(v,-1e5,1e5);else if(typeof v==='string'&&/^[\w ,'-]{0,40}$/.test(v))r[k]=v;else if(v&&typeof v==='object'&&d<1)r[k]=plain(v,d+1)}return r};
 function person(o){const hero=o&&HEROES.find(h=>h.id===o.h);if(!hero)return null;const eq={},sk=[0,1,2,3,4,5,6].map(i=>num(o.sk&&o.sk[i],1,8,1)|0);for(const k of SLOTS)if(o.eq&&o.eq[k]){const it=plain(o.eq[k]);it.s=k;it.q=num(it.q,0,3)|0;it.a=it.a&&typeof it.a==='object'?it.a:{};eq[k]=it}const pet=PETS.some(p=>p.id===o.pet)?o.pet:null;
