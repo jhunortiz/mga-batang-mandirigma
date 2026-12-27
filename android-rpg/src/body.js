@@ -25,6 +25,7 @@ const LIT=`uniform vec3 lt,am,ld,rim;uniform vec4 tint;uniform float fl,al,ds;va
  vec4 lit(vec3 c){float d=ds>0.?hh(vP)-ds*1.1:1.;if(d<0.)discard;float g=dot(c,vec3(.33));vec3 b=mix(c,g*tint.rgb*1.7,tint.a),n=normalize(vN);
   float k=max(0.,dot(n,ld)*.82+.18),s=pow(max(0.,dot(n,normalize(ld+vec3(0.,.55,.83)))),22.),r=pow(1.-clamp(dot(n,vec3(0.,.55,.83)),0.,1.),2.6);
   b=mix(b,b*b*1.25,.38);vec3 o=b*(am*(.42+.24*n.y+.1*n.z)+lt*(.12+.64*k))+(b*.55+.05)*lt*s*.3+(b*.6+.03)*r*(am*.35+lt*.25);
+  {/* light that goes a little way into skin: a warm edge where light turns to shade */float e=dot(n,ld);o+=b*lt*vec3(.34,.11,.06)*smoothstep(-.45,.05,e)*smoothstep(.6,.05,e)*smoothstep(.02,.25,b.r-b.b);}
   o=tone(o*1.12);o=mix(o,tone((am+lt)*vec3(.34,.37,.43)),vZ);o+=rim*r*.5;o=mix(o,vec3(1.,.93,.85),fl*.62);if(d<.09&&ds>0.)o=mix(vec3(1.6,.55,.12),rim*2.4,step(.55,rim.b));return vec4(o,al);}`;
 const RAMP={cloth:[[46,32,24],[142,108,76],[226,200,160]],0:[[30,14,7],[112,64,32],[206,146,88]],1:[[17,20,27],[92,101,116],[236,243,252]],2:[[20,24,40],[112,124,156],[242,247,255]],3:[[44,8,5],[164,48,16],[255,196,104]]};
 const v3=(n=0)=>new T.Vector3(n,n,n),ramp=()=>[v3(),v3(),v3()],fill=(u,r)=>u.value.forEach((v,i)=>v.set(...r[i]).multiplyScalar(1/255));
