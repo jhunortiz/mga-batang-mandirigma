@@ -1,6 +1,7 @@
 // Heroes and people as real three-dimensional bodies with bones. A Body answers to the same calls as a drawn Card, so the game treats both alike.
 import * as T from 'three';
-import {TONE,HAZE,U,YAW,RX,RZ,UX,UZ,loadImg} from './world.js';
+import {TONE,HAZE,U,RX,RZ,UX,UZ,TALL,loadImg} from './world.js';
+import {HI,FINISH,hole} from './post.js';
 const NB=18,PAR=[-1,0,1,2,2,4,5,2,7,8,0,10,11,12,0,14,15,16],HANDR=9,HEAD=3;
 const got={},bin=s=>got[s]||(got[s]=fetch(s).then(r=>{if(!r.ok)throw Error('missing '+s);return r.arrayBuffer()}));
 let moves=null;
@@ -19,7 +20,7 @@ export function shape(n){return shapes[n]||(shapes[n]=bin('art/b/'+n+'.m3').then
  if(h.inv){h.iv=h.inv.map(m=>new T.Matrix4().fromArray(m));h.of=h.off.map(v=>new T.Vector3(...v))}return h}))}
 export function skin(n){return skins[n]||(skins[n]=loadImg('art/b/'+n+'.webp').then(i=>{const t=new T.Texture(i);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return t}))}
 const SKIN=`attribute vec4 bi,bw;uniform vec4 bo[${NB*3}];mat4 bone(float i){int k=int(i+.5)*3;vec4 a=bo[k],b=bo[k+1],c=bo[k+2];return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}mat4 skinM(){return bone(bi.x)*bw.x+bone(bi.y)*bw.y+bone(bi.z)*bw.z+bone(bi.w)*bw.w;}`;
-const LIT=`uniform vec3 lt,am,ld,rim;uniform vec4 tint;uniform float fl,al,ds;varying vec2 vU;varying vec3 vN,vP;varying float vZ;${TONE}
+const LIT=`uniform vec3 lt,am,ld,rim;uniform vec4 tint;uniform float fl,al,ds;varying vec2 vU;varying vec3 vN,vP;varying float vZ;${TONE}${FINISH}
  float hh(vec3 p){return fract(sin(dot(floor(p*14.),vec3(12.9,78.2,37.7)))*437.5);}
  vec4 lit(vec3 c){float d=ds>0.?hh(vP)-ds*1.1:1.;if(d<0.)discard;float g=dot(c,vec3(.33));vec3 b=mix(c,g*tint.rgb*1.7,tint.a),n=normalize(vN);
   float k=max(0.,dot(n,ld)*.82+.18),s=pow(max(0.,dot(n,normalize(ld+vec3(0.,.55,.83)))),22.),r=pow(1.-clamp(dot(n,vec3(0.,.55,.83)),0.,1.),2.6);
@@ -27,23 +28,24 @@ const LIT=`uniform vec3 lt,am,ld,rim;uniform vec4 tint;uniform float fl,al,ds;va
   o=tone(o*1.12);o=mix(o,tone((am+lt)*vec3(.34,.37,.43)),vZ);o+=rim*r*.5;o=mix(o,vec3(1.,.93,.85),fl*.62);if(d<.09&&ds>0.)o=mix(vec3(1.6,.55,.12),rim*2.4,step(.55,rim.b));return vec4(o,al);}`;
 const RAMP={cloth:[[46,32,24],[142,108,76],[226,200,160]],0:[[30,14,7],[112,64,32],[206,146,88]],1:[[17,20,27],[92,101,116],[236,243,252]],2:[[20,24,40],[112,124,156],[242,247,255]],3:[[44,8,5],[164,48,16],[255,196,104]]};
 const v3=(n=0)=>new T.Vector3(n,n,n),ramp=()=>[v3(),v3(),v3()],fill=(u,r)=>u.value.forEach((v,i)=>v.set(...r[i]).multiplyScalar(1/255));
+const D0=new T.Vector3(),D1=new T.Vector3(),D2=new T.Vector3(),D3=new T.Vector3();
 const Q=Array.from({length:NB},()=>new T.Quaternion()),q0=new T.Quaternion(),q1=new T.Quaternion(),V0=new T.Vector3(),ONE=new T.Vector3(1,1,1),ZX=new T.Vector3(0,0,1),XX=new T.Vector3(1,0,0),WQ=Array.from({length:NB},()=>new T.Quaternion()),WP=Array.from({length:NB},()=>new T.Vector3()),M0=new T.Matrix4(),M1=new T.Matrix4(),M2=new T.Matrix4(),GT=new T.Matrix4().makeTranslation(0,.062,-.012),GI=GT.clone().invert();
 const at=(c,t,loop)=>{let f=t/c.t*c.f;f=loop?((f%c.f)+c.f)%c.f:Math.max(0,Math.min(c.f-1e-4,f));return f};
 // the camera looks steeply down; like the drawn figures, bodies stand a little taller so that faces and armor show
-const TALL=1.28,HEADS={_:[.105,.005,.118],rayleigh:[.105,-.002,.111]};
+const HEADS={_:[.105,.005,.118],rayleigh:[.105,-.002,.111]};
 // helmets: how wide, how high above the neck, how far forward
 const cap=(t,y)=>[.51,.51,.51,.51].map((w,i)=>new T.Matrix4().makeTranslation(0,y+(i>1?.002:0),.002).multiply(new T.Matrix4().makeRotationX(t)).multiply(new T.Matrix4().makeScale(w,w,w)));
 // in the game they sit a little further back, because the camera looks from above and the face must show
 const CAP=cap(-.3,.112);export const CAPS=cap(-.06,.106);
 export class Body{
- constructor(scene,h){this.b3=1;this.h=h;this.k=1;this.G=new T.Group();this.m=this.G;const u=this.u={map:{value:null},bo:{value:Array.from({length:NB*3},()=>new T.Vector4())},lt:{value:v3(1)},am:{value:v3(1)},ld:{value:new T.Vector3(-.4,.6,.7)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:v3()},sd:{value:new T.Vector4(.5,-.5,.6,1)},gl:{value:ramp()},bt:{value:ramp()},hb:{value:ramp()},ky:{value:1},gq:{value:new T.Vector2()},el:{value:v3()},wr:{value:v3(1)},ft:{value:v3()},hm:{value:0},hc:{value:new T.Vector4(0,.85,0,.12)},uMist:U.uMist,uT:U.uT,fy:{value:0},nr:{value:0}};
-  const vs=`varying vec2 vU;varying vec3 vN,vP;varying float vZ,vG,vB,vH,vA;varying vec3 vF;uniform float uT,hm,nr;uniform vec4 hc;uniform vec3 el,wr,ft;${HAZE}${SKIN}void main(){vU=uv;mat4 s=skinM();vec3 p=position;
+ constructor(scene,h){this.b3=1;this.scene=scene;this.h=h;this.k=1;this.G=new T.Group();this.m=this.G;const u=this.u={map:{value:null},bo:{value:Array.from({length:NB*3},()=>new T.Vector4())},lt:{value:v3(1)},am:{value:v3(1)},ld:{value:new T.Vector3(-.4,.6,.7)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:v3()},sd:{value:new T.Vector4(.5,-.5,.6,1)},gl:{value:ramp()},bt:{value:ramp()},hb:{value:ramp()},ky:{value:1},gq:{value:new T.Vector2()},el:{value:v3()},wr:{value:v3(1)},ft:{value:v3()},hm:{value:0},hc:{value:new T.Vector4(0,.85,0,.12)},uMist:U.uMist,uT:U.uT,uV:U.uV,fy:{value:0},nr:{value:0},...HI};
+  const vs=`varying vec2 vU;varying vec3 vN,vP;varying float vZ,vG,vB,vH,vA;varying vec3 vF;uniform float uT,hm,nr;uniform vec4 uV;uniform vec4 hc;uniform vec3 el,wr,ft;${HAZE}${SKIN}void main(){vU=uv;mat4 s=skinM();vec3 p=position;
    vG=0.;vB=0.;vH=0.;for(int i=0;i<4;i++){float b=bi[i],w=bw[i];vG+=(abs(b-5.)<1.5||abs(b-8.)<1.5)&&abs(b-4.)>.5&&abs(b-7.)>.5?w:0.;vB+=b>10.5&&abs(b-14.)>.5?w:0.;vH+=abs(b-3.)<.5?w:0.;}
-   {vec3 q=vec3(abs(p.x),p.yz),d=wr-el;vA=dot(q-el,d)/dot(d,d);vF=vec3(q.x-ft.x,p.y,p.z-ft.z);}if(hm>0.&&vH>.4){vec3 d=p-hc.xyz;float l=length(d),t=hc.w*(d.y<-.05?1.25:1.);if(l>t)p=hc.xyz+d*mix(1.,t/l,smoothstep(-.09,-.03,d.y));}vP=p;vec4 w=modelMatrix*(s*vec4(p,1.));vec3 n=normalize(mat3(modelMatrix)*(mat3(s)*normal));vN=vec3(n.x*${RX.toFixed(5)}+n.z*${RZ.toFixed(5)},n.y,-(n.x*${UX.toFixed(5)}+n.z*${UZ.toFixed(5)}));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`;
+   {vec3 q=vec3(abs(p.x),p.yz),d=wr-el;vA=dot(q-el,d)/dot(d,d);vF=vec3(q.x-ft.x,p.y,p.z-ft.z);}if(hm>0.&&vH>.4){vec3 d=p-hc.xyz;float l=length(d),t=hc.w*(d.y<-.05?1.25:1.);if(l>t)p=hc.xyz+d*mix(1.,t/l,smoothstep(-.09,-.03,d.y));}vP=p;vec4 w=modelMatrix*(s*vec4(p,1.));vec3 n=normalize(mat3(modelMatrix)*(mat3(s)*normal));vN=vec3(n.x*uV.x+n.z*uV.y,n.y,-(n.x*uV.z+n.z*uV.w));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`;
   const fs=`precision highp float;uniform sampler2D map;uniform vec3 gl[3],bt[3],hb[3];uniform float ky;uniform vec2 gq;varying float vG,vB,vH,vA;varying vec3 vF;${LIT}
    float bd(float v,float c,float w){return smoothstep(w,w*.72,abs(v-c));}
    vec3 rmp(vec3 r[3],float v){v=clamp(v,0.,1.);return v<.5?mix(r[0],r[1],v*2.):mix(r[1],r[2],v*2.-1.);}
-   void main(){vec3 c=texture2D(map,vU,-.9).rgb;c=clamp(c+(c-texture2D(map,vU,3.).rgb)*(ky<-.5?.4:.25),0.,1.);if(ky<-.5){c=mix(vec3(dot(c,vec3(.33))),c,1.18)*1.45;c/=1.+.3*c;}if(ky>.5){float l=max(c.r,max(c.g,c.b));
+   void main(){vec3 c=texture2D(map,vU,-.45).rgb;c=clamp(c+(c-texture2D(map,vU,3.).rgb)*(ky<-.5?.4:.25),0.,1.);if(ky<-.5){c=mix(vec3(dot(c,vec3(.33))),c,1.18)*1.45;c/=1.+.3*c;}if(ky>.5){float l=max(c.r,max(c.g,c.b));
     float g=smoothstep(1.05,1.25,c.g/(max(c.r,c.b)+.01))*smoothstep(.35,.6,vG),b=smoothstep(1.25,1.6,min(c.g,c.b)/(c.r+.01))*smoothstep(.3,.5,vB),h=smoothstep(1.35,1.75,c.b/(c.r+.02))*smoothstep(1.08,1.25,c.b/(c.g+.02))*smoothstep(.16,.26,c.b)*smoothstep(.12,.4,vH);
     vec3 gold0=vec3(.24,.11,.02),gold1=vec3(.86,.58,.17),gold2=vec3(1.,.95,.68);
     // gloves and boots: straps and metal rims lie on them, the better ones carry a stone
@@ -53,16 +55,16 @@ export class Body{
      if(gq.y>1.5){float r=abs(vF.x)/.021+abs(vF.y-.124)/.031,f=smoothstep(.0,.02,vF.z);vec3 j=gq.y>2.5?mix(vec3(1.,.86,.4),vec3(.95,.22,.02),r*1.3):mix(vec3(.75,.92,1.),vec3(.06,.24,.85),r*1.3);k=mix(k,r<.72?j:m*1.1,f*smoothstep(1.04,.98,r));k*=1.-.6*f*smoothstep(1.,1.04,r)*smoothstep(1.3,1.1,r);}
      k=mix(k,vec3(.075,.05,.04)*(1.+l),n);c=mix(c,k,b);}
     if(h>0.)c=mix(c,rmp(hb,l*.85),h);}gl_FragColor=lit(c);
-    if(ky<-.5&&ds<=0.){float a=max(c.r,max(c.g,c.b)),i=min(c.r,min(c.g,c.b));gl_FragColor.rgb+=c*c*1.15*smoothstep(.42,.72,a-i)*smoothstep(.72,.95,a);}}`;
+    if(ky<-.5&&ds<=0.){float a=max(c.r,max(c.g,c.b)),i=min(c.r,min(c.g,c.b));gl_FragColor.rgb+=c*c*1.15*smoothstep(.42,.72,a-i)*smoothstep(.72,.95,a);}finish();}`;
   this.mat=new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,side:T.DoubleSide});
   this.shm=new T.ShaderMaterial({uniforms:{bo:u.bo,sd:u.sd,ds:u.ds,fy:u.fy},transparent:true,depthWrite:true,depthFunc:T.LessDepth,side:T.DoubleSide,vertexShader:`uniform vec4 sd;uniform float fy;${SKIN}void main(){vec4 w=modelMatrix*(skinM()*vec4(position,1.));float y=max(0.,w.y-.02);gl_Position=projectionMatrix*viewMatrix*vec4(w.x+sd.x*y*.8,.075,w.z+sd.y*y*.8,1.);}`,fragmentShader:'precision highp float;uniform vec4 sd;uniform float ds;void main(){if(ds>.5)discard;gl_FragColor=vec4(0.,0.,.015,sd.w*.36);}'});
   scene.add(this.G);this.s={};this.cur=null;this.was=null;this.fd=0;this.fl=1;this.ct=0;this.yaw=0;this.up=0;this.tw=0;this.meta={idle:1,h:1,w:1,r:1,c:1}}
  // what the body looks like: the shape and its colours, what the hands hold, the helmet
  async wear(o){const [s,t,ws,wt,hs,ht]=await Promise.all([shape(o.body),skin(o.body),o.weapon&&shape(o.weapon),o.weapon&&skin(o.weapon),o.helm&&shape(o.helm),o.helm&&skin(o.helm),loadMoves()]);if(this.dead)return;
-  if(this.mesh){this.G.remove(this.mesh);this.sh.removeFromParent()}this.s=s;this.u.map.value=t;const m=this.mesh=new T.Mesh(s.g,this.mat);m.renderOrder=6;m.layers.enable(1);this.G.add(m);const sh=this.sh=new T.Mesh(s.g2,this.shm);sh.renderOrder=2;this.G.add(sh);
+  if(this.mesh){this.G.remove(this.mesh);this.sh.removeFromParent()}this.s=s;this.u.map.value=t;const m=this.mesh=new T.Mesh(s.g,this.mat);m.renderOrder=6;m.layers.enable(1);hole(this.scene,m);this.G.add(m);const sh=this.sh=new T.Mesh(s.g2,this.shm);sh.renderOrder=2;this.G.add(sh);
   fill(this.u.gl,RAMP[o.gloves<0||o.gloves===undefined?'cloth':o.gloves]);fill(this.u.bt,RAMP[o.boots<0||o.boots===undefined?'cloth':o.boots]);this.u.gq.value.set(o.gloves||0,o.boots||0);if(s.iv){const at=j=>new T.Vector3().setFromMatrixPosition(M0.copy(s.iv[j]).invert());this.u.el.value.copy(at(5));this.u.wr.value.copy(at(6));this.u.ft.value.copy(at(12))}if(o.band)fill(this.u.hb,o.band);this.u.ky.value=o.key===undefined?1:o.key;
   this.part('wp',ws,wt,o.hold);this.part('hl',hs,ht,o.cap);this.u.hm.value=hs?1:0;{const y=s.of[0].y+s.of[1].y+s.of[2].y+s.of[3].y,q=o.head||HEADS._;this.u.hc.value.set(0,y+q[0],s.of[0].z+q[1],q[2])}return this}
- part(k,s,t,o){const old=this[k];if(old){old.removeFromParent();old.material.dispose();this[k]=null}if(!s)return;const u={...this.u,map:{value:t}},m=this[k]=new T.Mesh(s.g,new T.ShaderMaterial({uniforms:u,transparent:true,side:T.DoubleSide,vertexShader:`varying vec2 vU;varying vec3 vN,vP;varying float vZ;uniform float uT,nr;${HAZE}void main(){vU=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelMatrix)*normal);vN=vec3(n.x*${RX.toFixed(5)}+n.z*${RZ.toFixed(5)},n.y,-(n.x*${UX.toFixed(5)}+n.z*${UZ.toFixed(5)}));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`,fragmentShader:`precision highp float;uniform sampler2D map;${LIT}void main(){gl_FragColor=lit(texture2D(map,vU,-.6).rgb);}`}));m.o=o;m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=6;m.layers.enable(1);this.G.add(m)}
+ part(k,s,t,o){const old=this[k];if(old){old.removeFromParent();old.material.dispose();this[k]=null}if(!s)return;const u={...this.u,map:{value:t}},m=this[k]=new T.Mesh(s.g,new T.ShaderMaterial({uniforms:u,transparent:true,side:T.DoubleSide,vertexShader:`varying vec2 vU;varying vec3 vN,vP;varying float vZ;uniform float uT,nr;uniform vec4 uV;${HAZE}void main(){vU=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelMatrix)*normal);vN=vec3(n.x*uV.x+n.z*uV.y,n.y,-(n.x*uV.z+n.z*uV.w));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`,fragmentShader:`precision highp float;uniform sampler2D map;${LIT}void main(){gl_FragColor=lit(texture2D(map,vU,-.45).rgb);finish();}`}));m.o=o;m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=6;m.layers.enable(1);hole(this.scene,m);this.G.add(m)}
  // which motion, how fast, and how long the change from the last one takes
  play(n,{t,loop=true,sp=1,fade=.14,re=false}={}){if(this.cur!==n||re){if(this.cur){this.was=this.pose0?this.pose0.map(q=>q.clone()):null;this.wasR=this.root0&&this.root0.clone();this.fd=0;this.fz=fade}this.cur=n;this.ct=0}this.loop=loop;this.sp=sp;if(t!==undefined)this.ct=t*moves[n].t}
  tick(dt){if(!this.mesh||!moves||!this.cur)return;const c=moves[this.cur];if(!c)return;this.ct+=dt*this.sp;this.fd+=dt;const f=at(c,this.ct,this.loop),i=f|0,k=f-i,q=c.q,a=i*NB*4,b=Math.min(i+1,c.f)*NB*4,P=this.pose0||(this.pose0=Array.from({length:NB},()=>new T.Quaternion())),R=this.root0||(this.root0=v3());
@@ -71,18 +73,24 @@ export class Body{
   const r=c.r,x=i*3,y=Math.min(i+1,c.f)*3;V0.set(r[x]+(r[y]-r[x])*k,r[x+1]+(r[y+1]-r[x+1])*k,r[x+2]+(r[y+2]-r[x+2])*k).multiplyScalar(1/8192);if(w<1&&this.wasR)R.copy(this.wasR).lerp(V0,e);else R.copy(V0);
   if(this.twist)this.twist(P);const s=this.s,L=s.leg,A=this.u.bo.value;
   if(s.wing){q0.setFromAxisAngle(ZX,this.flap||0);P[13].copy(q0);P[17].copy(q0).invert()}
-  for(let j=0;j<NB;j++){const p=s.wing&&(j===13||j===17)?2:PAR[j];if(p<0){WQ[0].copy(P[0]);WP[0].set(R.x*L,s.of[0].y+(R.y-1)*L,s.of[0].z+R.z*L)}else{WQ[j].copy(WQ[p]).multiply(P[j]);WP[j].copy(s.of[j]).applyQuaternion(WQ[p]).add(WP[p])}
-   M0.compose(WP[j],WQ[j],j===HEAD&&this.hz||ONE);if(j===HANDR&&this.wp){if(this.aim&&this.ak>0){this.hang(this.wp,M1.copy(M0).multiply(GT).multiply(M2.makeRotationFromQuaternion(q0.identity().slerp(this.aim,this.ak))).multiply(GI))}else{this.tw+=((this.up||0)-this.tw)*Math.min(1,dt*12);this.hang(this.wp,this.tw?M1.copy(M0).multiply(GT).multiply(M2.makeRotationZ(this.tw)).multiply(GI):M0)}}if(j===HEAD&&this.hl)this.hang(this.hl,M0);M1.multiplyMatrices(M0,s.iv[j]);const m=M1.elements;for(let n=0;n<3;n++)A[j*3+n].set(m[n],m[4+n],m[8+n],m[12+n])}this.foot=Math.min(WP[12].y,WP[16].y)}
+  for(let j=0;j<NB;j++){const p=s.wing&&(j===13||j===17)?2:PAR[j];if(p<0){WQ[0].copy(P[0]);WP[0].set(R.x*L,s.of[0].y+(R.y-1)*L,s.of[0].z+R.z*L)}else{WQ[j].copy(WQ[p]).multiply(P[j]);WP[j].copy(s.of[j]).applyQuaternion(WQ[p]).add(WP[p]);if(this.job&&j>3&&j<10)this.reach(j,dt)}
+   M0.compose(WP[j],WQ[j],j===HEAD&&this.hz||ONE);if(j===HANDR&&this.wp){if(this.aim&&this.ak>0){this.hang(this.wp,M1.copy(M0).multiply(GT).multiply(M2.makeRotationFromQuaternion(q0.identity().slerp(this.aim,this.ak))).multiply(GI))}else{this.tw+=((this.up||0)-this.tw)*Math.min(1,dt*12);this.hang(this.wp,this.tw?M1.copy(M0).multiply(GT).multiply(M2.makeRotationZ(this.tw)).multiply(GI):M0)}}if(j===HEAD&&this.hl)this.hang(this.hl,M0);M1.multiplyMatrices(M0,s.iv[j]);const m=M1.elements;for(let n=0;n<3;n++)A[j*3+n].set(m[n],m[4+n],m[8+n],m[12+n])}this.foot=Math.min(WP[12].y,WP[16].y);if(this.after)this.after(WP,WQ)}
+ // An arm that reaches for a place (town.js): two bones, the elbow a little out and down. It lets go of the danced motion softly.
+ reach(j,dt){const L=j<7,o=L?4:7,S=this.arm||(this.arm={}),a=S[o]||(S[o]={k:0,t:v3(),q:[new T.Quaternion(),new T.Quaternion(),new T.Quaternion()]}),g=L?this.job.L:this.job.R,s=this.s;
+  if(j===o){a.k+=((g?1:0)-a.k)*Math.min(1,dt*9);if(g){if(a.k<.05||!a.on)a.t.set(...g);else a.t.lerp(V0.set(...g),Math.min(1,dt*24));a.on=1}else if(a.k<.02)a.on=0;if(a.k<.01)return;const p=WP[j],A=s.of[j+1].length(),B=s.of[j+2].length()+.02;D0.copy(a.t).sub(p);let d=D0.length();const m=(A+B)*.985;if(d>m){D0.multiplyScalar(m/d);d=m}const c=Math.max(-1,Math.min(1,(A*A+d*d-B*B)/(2*A*d)));D0.multiplyScalar(1/d);D1.set(L?.75:-.75,-.8,-.55);D1.addScaledVector(D0,-D1.dot(D0)).normalize();D2.copy(D0).multiplyScalar(c*A).addScaledVector(D1,Math.sqrt(1-c*c)*A);D3.copy(a.t).sub(p);if(D3.length()>m)D3.setLength(m);D3.sub(D2).normalize();D2.normalize();
+   const B0=s.bq||(s.bq=s.iv.map(q=>new T.Quaternion().setFromRotationMatrix(M2.copy(q).invert())));for(let i=0;i<3;i++){V0.set(0,1,0).applyQuaternion(B0[j+i]);a.q[i].setFromUnitVectors(V0,i?D3:D2).multiply(B0[j+i])}}
+  if(a.k<.01)return;WQ[j].slerp(a.q[j-o],a.k<.999?a.k*a.k*(3-2*a.k):1)}
  // the lighter surface, for small figures in a crowd
  // on: 0 full, 1 lighter, 2 lightest and without its own long shadow (a round one stays)
  light(on){if(!this.mesh)return;const s=this.s,g=on>1?s.g2:on?s.g1:s.g;if(this.mesh.geometry!==g)this.mesh.geometry=g;this.sh.visible=on<2}
+ sharp(on){if(this.shp===on||!this.mesh)return;this.shp=on;for(const m of [this.mesh,this.wp,this.hl])if(m)on?m.layers.enable(2):m.layers.disable(2)}
  hang(m,M){m.matrix.copy(M);if(m.o)m.matrix.multiply(m.o)}
  // the same calls as a drawn figure
  place(x,y,z,sx=1,sy=1){const H=this.h*this.k;this.G.position.set(x,y,z);this.G.scale.set(H*sx,H*sy*TALL,H*sx);this.G.rotation.set(0,this.yaw,0);this.u.fy.value=y}
  face(x,z,k=1){const a=Math.atan2(x,z);let d=a-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*k}
  frame(){}flow(){}ghost(){return this}set(){}
  through(){this.u.nr.value=1;return this} // this phone's own hero is never hidden by trees, walls or effects
- kill(){this.dead=1;this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl'])if(this[k])this[k].material.dispose()}}
+ kill(){this.dead=1;this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl','ex'])if(this[k])this[k].material.dispose()}}
 Body.prototype.len=function(){return moves&&moves[this.cur]?moves[this.cur].t:1};
 // what each hero holds: how long it is and where the hand grips it (parts of its length)
 const HOLD={sword:[.66,.1],staff:[.98,.42],flask:[.24,.45],sling:[.36,.2],bow:[.85,.5],gun:[.52,.18]},ROT={bow:[0,Math.PI/2,0]};
@@ -99,8 +107,10 @@ export const DETAIL={lo:0};
 export class Folk extends Body{
  constructor(scene,id,h){super(scene,h*1.27);this.want=0;this.yaw=Math.atan2(-UX,-UZ);this.lt0=U.uT.value;this.px=1e9;this.pz=0;this.v=0;this.ph=Math.random()*3;this.wear({body:id,key:0}).then(()=>{if(!this.dead){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
  frame(f,dir=1){this.dir=dir}
+ after(P,Q){if(this.job&&this.hands)this.hands(this,P,Q)}
+ twist(P){const j=this.job;if(!j)return;const k=Math.min(1,.12);this.bow=(this.bow||0)+((j.bow||0)-(this.bow||0))*k;this.sp1=(this.sp1||0)+((j.spin||0)-(this.sp1||0))*k;bend(P,1,this.bow*.6);bend(P,2,this.bow*.4);P[1].multiply(QX.setFromAxisAngle(YX,this.sp1));this.nd=(this.nd||0)+((j.nod||0)-(this.nd||0))*k;P[3].multiply(QX.setFromAxisAngle(YX,this.hd1||0));bend(P,3,this.nd-this.bow*.35)}
  place(x,y,z,sx=1,sy=1){const t=U.uT.value,dt=Math.min(.1,Math.max(0,t-this.lt0));this.lt0=t;const dx=x-this.px,dz=z-this.pz,d=Math.hypot(dx,dz),far=d>3;this.px=x;this.pz=z;if(dt>0){this.v+=((far?0:d/dt)-this.v)*Math.min(1,dt*9);
-  const go=this.v>.5;if(go&&d>.002)this.face(dx,dz,Math.min(1,dt*9));else if(!go){const a=this.dir<0?-.55:.55;this.face(-UX*Math.cos(a)+RX*Math.sin(a),-UZ*Math.cos(a)+RZ*Math.sin(a),Math.min(1,dt*4))}
+  const go=this.v>.5;if(go&&d>.002)this.face(dx,dz,Math.min(1,dt*9));else if(!go&&this.yawTo!==undefined)this.face(Math.sin(this.yawTo),Math.cos(this.yawTo),Math.min(1,dt*6));else if(!go){const a=this.dir<0?-.55:.55;this.face(-UX*Math.cos(a)+RX*Math.sin(a),-UZ*Math.cos(a)+RZ*Math.sin(a),Math.min(1,dt*4))}
   if(this.mesh){if(go)this.play(this.v>5?'run':'walk',{sp:this.v/(this.v>5?7.2:3.1)*(3.6/this.h)});else this.play(this.act||'rest',{sp:.9});this.tick(dt)}}
   this.light(DETAIL.lo);super.place(x,0,z,sx,sx<1?sx:1)}}
 
@@ -114,7 +124,7 @@ export const FIENDS=new Set(['aswang','bangkay','batibat','bellman','bungisngis'
 const wpk=n=>n&&n.startsWith('w_yohann')?'sword':'staff',ready0={};
 // true when the monster can be shown; the first call starts to fetch it
 export function fiendReady(k){const r=ready0[k];if(r!==undefined)return r===1;ready0[k]=0;const n='m_'+k,w=FI[k].wp;Promise.all([shape(n),skin(n),w&&shape(w),w&&skin(w),loadMoves()]).then(()=>ready0[k]=1).catch(e=>{console.error(e);delete ready0[k]});return false}
-const cl1=v=>Math.max(0,Math.min(1,v)),QX=new T.Quaternion(),bend=(P,j,a)=>P[j].multiply(QX.setFromAxisAngle(XX,a));
+const cl1=v=>Math.max(0,Math.min(1,v)),QX=new T.Quaternion(),YX=new T.Vector3(0,1,0),bend=(P,j,a)=>P[j].multiply(QX.setFromAxisAngle(XX,a));
 export class Fiend extends Body{
  constructor(scene,k,h,fly){super(scene,h*1.16);this.f=FI[k];this.hz=new T.Vector3().setScalar(h<4?1.2:1.1);this.fly=fly;this.u.rim.value.set(.1,.08,.11);this.n=Math.random()*9|0;this.bk=this.f.b;this.ph=Math.random()*6;const w=this.f.wp;this.wear({body:'m_'+k,key:-1,weapon:w||null,hold:w?grip(wpk(w)):null}).then(()=>{if(!this.dead&&!this.cur){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
  twist(P){const b=this.bk;bend(P,1,b);bend(P,2,b*.4);bend(P,3,-b*1.3-.38+(this.hd||0));if(this.fly){bend(P,0,this.tl||0);bend(P,10,.15);bend(P,14,.15)}}

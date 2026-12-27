@@ -4,7 +4,7 @@ import re,json,numpy as np,sys,os,glob,shutil,io
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 src,dst=sys.argv[1:3]
-AV={'b':46,'f':50,'m':44,'props.webp':53,'boom.webp':52,'title.webp':56,'fire.webp':52,'g':48,'i':53,'s':53} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
+AV={'b':46,'f':50,'m':44,'props.webp':53,'boom.webp':52,'fire.webp':52,'g':48,'i':53,'s':53} # AVIF for the hero sheets (WebView 85+); the file keeps its .webp name, the browser looks at the content
 Q={'b':80,'f':80,'i':76,'w':78,'s':78,'m':70,'props.webp':72,'boom.webp':80,'title.webp':80,'fire.webp':80,'g':72}
 NRM=36 # the soft light maps (_n), AVIF too
 import hashlib;CACHE='/tmp/packcache';os.makedirs(CACHE,exist_ok=True)
