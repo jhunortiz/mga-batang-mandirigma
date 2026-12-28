@@ -6,7 +6,7 @@ import * as Gm from './game.js';
 import * as W from './world.js';
 import {lane,sendMe,sendAll,sendFoes} from './fastlane.js';
 import {HEROES,PETS,SLOTS,MISSION} from './data.js';
-const {G}=Gm,VER=3,PRE='mbm-forgotten-children-',MAX=4,ST=['idle','wind','hit','hurt'];
+const {G}=Gm,VER=4,PRE='mbm-forgotten-children-',MAX=4,ST=['idle','wind','hit','hurt'];
 export const SEAT=['#ffd35c','#5fd0ff','#ff8ad8','#9dff7a'];
 const num=(v,a,b,d=0)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):d,hyp=Math.hypot;
 const pack=m=>JSON.stringify(m,(k,v)=>typeof v==='number'&&v%1?Math.round(v*100)/100:v);
@@ -48,7 +48,7 @@ function room(o){return co=G.co={host:false,guest:false,id:1,code:'',pups:[],ms:
 function gone(x){if(!x)return;Gm.unfriend(x);co.pups=co.pups.filter(q=>q!==x);talk(x.hero.name+' left','bad');G.ui.party()}
 function come(x){co.pups.push(x);Gm.friend(x).catch(e=>console.error(e));talk(x.hero.name+' joined the fight','leg');G.ui.party()}
 function change(x,o){const q=person(o);if(!q)return;const hero=q.hero!==x.hero;x.S=q.S;x.hero=q.hero;if(hero&&x.p){Gm.unfriend(x);x.gone=0}Gm.friend(x).catch(e=>console.error(e));G.ui.party()}
-export function leave(quiet){const c=co;if(!c)return;clearInterval(c.beat);clearTimeout(c.again);c.bye();for(const x of c.pups)Gm.unfriend(x);if(G.ar&&G.p){if(c.guest)G.ar.w=G.ar.w||0;const w=G.ar.w;co=G.co=null;Gm.Ar.finish(w)}co=G.co=null;setTimeout(stopPeer,200);
+export function leave(quiet){const c=co;if(!c)return;clearInterval(c.beat);clearTimeout(c.again);c.bye();for(const x of c.pups)Gm.unfriend(x);if(G.ar&&G.p){if(c.guest)G.ar.w=G.ar.w||0;const w=G.ar.w;co=G.co=null;if(G.ar.rf)Gm.Rf.finish(0,0,0);else Gm.Ar.finish(w)}co=G.co=null;setTimeout(stopPeer,200);
  if(c.guest&&c.inside&&G.p){Gm.clearFoes();Gm.setWorld();if(!quiet){Gm.save();if(G.p.dead)Gm.revive();Gm.goTo(3,7)}}if(!quiet){G.ui.quest();G.ui.party()}}
 // ---------- host ----------
 export function host(){return new Promise((ok,no)=>{let n=0;const open=()=>{stopPeer();const code=String(100000+Math.random()*900000|0),p=peer=new Peer(PRE+code,options());let up=0;const late=setTimeout(()=>{if(!up){stopPeer();no(why('network'))}},15000);
@@ -87,7 +87,7 @@ function welcome(c){let x=null;const bad=setTimeout(()=>{if(!x)c.close()},12000)
   if(!x){if(t!=='hello')return;clearTimeout(bad);const no=w=>{send(c,'no',w);setTimeout(()=>c.close(),600)};if(a!==VER)return no('version');
    const back=co.pups.find(q=>q.tok===e);if(back){try{back.con.close()}catch(q){}lost(back)}if(co.pups.length>=MAX-1)return no('full');
    let id=2;while(co.find(id))id++;x=seat(id,b);if(!x){return no('version')}x.con=c;x.tok=e;x.know=new Map();x.rep=new Map();x.fast=lane(c,(t,a)=>{if(t==='s'&&x&&co&&co.host){x.seen=Date.now();x.raw=a;moved(x,a)}});x.seen=Date.now();const at=[G.p.x+1.6,G.p.z+1.2],s=W.walk(...at)?at:[G.p.x,G.p.z];x.at={nx:s[0],nz:s[1]};x.raw=null;
-   send(c,'wel',id,s,story(),[[1,profile(),mine()],...co.pups.map(q=>[q.id,q.src,q.raw])]);x.src=b;co.others(x,'j',id,b,s);come(x);if(G.ar)send(c,'ar',Gm.Ar.news(1));return}
+   send(c,'wel',id,s,story(),[[1,profile(),mine()],...co.pups.map(q=>[q.id,q.src,q.raw])]);x.src=b;co.others(x,'j',id,b,s);come(x);if(G.ar)send(c,'ar',G.ar.rf?Gm.Rf.news():Gm.Ar.news(1));return}
   x.seen=Date.now();
   if(t==='s'){if(Array.isArray(a)&&a.length===10&&a.every(Number.isFinite)){x.raw=a;moved(x,a)}}
   else if(t==='pg'){x.ping=num(performance.now()-a,0,9999)}
@@ -120,7 +120,7 @@ export function join(code){return new Promise((ok,no)=>{const tok=Math.random().
    else if(t==='u'){if(!document.hidden&&Number.isFinite(a))Gm.takeHurt(a)}
    else if(t==='m')tell(a,1);
    else if(t==='c'){books(a)}else if(t==='cf'){co.fig2=figs(a);Gm.B2.setLeft(num(b,0,999))}
-   else if(t==='ar'){if(a&&typeof a==='object')Gm.Ar.hear(a)}
+   else if(t==='ar'){if(a&&typeof a==='object')(a.rf?Gm.Rf:Gm.Ar).hear(a)}
    else if(t==='tl'){G.ui.tellOf(num(a,0,99)|0,num(b,0,9)|0)}else if(t==='big'){G.ui.beast(clean(a),clean(b))}
    else if(t==='t'){if(a==='relic'&&W.relics[b])Gm.touch(W.relics[b]);else if(a==='cage'&&W.cages[b])Gm.unlock(W.cages[b]);else if(a==='done'&&MISSION[b]){(co.ms[b]=co.ms[b]||{k:0,o:[],b:1,r:1,i:1}).d=1;Gm.reward(b)}else if(a==='moon'&&Gm.B2.BOOK2[b])Gm.won2(b)}
    else if(t==='j'){const x=co.find(a);if(x)change(x,b);else{const y=seat(a,b);if(y){if(Array.isArray(e))y.at={nx:e[0],nz:e[1]};come(y)}}}

@@ -5,38 +5,15 @@ import * as F from './fx.js';
 import * as A from './audio.js';
 const R=Math.random,rr=(a,b)=>a+R()*(b-a),hyp=Math.hypot;
 let G,X;export const init=(g,x)=>{G=g;X=x};
-// id, name, words
-const P=(id,n,d)=>({id,n,d});
-export const POWERS={
- weapon:[P('ember','Rain of Embers','Every third blow makes fire fall on your enemy.'),P('thunder','Thunder Oath','Every fifth blow calls lightning on three enemies.'),P('harvest','Red Harvest','Enemies you defeat burst and wound the others.'),P('frost','Winter Bite','Your blows slow. Slowed enemies take 25% more damage.')],
- helm:[P('storm','Eye of the Storm','A critical hit brings all your skills back half a second sooner.'),P('well','Moon Well','One skill out of four costs no mana.'),P('fury','Lone Wolf','The fewer enemies, the harder you hit: 35% more against a single one.')],
- armor:[P('thorn','Thorn Coat','Whoever hits you is struck back hard.'),P('breath','Last Breath','A deadly blow leaves you alive with a third of your life. Once in 90 seconds.'),P('shell','Moon Shell','Every 12 seconds a shield grows around you.')],
- gloves:[P('twin','Twin Hands','Every fourth blow strikes a second time.'),P('grip','Iron Grip','Every sixth blow holds the enemy to the ground.'),P('drain','Hungry Hands','Every tenth blow gives back 4% of your life.')],
- boots:[P('trail','Burning Trail','Your roll leaves fire behind you.'),P('ambush','Ambush','The first blow after a roll is three times as strong.'),P('gale','Gale Step','Your roll pushes enemies away and is ready again sooner.')],
- amulet:[P('feast','Feast of Light','Drinking a potion strikes everything around you with light.'),P('choir','Choir of Stars','Every skill sends out three hunting stars.'),P('wrath','Quiet Wrath','Below 40% life you hit 45% harder.')],
- ring:[P('crowd','Ring of the Crowd','Each enemy close to you makes you 5% stronger, up to 40%.'),P('hunt','King Hunter','Kings and elite enemies take 25% more damage.'),P('gold','Golden Hand','Every coin you pick up gives a little life. You find 30% more coins.')]};
-export const SETSLOT=['weapon','helm','armor','gloves','boots'];
-// a set for each hero: name, and what four pieces do
-export const SETS={
- yohann:{n:'Dawnkeeper',o:'Every eighth blow sends a wave of fire through the ground.',f:'wave'},sophia:{n:'Rosethorn Court',o:'Every eighth blow opens a rose. It wounds enemies and heals your team.',f:'rose'},
- zaina:{n:'Fallen Constellation',o:'Every eighth blow pulls five stars from the sky.',f:'stars'},rayleigh:{n:'Laughing Storm',o:'Every eighth blow lets lightning jump between six enemies.',f:'jump'},
- angelica:{n:'Bubbling Cauldron',o:'Every eighth blow throws four burning flasks.',f:'flasks'},chloe:{n:'Silent Hunt',o:'Every eighth blow lets arrows rain on your enemy.',f:'arrows'},
- henzo:{n:'Clockwork Heart',o:'Every eighth blow fires a ring of plasma in all directions.',f:'ring'},amirah:{n:'First Forest',o:'Every eighth blow lets roots rise. They wound and hold enemies.',f:'roots'}};
-export const TWO='12% more damage and 12% more life';
-// ---------- which power an item has ----------
-export const power=it=>{if(!it||it.q!==3)return null;const l=POWERS[it.s];if(!l)return null;return l.find(p=>p.id===it.p)||l[Math.abs(Math.floor((+it.u||0)*7+(it.lv|0)))%l.length]};
-export const inSet=it=>!!(it&&it.q===3&&it.st&&SETSLOT.includes(it.s));
-const pieces=eq=>SETSLOT.reduce((a,k)=>a+(inSet(eq[k])?1:0),0);
-// called for each new legendary item
-export function bless(it,h){if(it.q!==3||!POWERS[it.s])return it;const l=POWERS[it.s];it.p=l[R()*l.length|0].id;if(SETSLOT.includes(it.s)&&R()<.45)return join(it,h);return it}
-export function join(it,h){it.st=1;it.n=SETS[h.id].n+' '+({weapon:h.wpn,helm:'Helm',armor:'Armor',gloves:'Gauntlets',boots:'Boots'})[it.s];return it}
+export * from './powers.js';
+import {SETS,pieces,power} from './powers.js';
 export const worn=()=>pieces(G.S.eq);
 // ---------- what works right now ----------
 let on={},set=0;export const has=k=>!!on[k],full=()=>set>=4;
 export function mod(o){on={};const eq=G.S.eq;for(const k in eq){const p=power(eq[k]);if(p)on[p.id]=1}set=pieces(eq);if(set>=2){o.dmg*=1.12;o.max=o.hp=Math.round(o.hp*1.12)}if(on.gale)o.spd+=5}
 const near=(r,x=G.p.x,z=G.p.z)=>G.foes.filter(e=>!e.dead&&!e.hid&&hyp(e.x-x,e.z-z)<r+e.r);
 // how much stronger a blow is against this enemy
-export function mul(e){const p=G.p;let m=1;if(on.frost&&e.slow>0)m*=1.25;if(on.hunt&&(e.boss||e.elite))m*=1.25;if(on.wrath&&p.hp<p.st.max*.4)m*=1.45;if(on.crowd||on.fury){if(G.time>(p.cwt||0)){p.cwt=G.time+.3;p.cw=near(9).length}if(on.crowd)m*=1+Math.min(.4,p.cw*.05);if(on.fury&&p.cw<2)m*=1.35}if(on.ambush&&p.amb){p.amb=0;m*=3;X.text(p.x,4.1,p.z,'Ambush!','#ffb35a',1)}return m}
+export function mul(e,dot){const p=G.p;let m=1;if(on.frost&&e.slow>0)m*=1.25;if(on.hunt&&(e.boss||e.elite))m*=1.25;if(on.wrath&&p.hp<p.st.max*.4)m*=1.45;if(on.crowd||on.fury){if(G.time>(p.cwt||0)){p.cwt=G.time+.3;p.cw=near(9).length}if(on.crowd)m*=1+Math.min(.4,p.cw*.05);if(on.fury&&p.cw<2)m*=1.35}if(on.ambush&&p.amb&&!dot){p.amb=0;m*=3;X.text(p.x,4.1,p.z,'Ambush!','#ffb35a',1)}return m}
 const D={dot:1,kb:1};
 // a blow of our own hero has landed (not fire on the ground, not the blows below: those carry dot)
 export function blow(e,crit){const p=G.p,n=p.bn=(p.bn||0)+1,c=G.c;
@@ -69,5 +46,3 @@ export function coin(v){if(on.gold){X.heal(G.p.st.max*.004,1);return Math.round(
 export function tick(dt){const p=G.p;if(!p||p.dead)return;if(on.shell&&(p.mst=(p.mst===undefined?3:p.mst)-dt)<=0){p.mst=12;if(!(p.sh>0)&&G.region!==0){p.shm=p.sh=p.st.max*.16;p.sht=8;A.play('shield',.4,1.3)}}
  // who wears a full set shines softly from the ground
  if(set>=4&&(p.oa=(p.oa||0)-dt)<0){p.oa=.5;F.floor.add({x:p.x,y:.07,z:p.z,w:3.6,t:F.FX.RUNE,c:G.c,l:.75,a:.32,vr:.6})}}
-// ---------- words for the bag, the shop and the loot card ----------
-export function words(it,h,eq){const p=power(it);if(!p)return '';let s=`<p class="pw"><b>${p.n}</b><br>${p.d}</p>`;if(inSet(it)){const S=SETS[h.id],n=eq?pieces(eq):0;s+=`<p class="pw st"><b>${S.n}, set of five (${n} worn)</b><br><span class="${n>1?'on':''}">2 pieces: ${TWO}.</span><br><span class="${n>3?'on':''}">4 pieces: ${S.o}</span></p>`}return s}

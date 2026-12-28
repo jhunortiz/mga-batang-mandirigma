@@ -1,3 +1,4 @@
+import {bless} from './powers.js';
 import {KINGS,KBOSS} from './kings.js';
 // Everything that describes the game: heroes, skills, monsters, items, world layout and story.
 export const HEROES=[
@@ -133,5 +134,5 @@ export function makeItem(h,lv,min=0,slot,luck=0){
  const r=R()+luck*.03;let q=r>.965?3:r>.82?2:r>.45?1:0;q=Math.max(q,min);slot=slot||pick(SLOTS);const m=RAR[q].m*(1+lv*.16),it={u:++uid,s:slot,q,lv,a:{}};
  if(slot==='weapon')it.dmg=Math.round((4+R()*3)*m);else if(slot!=='amulet'&&slot!=='ring')it.def=Math.round((slot==='armor'?6:3)*m*(0.9+R()*.3));
  const ks=Object.keys(AFF).filter(k=>slot!=='weapon'||k!=='def');let n=q+(slot==='amulet'||slot==='ring'?1:0);while(n-->0&&ks.length){const k=ks.splice(R()*ks.length|0,1)[0];it.a[k]=Math.max(1,Math.round(AFF[k][1]*(k==='hp'||k==='mp'||k==='def'?m*.8:RAR[q].m)*(0.8+R()*.4)*10)/10);if(k!=='mreg')it.a[k]=Math.round(it.a[k])||1}
- it.n=pick(PRE[q])+' '+(slot==='helm'||slot==='gloves'||slot==='boots'?MAT[q][slot==='helm'?0:slot==='boots'?1:2]+' ':'')+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return it}
+ it.n=pick(PRE[q])+' '+(slot==='helm'||slot==='gloves'||slot==='boots'?MAT[q][slot==='helm'?0:slot==='boots'?1:2]+' ':'')+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return q>2?bless(it,h):it}
 export const iconOf=(it,h)=>it.s==='egg'?'egg':(it.s==='weapon'?h.id:it.s==='armor'?'armor_'+h.id:it.s)+Math.min(3,it.q);

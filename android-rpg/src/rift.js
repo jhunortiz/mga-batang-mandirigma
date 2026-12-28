@@ -51,9 +51,9 @@ export function hear(o){if(o.end!==undefined)return finish(o.end?1:0,num(o.tm,0,
 function opened(){const a=G.ar;A.play('victory',.6);A.syn('portal');if(!G.p.dead)X.heal(G.p.st.max*.25);X.say(a.st===HALLS-1?'The last gate opens. The king is waiting':'The next gate opens','leg');for(let i=0;i<3;i++)X.after(i*.3,()=>F.ring(a.x,a.z,[.6,.75,1],9,.8))}
 function won(){const a=G.ar;a.ph='gate';a.w8=2.8;a.q=[];for(const e of live()){e.hp=0;X.die(e)}opened();tell()}
 // what an enemy of this level is like
-function bring(k,boss,el){const a=G.ar,q=rr(0,6.28),r=boss?.1:.9,x=a.x+Math.cos(q)*a.rx*r,z=a.z+Math.sin(q)*a.rz*r,[u,v]=W.walk(x,z)?[x,z]:[a.x,a.z];F.boom(u,v,boss?[1,.2,.2]:[.35,.4,1],boss?4:1.6);const e=X.spawn(k,u,v,a.lv,boss?{boss:1}:{elite:el?1:0}),h=Math.pow(1.13,a.L-1)*(has('stout')?1.35:1)*(has('cruel')?.8:1)*(boss?.5:.82);
- e.arena=1;e.agro=1;e.hp=e.max=Math.max(1,Math.round(e.max*h));e.dmg*=Math.pow(1.065,a.L-1)*(has('cruel')?1.3:1);if(has('swift'))e.sp*=1.2;if(el&&a.md[a.st]==='hunt')e.prey=1;if(boss){X.wake(e);e.rk=1}else e.min=1}
-export function died(e){const a=G.ar;if(!a||!a.rf||guest())return;if(has('burst')&&!e.boss){const x=e.x,z=e.z;F.floor.add({x,y:.09,z,w:5.4,t:F.FX.RING,c:[1,.15,.1],l:.75,a:.8});X.after(.75,()=>{F.boom(x,z,[1,.12,.08],2.7);A.play('gore',.6,.8);X.strike(x,z,2.6,X.base()*1.1)})}
+function bring(k,boss,el){const a=G.ar,q=rr(0,6.28),r=boss?.1:.9,x=a.x+Math.cos(q)*a.rx*r,z=a.z+Math.sin(q)*a.rz*r,[u,v]=W.walk(x,z)?[x,z]:[a.x,a.z];F.boom(u,v,boss?[1,.2,.2]:[.35,.4,1],boss?4:1.6);const e=X.spawn(k,u,v,a.lv,boss?{boss:1}:{elite:el?1:0}),h=Math.pow(1.1,a.L-1)*(has('stout')?1.35:1)*(has('cruel')?.8:1)*(boss?.5:.82);
+ e.arena=1;e.agro=1;e.hp=e.max=Math.max(1,Math.round(e.max*h));e.dmg*=Math.pow(1.05,a.L-1)*(has('cruel')?1.3:1);if(has('swift'))e.sp*=1.2;if(el&&a.md[a.st]==='hunt')e.prey=1;if(boss){X.wake(e);e.rk=1}else e.min=1}
+export function died(e){const a=G.ar;if(!a||!a.rf||guest())return;if(has('burst')&&!e.boss&&a.ph==='fight'){const x=e.x,z=e.z;F.floor.add({x,y:.09,z,w:5.4,t:F.FX.RING,c:[1,.15,.1],l:.75,a:.8});X.after(.75,()=>{F.boom(x,z,[1,.12,.08],2.7);A.play('gore',.6,.8);X.strike(x,z,2.6,X.base()*1.1)})}
  if(a.ph!=='fight')return;const m=a.md[a.st];if(m==='horde')a.k++;else if(m==='hunt'&&e.prey)a.k++;else if(m==='king'&&e.rk)a.k=1;else return;tell()}
 // ---------- every moment ----------
 let moon=0;
