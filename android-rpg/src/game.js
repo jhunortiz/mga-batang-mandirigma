@@ -68,7 +68,7 @@ export async function init(canvas,progress){
  relicCards();for(const c of W.chests){c.c=new F.Card(scene,tex.chest,meta.chest,c.big?2.3:1.8);W.addObst(c.x,c.z,1)}
  for(const s of W.seals){s.cards=[];for(let i=-3;i<=3;i++){s.cards.push({x:s.x+s.nx*i*1.6,z:s.z+s.nz*i*1.6})}}
  progress(1)}
-export function size(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,r=Math.min(d,[.78,1.2,1.5][G.quality]*G.scale);/* drawn small, then enlarged and sharpened by post.js */ren.setPixelRatio(Math.min(d,Math.max(r,[1.3,1.6,1.9][G.quality]+[0,.2,.35][G.quality]*Math.min(1,Math.max(0,(G.scale-.62)/.15)))));ren.setSize(w,h);Post.SMOOTH.n=G.quality>1&&!G.plain?4:0;Post.FINE.curve=G.quality>0?1:0;Post.sizePost(Math.round(w*r),Math.round(h*r));F0.setShow([.5,.8,1][G.quality]*(G.scale<.7?.75:1));cam.aspect=w/h;cam.fov=G.fv=w/h>1.2?34:46;cam.updateProjectionMatrix()}
+export function size(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,r=Math.min(d,[.78,1.2,1.5][G.quality]*G.scale);/* drawn small, then enlarged and sharpened by post.js */ren.setPixelRatio(Math.min(d,Math.max(r,[1.3,1.6,2][G.quality]+[0,.2,.5][G.quality]*Math.min(1,Math.max(0,(G.scale-.62)/.15)))));ren.setSize(w,h);Post.SMOOTH.n=G.quality>1&&!G.plain?4:0;Post.FINE.curve=G.quality>0?1:0;Post.sizePost(Math.round(w*r),Math.round(h*r));F0.setShow([.5,.8,1][G.quality]*(G.scale<.7?.75:1));cam.aspect=w/h;cam.fov=G.fv=w/h>1.2?34:46;cam.updateProjectionMatrix()}
 // ---------- saves ----------
 const SK='mbm-rpg-1';export const saves=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}};
 export function save(){if(!G.S)return;const s=G.S,p=G.p;s.hp=p.hp;s.mp=p.mp;s.map=pack(W.seen);const a=saves();a[G.hero.id]=s;try{localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
@@ -384,7 +384,7 @@ export const ROLL=1.5;
 export function roll(){const p=G.p;if(!p||p.dead||G.paused)return;if(p.dash||(p.rcd||0)>0){later(-1,p.dash?0:p.rcd);return}const d=G.joy.x||G.joy.y?dirOf():[p.fx,p.fz];p.act=null;p.fx=d[0];p.fz=d[1];p.roll={x:d[0],z:d[1],t:0};p.inv=Math.max(p.inv,.36);p.rcd=ROLL*(1-.18*Math.min(3,Ar.has('spd')));p.rl=G.time;if(Ar.has('fire'))for(let i=0;i<4;i++)after(i*.09,()=>{const x=p.x,z=p.z;F.boom(x,z,[1,.45,.1],1.5);for(let j=1;j<4;j++)after(j*.4,()=>area(x,z,1.9,e=>dmgFoe(e,.35*Ar.has('fire'),{kb:0,dot:1})))});Lg.roll();if(G.co)G.co.act('r',d[0],d[1],0);A.play('roll',1,1,0,.1);for(let i=0;i<5;i++)F.dust.add({x:p.x+rr(-.4,.4),y:.3,z:p.z+rr(-.4,.4),vx:-d[0]*rr(1,3),vy:rr(.4,1.4),vz:-d[1]*rr(1,3),w:.9,gw:1.6,c:[.5,.45,.4],a:.45,t:F.FX.SMOKE,l:.6})}
 // the body stays on the ground in co-op, so that a friend can find it
 function fallen(p){const c=p.card;c.play('die',{loop:false,sp:1.15,fade:.1});c.tick(G.dt||.016);c.place(p.x,0,p.z);c.u.fl.value=0;c.u.ds.value=0;light({x:p.x,z:p.z,c});return;}
-const tall=h=>h.id==='amirah'?4.1:4.5;
+const tall=h=>h.id==='amirah'?3.3:3.55;/* children: about 0.7 of a grown villager */
 // every motion of a hero: which one, and how far along it is
 const SWING=['a1','a2','a3'],SHOT={staff:'cast',flask:'throw',sling:'throw',bow:'shot',gun:'shot'},cut=q=>q<.34?q/.34*.42:.42+(q-.34)/.66*.46;
 function pose(dt,mv){const p=G.p,h=G.hero,c=p.card,u=c.u;let y=0,ox=0,oz=0;u.ds.value=0;
