@@ -125,7 +125,7 @@ export const RAR=[{n:'Common',c:'#c9c2b4',m:1},{n:'Magic',c:'#5a9dff',m:1.35},{n
 export const SLOTS=['weapon','helm','armor','gloves','boots','amulet','ring'];
 const PRE=[['Worn','Rusty','Old','Plain'],['Glowing','Cunning','Swift','Blessed'],['Bloodmoon','Ancestral','Stormbound','Ghostwalker'],['Dawnbreaker','Moonwarden','Serpentbane','Kingslayer']];
 const MAT=[['Leather','Leather','Hide'],['Iron','Steel','Iron'],['Silver','Winged','Runed'],['Emberforged','Dragonfire','Sunfire']];
-const BASE={helm:'Helm',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
+const BASE={helm:'Circlet',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
 export const AFF={hp:['Life',10],mp:['Mana',8],dmgp:['% damage',4],crit:['% critical',2.5],leech:['% life on hit',1],mreg:['mana per second',.6],spd:['% move speed',2.5],def:['Defense',4]};
 let uid=Date.now()%1e7;
 const R=Math.random,pick=a=>a[R()*a.length|0];

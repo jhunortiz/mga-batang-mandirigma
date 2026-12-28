@@ -1,5 +1,5 @@
 import * as K7 from './skills.js';
-import {DETAIL,Body,Folk,FOLK,Fiend,FIENDS,fiendReady,look as gearOf} from './body.js';
+import {DETAIL,Body,Folk,FOLK,fiend,FIENDS,fiendReady,look as gearOf} from './body.js';
 // Game rules: hero, monsters, combat, loot, pets, quests and saving.
 import * as T from 'three';
 import * as W from './world.js';
@@ -66,7 +66,7 @@ export async function init(canvas,progress){
  relicCards();for(const c of W.chests){c.c=new F.Card(scene,tex.chest,meta.chest,c.big?2.3:1.8);W.addObst(c.x,c.z,1)}
  for(const s of W.seals){s.cards=[];for(let i=-3;i<=3;i++){s.cards.push({x:s.x+s.nx*i*1.6,z:s.z+s.nz*i*1.6})}}
  progress(1)}
-export function size(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,r=Math.min(d,[.78,1.2,2][G.quality]*G.scale);/* drawn small, then enlarged and sharpened by post.js */ren.setPixelRatio(Math.min(d,Math.max(r,[1.3,1.6,2][G.quality]+[0,.2,.4][G.quality]*Math.min(1,Math.max(0,(G.scale-.62)/.15)))));ren.setSize(w,h);Post.SMOOTH.n=G.quality>1&&!G.plain?4:0;Post.FINE.curve=G.quality>0?1:0;Post.sizePost(Math.round(w*r),Math.round(h*r));F0.setShow([.5,.8,1][G.quality]*(G.scale<.7?.75:1));cam.aspect=w/h;cam.fov=G.fv=w/h>1.2?34:46;cam.updateProjectionMatrix()}
+export function size(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,r=Math.min(d,[.78,1.2,1.5][G.quality]*G.scale);/* drawn small, then enlarged and sharpened by post.js */ren.setPixelRatio(Math.min(d,Math.max(r,[1.3,1.6,1.9][G.quality]+[0,.2,.35][G.quality]*Math.min(1,Math.max(0,(G.scale-.62)/.15)))));ren.setSize(w,h);Post.SMOOTH.n=G.quality>1&&!G.plain?4:0;Post.FINE.curve=G.quality>0?1:0;Post.sizePost(Math.round(w*r),Math.round(h*r));F0.setShow([.5,.8,1][G.quality]*(G.scale<.7?.75:1));cam.aspect=w/h;cam.fov=G.fv=w/h>1.2?34:46;cam.updateProjectionMatrix()}
 // ---------- saves ----------
 const SK='mbm-rpg-1';export const saves=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}};
 export function save(){if(!G.S)return;const s=G.S,p=G.p;s.hp=p.hp;s.mp=p.mp;s.map=pack(W.seen);const a=saves();a[G.hero.id]=s;try{localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
@@ -166,7 +166,7 @@ let askT=0;function call(o,q){if(G.co&&G.co.guest){if(G.time-askT<(o.sid?2.5:0))
 export function callIn(o,own){if(!MON[o.k]||!ready([o.k]))return null;const e=spawn(o.k,o.x,o.z,o.lv,o.o||{});if(o.nm)e.nm=o.nm;if(o.mul)e.hp=e.max=Math.round(e.max*o.mul);if(o.agro)e.agro=1;if(o.min)e.min=1;if(own){e.own=own;e.osid=o.sid}return e}
 export function spawn(k,x,z,lv,o={}){const m=MON[k],b=o.boss&&BOSS[k],el=o.elite,sz=o.sz||(b?b.sz:o.big?Math.max(1.1,Math.min(1.55,5.4/m.h)):el?1.28:rr(.93,1.07)),h=m.h*sz,mh='m_'+k,hp=m.hp*1.2*(1+(lv-1)*.46)*(b?b.mul*1.35:el?3.2:1)*tough().h*grow(lv)*(G.co?1+.6*G.co.pups.length:1);
  const e={id:EID++,sz,k,m,x,z,y:0,h,lv,hp,max:hp,dmg:m.dmg*1.15*(1+(lv-1)*.2)*(el?1.3:1),sp:m.sp*(el?1.1:1),r:m.r*sz,st:'idle',t:R(),dir:R()<.5?1:-1,kx:0,kz:0,fl:0,cd:rr(.4,1.6),bc:F.hex(m.blood),boss:!!b,elite:el,ph:R()*9,hx:x,hz:z,slow:0,root:0,n:0};
- e.fx=e.dir*RX;e.fz=e.dir*RZ;e.c=FIENDS.has(k)?new Fiend(scene,k,h,m.fly):new F.Card(scene,tex[mh],meta[mh],h,norm[mh],'soft');if(el){const c=[[.2,.5,1],[1,.75,.1],[.8,.2,1]][R()*3|0];e.c.u.rim.value.set(...c)}if(b)e.c.u.rim.value.set(.7,.08,.12);G.foes.push(e);return e}
+ e.fx=e.dir*RX;e.fz=e.dir*RZ;e.c=FIENDS.has(k)?fiend(scene,k,h,m.fly):new F.Card(scene,tex[mh],meta[mh],h,norm[mh],'soft');if(el){const c=[[.2,.5,1],[1,.75,.1],[.8,.2,1]][R()*3|0];e.c.u.rim.value.set(...c)}if(b)e.c.u.rim.value.set(.7,.08,.12);G.foes.push(e);return e}
 const ADD={tikbalang:['aswang'],kapitan:['kalansay'],mangkukulam:['tiyanak'],whitelady:['bangkay'],batibat:['tiyanak'],siyokoy:['sigbin'],higante:['santelmo'],bakunawa:['manananggal','kalansay'],tiktik:['busaw'],centaur:['busaw'],pugot:['nuno'],...KADD};
 // G.str is how hard the last minute was: hits taken raise it, quiet lets it fall. After a hard fight the next packs are smaller and
 // strike one at a time; after a long easy walk a strong one is more likely to wait.

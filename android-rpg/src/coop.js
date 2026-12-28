@@ -31,6 +31,11 @@ const stopPeer=()=>{if(peer){const p=peer;peer=null;p.removeAllListeners();p.des
 const WHY={network:'The internet connection is not working',"server-error":'The room service did not answer. Try again',"socket-error":'The internet connection is not working',"socket-closed":'The internet connection is not working',"browser-incompatible":'Update Android System WebView in the Play Store',"peer-unavailable":'There is no room with that code',full:'That room is full',version:'Everybody needs the same version of the game',slow:'The room did not answer. Check the code and the internet'};
 const why=t=>WHY[t]||'The connection failed. Try again';
 const options=()=>window.PEEROPT||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
+// Looks at the road between this phone and a friend before anybody waits for a room: is the room service there, how quick is the
+// line, can the phones talk directly, and is there a way round when they cannot. Answers {ok, ms, direct, round}.
+export async function check(){const o=options(),ice=(o.config&&o.config.iceServers)||[],t=performance.now(),r={ok:0,ms:0,direct:0,round:0};
+ const p=new Peer(o);r.ok=await new Promise(f=>{setTimeout(()=>f(0),9000);p.on('open',()=>f(1));p.on('error',()=>f(0))});r.ms=Math.round(performance.now()-t);p.removeAllListeners();p.destroy();
+ let pc;try{pc=new RTCPeerConnection({iceServers:ice});pc.createDataChannel('x');await new Promise(f=>{setTimeout(f,6000);pc.onicecandidate=e=>{const c=e.candidate;if(!c)return f();const k=/ typ (\w+)/.exec(c.candidate);if(k&&k[1]==='srflx')r.direct=1;if(k&&k[1]==='relay')r.round=1;if(r.direct&&r.round)f()};pc.createOffer().then(d=>pc.setLocalDescription(d)).catch(f)})}catch(e){}if(pc)pc.close();return r}
 // ---------- parts that host and guest share ----------
 function room(o){return co=G.co={host:false,guest:false,id:1,code:'',pups:[],ms:{},seat:SEAT,told:new Set(),dirty:0,wait:'',t:0,t2:0,key:'',
  find(id){return this.pups.find(x=>x.id===id)||null},
@@ -86,6 +91,7 @@ function welcome(c){let x=null;const bad=setTimeout(()=>{if(!x)c.close()},12000)
   x.seen=Date.now();
   if(t==='s'){if(Array.isArray(a)&&a.length===10&&a.every(Number.isFinite)){x.raw=a;moved(x,a)}}
   else if(t==='pg'){x.ping=num(performance.now()-a,0,9999)}
+  else if(t==='gp'){send(x.con,'gp',a)}
   else if(t==='a'){if(!Array.isArray(a)||a.length>6)return;Gm.friendAct(x,a);co.others(x,'a',x.id,a)}
   else if(t==='h'){if(Array.isArray(a))for(const h of a.slice(0,80)){if(!Array.isArray(h)||!h.every(Number.isFinite))continue;Gm.takeHit(x,h[0],num(h[1],0,99999),num(h[2],-30,30),num(h[3],-30,30),num(h[4],0,6),num(h[5],0,6),h[6])}}
   else if(t==='j'){x.src=a;change(x,a);co.others(x,'j',x.id,a)}
@@ -119,7 +125,8 @@ export function join(code){return new Promise((ok,no)=>{const tok=Math.random().
    else if(t==='t'){if(a==='relic'&&W.relics[b])Gm.touch(W.relics[b]);else if(a==='cage'&&W.cages[b])Gm.unlock(W.cages[b]);else if(a==='done'&&MISSION[b]){(co.ms[b]=co.ms[b]||{k:0,o:[],b:1,r:1,i:1}).d=1;Gm.reward(b)}else if(a==='moon'&&Gm.B2.BOOK2[b])Gm.won2(b)}
    else if(t==='j'){const x=co.find(a);if(x)change(x,b);else{const y=seat(a,b);if(y){if(Array.isArray(e))y.at={nx:e[0],nz:e[1]};come(y)}}}
    else if(t==='l')gone(co.find(a));
-   else if(t==='hb'){send(co.c,'pg',b);const w=a?'The host stepped away':'';if(co.wait!==w){co.wait=w;G.ui.party()}}
+   else if(t==='gp'){const x=co.find(1);if(x)x.ping=num(performance.now()-a,0,9999)}
+   else if(t==='hb'){send(co.c,'pg',b);send(co.c,'gp',Math.round(performance.now()));const w=a?'The host stepped away':'';if(co.wait!==w){co.wait=w;G.ui.party()}}
    else if(t==='bye'){leave();talk('The host closed the room','bad')}})};go()})}
 const clean=v=>String(v||'').replace(/[^\w ,.'!?-]/g,'').slice(0,90);
 const figs=l=>Array.isArray(l)?l.slice(0,24).filter(f=>Array.isArray(f)&&f.length===11&&Number.isFinite(f[0]+f[1]+f[2]+f[4]+f[5]+f[6]+f[7]+f[8]+f[10])&&f[1]<27&&f[2]<25).map(f=>{f[3]=num(f[3],.5,6,3);f[7]=num(f[7],.05,3,1);f[8]=num(f[8],0,2);f[9]=Array.isArray(f[9])&&f[9].length===3?f[9].map(v=>num(v,0,2)):[1,.8,.5];return f}):[];

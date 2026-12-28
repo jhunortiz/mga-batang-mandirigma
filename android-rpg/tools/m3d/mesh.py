@@ -5,9 +5,11 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 n=sys.argv[1];F=int(sys.argv[2]) if len(sys.argv)>2 else 7000;TS=int(sys.argv[3]) if len(sys.argv)>3 else 1024;D='/tmp/m3/'
-m=trimesh.load(D+n+'.glb',force='mesh');lo,hi=m.bounds
 import json,os
-OWN=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/joints.json')).get(n,{});cut=OWN.get('cut');F=OWN.get('faces',F)
+m=trimesh.load(D+n+'.glb',force='mesh');OWN=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/joints.json')).get(n,{})
+FOUR=OWN.get('four') # an animal made from its left side: turn it to the front; it has four pictures (_l, _r, _front, _back)
+if FOUR:v=np.array(m.vertices);m.vertices=np.stack([v[:,2],v[:,1],-v[:,0]],1)
+lo,hi=m.bounds;cut=OWN.get('cut');F=OWN.get('faces',F)
 if cut: # strings and other scraps the shape should not have: [x from the middle, from height, to height], parts of the height
     h=hi[1]-lo[1];c=(m.triangles_center-[(lo[0]+hi[0])/2,lo[1],0])/h;m.update_faces(~((abs(c[:,0])>cut[0])&(c[:,1]>cut[1])&(c[:,1]<cut[2])));m.remove_unreferenced_vertices()
 s=pymeshlab.MeshSet();s.add_mesh(pymeshlab.Mesh(m.vertices,m.faces))
@@ -25,11 +27,13 @@ tree=cKDTree(HV);_,i=tree.query(V,k=6);N=HN[i].mean(1);N/=np.linalg.norm(N,axis=
 # colours: the pictures lie on the bounds of the raw shape
 def clean(f):
     a=np.asarray(Image.open(D+n+f).convert('RGBA')).astype(np.float32);wh=a[...,:3].min(2)>226;l,k=nd.label(wh);z=nd.sum(wh,l,range(k+1));sm=nd.binary_dilation((z<900)[l]&wh,iterations=2) if not n.startswith(('w_','helm')) else wh&False;ok=nd.binary_erosion((a[...,3]>250)&~sm,iterations=3);j=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True);return a[...,:3][j[0],j[1]]
-IF,IB=clean('_f.png'),clean('_b.png')
+IF,IB=(clean('_front.png'),clean('_back.png')) if FOUR else (clean('_f.png'),clean('_b.png'))
 def depth(side,R=512):
     """nearest surface toward the camera, as a picture"""
     z=np.full((R,R),-9.,np.float32);p=HV*[1,1,side];u=((p[:,0]-lo[0])/(hi[0]-lo[0])*(R-1)).astype(int).clip(0,R-1);v=((hi[1]-p[:,1])/(hi[1]-lo[1])*(R-1)).astype(int).clip(0,R-1);np.maximum.at(z,(v,u),p[:,2]);return nd.grey_closing(z,3)
 ZF,ZB=depth(1),depth(-1)
+def sdepth(side,R=512):
+    z=np.full((R,R),-9.,np.float32);u=((HV[:,2]-lo[2])/(hi[2]-lo[2])*(R-1)).astype(int).clip(0,R-1);v=((hi[1]-HV[:,1])/(hi[1]-lo[1])*(R-1)).astype(int).clip(0,R-1);np.maximum.at(z,(v,u),HV[:,0]*side);return nd.grey_closing(z,3)
 # every texel of the new skin: where on the body, which way it looks
 P=np.zeros((TS,TS,3),np.float32);Q=np.zeros((TS,TS,3),np.float32);M=np.zeros((TS,TS),bool)
 px=UV*[TS,TS]-.5
@@ -45,9 +49,22 @@ def look(I,Z,side):
     H,W=I.shape[:2];x=(p[:,0]-lo[0])/(hi[0]-lo[0]);y=(hi[1]-p[:,1])/(hi[1]-lo[1]);x_=x if side>0 else 1-x
     C=np.stack([nd.map_coordinates(I[...,c],[y*(H-1),x_*(W-1)],order=1,mode='nearest') for c in range(3)],1)
     z=nd.map_coordinates(Z,[y*511,x*511],order=1,mode='nearest');return C,np.clip(q[:,2]*side-.12,0,1)**1.5*(p[:,2]*side>z-.035)
-CF,wf=look(IF,ZF,1);CB,wb=look(IB,ZB,-1);w=wf+wb;C=(CF*wf[:,None]+CB*wb[:,None])/np.maximum(w,1e-6)[:,None];ok=w>.06
+def slook(I,side):
+    H,W=I.shape[:2];Z=sdepth(side);t=(p[:,2]-lo[2])/(hi[2]-lo[2]);y=(hi[1]-p[:,1])/(hi[1]-lo[1]);x_=1-t if side>0 else t
+    C=np.stack([nd.map_coordinates(I[...,c],[y*(H-1),x_*(W-1)],order=1,mode='nearest') for c in range(3)],1);z=nd.map_coordinates(Z,[y*511,t*511],order=1,mode='nearest');return C,np.clip(q[:,0]*side-.12,0,1)**1.5*(p[:,0]*side>z-.035)*((p[:,0]-(lo[0]+hi[0])/2)*side>-.012)
+CF,wf=look(IF,ZF,1);CB,wb=look(IB,ZB,-1);w=wf+wb
+if FOUR: # what stands far behind in the front picture is only a ghost there
+    t=(p[:,2]-lo[2])/(hi[2]-lo[2]);y0=(p[:,1]-lo[1])/(hi[1]-lo[1]);wf*=t>FOUR[0];wb*=(t<FOUR[1])|(y0>FOUR[3]);CL,wl=slook(clean('_l.png'),1);CR,wr=slook(clean('_r.png'),-1);k=FOUR[2]
+    w=[wf**k,wb**k,wl**k,wr**k];W=sum(w);C=sum(c*x[:,None] for c,x in zip((CF,CB,CL,CR),w))/np.maximum(W,1e-9)[:,None];ok=np.maximum.reduce([wf,wb,wl,wr])>.06
+else:C=(CF*wf[:,None]+CB*wb[:,None])/np.maximum(w,1e-6)[:,None];ok=w>.06
 # sides and hidden places take the colour of the nearest seen skin that looks the same way
 f=np.concatenate([p,q*.09],1);tk=cKDTree(f[ok]);dd,j=tk.query(f[~ok],k=10);g=1/(dd+1e-3)**2;C[~ok]=(C[ok][j]*g[...,None]).sum(1)/g.sum(1)[:,None]
+# scales on top, where no picture looks: a clean piece of the drawn skin [picture, x0,y0,x1,y1, below this part of the height], laid on from above
+if OWN.get('skin'):
+    pn,x0,y0,x1,y1,top,*more=OWN['skin'];I=clean(pn+'.png');H=I.shape[0];Z=I[y0:y1,x0:x1];Z=Z/np.maximum(nd.gaussian_filter(Z,[y1-y0,14,0]),1)*Z.mean((0,1));k=H/(hi[1]-lo[1]);per=lambda v,n:np.abs((v%(2*n))-n).clip(0,n-1)
+    S=np.stack([nd.map_coordinates(Z[...,c],[per(p[:,2]*k,y1-y0),per(p[:,0]*k,x1-x0)],order=1,mode='nearest') for c in range(3)],1);y=(p[:,1]-lo[1])/(hi[1]-lo[1]);sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1));a=1-sm(top-.03,top+.03,y);zz=(p[:,2]-(lo[2]+hi[2])/2)/(hi[1]-lo[1])
+    for u,v,z0 in more:a=np.maximum(a,sm(u-.03,u,y)*(1-sm(v-.01,v+.01,y))*sm(z0-.03,z0,zz)*(1-sm(.08,.3,wf))) # the tops of heads: from height, to height, in front of
+    g=(sm(.22,.5,q[:,1])*a)[:,None];C=C*(1-g)+S*g
 # a helmet has one picture: it lies straight through, so the back stays whole
 if n.startswith('helm'):C=np.where((np.abs(q[:,0])>.75)[:,None],C*.35+CF*.65,CF)*(1-.18*(q[:,2]<0))[:,None]
 tex=np.zeros((TS,TS,3),np.float32);tex[M]=C;j=nd.distance_transform_edt(~M,return_distances=False,return_indices=True);tex=tex[j[0],j[1]]

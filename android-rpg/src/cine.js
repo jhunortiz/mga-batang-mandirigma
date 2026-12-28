@@ -44,7 +44,7 @@ export async function film(name,{ren,ov,layer,hero,eq,pic,done}){const L=FILMS[n
  // everything the scenes of this film need: enemies, single people, things
  const obj=pic('obj'),need={};for(const l of L){const [a,b]=l[2].split(':');if(a==='foe'){const im=await img('art/f/m_'+b+'.webp'),c=im&&cut(im,0,0,im.width,im.height,0,.12,'rgba(255,90,60,.25)');need[l[2]]=[c,c]}else if(a==='one')need[l[2]]=bright(res,5,6,+b);else if(a==='thing')need[l[2]]=bright(obj,5,5,+b)}
  const prop=(k,d=.45)=>{const a=pj[k];return a?cut(pr,a[0]*pr.width,(1-a[1]-a[3])*pr.height,a[2]*pr.width,a[3]*pr.height,0,d,night):null},hut=prop('hut'),nipa=prop('nipa'),palm=prop('palm',.7),bale=prop('bale');
- const DR='art/m/m_'+(name==='end9'?'hunger':'bakunawa'),dragon=await img(DR+'.webp'),dj=await fetch(DR+'.json').then(r=>r.json());const bk=dragon&&cut(dragon,3*dragon.width/dj.c,0,dragon.width/dj.c,dragon.height/dj.r,0,.35,'rgba(255,60,50,.35)');
+ const dragon=await img('art/f/m_'+(name==='end9'?'hunger':'bakunawa')+'.webp'),bk=dragon&&cut(dragon,0,0,dragon.width,dragon.height,0,.35,'rgba(255,60,50,.35)');
  let W=1,H=1,z=1;const fit=()=>{W=ov.width;H=ov.height;u.asp.value=W/H};fit();
  const M=(i,x,y,r,k)=>u.m.value[i].set(x*u.asp.value,y,r,k),none=()=>{for(let i=0;i<7;i++)u.m.value[i].w=0};
  const put=(c,x,y,h,m)=>{if(!c)return;const k=h/(m?m.idle:c.height),w=c.width*k,hh=c.height*k,ft=m?m.foot*k:0;O.drawImage(c,x-w/2,y-hh+ft,w,hh)};

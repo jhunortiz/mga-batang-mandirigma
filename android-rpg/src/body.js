@@ -33,16 +33,15 @@ const D0=new T.Vector3(),D1=new T.Vector3(),D2=new T.Vector3(),D3=new T.Vector3(
 const Q=Array.from({length:NB},()=>new T.Quaternion()),q0=new T.Quaternion(),q1=new T.Quaternion(),V0=new T.Vector3(),ONE=new T.Vector3(1,1,1),ZX=new T.Vector3(0,0,1),XX=new T.Vector3(1,0,0),WQ=Array.from({length:NB},()=>new T.Quaternion()),WP=Array.from({length:NB},()=>new T.Vector3()),M0=new T.Matrix4(),M1=new T.Matrix4(),M2=new T.Matrix4(),GT=new T.Matrix4().makeTranslation(0,.062,-.012),GI=GT.clone().invert();
 const at=(c,t,loop)=>{let f=t/c.t*c.f;f=loop?((f%c.f)+c.f)%c.f:Math.max(0,Math.min(c.f-1e-4,f));return f};
 // the camera looks steeply down; like the drawn figures, bodies stand a little taller so that faces and armor show
-const HEADS={_:[.105,.005,.118],rayleigh:[.105,-.002,.111]};
-// helmets: how wide, how high above the neck, how far forward
-const cap=(t,y)=>[.51,.51,.51,.51].map((w,i)=>new T.Matrix4().makeTranslation(0,y+(i>1?.002:0),.002).multiply(new T.Matrix4().makeRotationX(t)).multiply(new T.Matrix4().makeScale(w,w,w)));
-// in the game they sit a little further back, because the camera looks from above and the face must show
-const CAP=cap(-.3,.112);export const CAPS=cap(-.06,.106);
+// where the middle of the head is, above the neck and to the front, and how high above it the band lies
+const HEADS={_:[.105,.005,.012],rayleigh:[.105,-.002,.012]};
+// helmets are slim bands and small crowns: the rank shows, and the hair and the face stay free
+const CAP=[0,1,2,3].map(()=>new T.Matrix4().makeTranslation(0,.117,.004).multiply(new T.Matrix4().makeRotationX(-.2)).multiply(new T.Matrix4().makeScale(.36,.45,.36)));export const CAPS=CAP;
 export class Body{
  constructor(scene,h){this.b3=1;this.scene=scene;this.h=h;this.k=1;this.G=new T.Group();this.m=this.G;const u=this.u={map:{value:null},bo:{value:Array.from({length:NB*3},()=>new T.Vector4())},lt:{value:v3(1)},am:{value:v3(1)},ld:{value:new T.Vector3(-.4,.6,.7)},tint:{value:new T.Vector4(1,1,1,0)},fl:{value:0},al:{value:1},ds:{value:0},rim:{value:v3()},sd:{value:new T.Vector4(.5,-.5,.6,1)},gl:{value:ramp()},bt:{value:ramp()},hb:{value:ramp()},ky:{value:1},gq:{value:new T.Vector2()},el:{value:v3()},wr:{value:v3(1)},ft:{value:v3()},hm:{value:0},hc:{value:new T.Vector4(0,.85,0,.12)},uMist:U.uMist,uT:U.uT,uV:U.uV,fy:{value:0},nr:{value:0},...HI};
   const vs=`varying vec2 vU;varying vec3 vN,vP;varying float vZ,vG,vB,vH,vA;varying vec3 vF;uniform float uT,hm,nr;uniform vec4 uV;uniform vec4 hc;uniform vec3 el,wr,ft;${HAZE}${SKIN}void main(){vU=uv;mat4 s=skinM();vec3 p=position;
    vG=0.;vB=0.;vH=0.;for(int i=0;i<4;i++){float b=bi[i],w=bw[i];vG+=(abs(b-5.)<1.5||abs(b-8.)<1.5)&&abs(b-4.)>.5&&abs(b-7.)>.5?w:0.;vB+=b>10.5&&abs(b-14.)>.5?w:0.;vH+=abs(b-3.)<.5?w:0.;}
-   {vec3 q=vec3(abs(p.x),p.yz),d=wr-el;vA=dot(q-el,d)/dot(d,d);vF=vec3(q.x-ft.x,p.y,p.z-ft.z);}if(hm>0.&&vH>.4){vec3 d=p-hc.xyz;float l=length(d),t=hc.w*(d.y<-.05?1.25:1.);if(l>t)p=hc.xyz+d*mix(1.,t/l,smoothstep(-.09,-.03,d.y));}vP=p;vec4 w=modelMatrix*(s*vec4(p,1.));vec3 n=normalize(mat3(modelMatrix)*(mat3(s)*normal));vN=vec3(n.x*uV.x+n.z*uV.y,n.y,-(n.x*uV.z+n.z*uV.w));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`;
+   {vec3 q=vec3(abs(p.x),p.yz),d=wr-el;vA=dot(q-el,d)/dot(d,d);vF=vec3(q.x-ft.x,p.y,p.z-ft.z);}if(hm>0.&&vH>.4){vec3 d=p-hc.xyz;float l=length(d.xz*vec2(10.6,10.1));/* the band holds the hair together where it lies */if(l>.99){d.xz*=mix(1.,.99/l,smoothstep(.06,.022,abs(d.y-hc.w-.2*d.z)));p=hc.xyz+d;}}vP=p;vec4 w=modelMatrix*(s*vec4(p,1.));vec3 n=normalize(mat3(modelMatrix)*(mat3(s)*normal));vN=vec3(n.x*uV.x+n.z*uV.y,n.y,-(n.x*uV.z+n.z*uV.w));vZ=haze(w.xyz,uT)*.8;gl_Position=projectionMatrix*viewMatrix*w;if(nr>0.)gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}`;
   const fs=`precision highp float;uniform sampler2D map;uniform vec3 gl[3],bt[3],hb[3];uniform float ky;uniform vec2 gq;varying float vG,vB,vH,vA;varying vec3 vF;${LIT}
    float bd(float v,float c,float w){return smoothstep(w,w*.72,abs(v-c));}
    vec3 rmp(vec3 r[3],float v){v=clamp(v,0.,1.);return v<.5?mix(r[0],r[1],v*2.):mix(r[1],r[2],v*2.-1.);}
@@ -94,7 +93,7 @@ export class Body{
  kill(){this.dead=1;this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl','ex'])if(this[k])this[k].material.dispose()}}
 Body.prototype.len=function(){return moves&&moves[this.cur]?moves[this.cur].t:1};
 // what each hero holds: how long it is and where the hand grips it (parts of its length)
-const HOLD={sword:[.66,.1],staff:[.98,.42],flask:[.24,.45],sling:[.36,.2],bow:[.85,.5],gun:[.52,.18]},ROT={bow:[0,Math.PI/2,0]};
+const HOLD={sword:[.66,.1],staff:[.84,.42],flask:[.24,.45],sling:[.36,.2],bow:[.85,.5],gun:[.52,.18]},ROT={bow:[0,Math.PI/2,0]};
 const hexRamp=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return[c.map(v=>v*.22),c.map(v=>v*.72),c.map(v=>v*.6+100)]};
 const tier=it=>it?Math.min(3,it.q):-1,holds={};
 export const grip=w=>holds[w]||(holds[w]=(([L,g],r)=>new T.Matrix4().makeTranslation(0,.062,-.012).multiply(new T.Matrix4().makeRotationZ(Math.PI/2)).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(...r))).multiply(new T.Matrix4().makeScale(L,L,L)).multiply(new T.Matrix4().makeScale(1,1,w==='gun'||w==='flask'?.8:.6)).multiply(new T.Matrix4().makeTranslation(0,-g,0)))(HOLD[w],ROT[w]||[0,0,0]));
@@ -121,13 +120,14 @@ const FI={bangkay:{w:'zwalk',i:'zidle',a:claws,b:.16},busaw:{w:'zwalk',i:'zidle'
  tikbalang:{a:['claw2','smash'],b:.14},siyokoy:{a:claws,b:.24},kapre:{w:'zwalk',a:['smash'],b:.2},higante:{w:'zwalk',a:['smash'],b:.16},bungisngis:{w:'zwalk',a:['smash'],b:.18},batibat:{w:'zwalk',a:['smash'],b:.1},pugot:{w:'zwalk',a:['smash','claw'],b:.08},
  kalansay:{i:'idle',a:['a1','a2','a3'],b:.08,wp:'w_yohann0'},kapitan:{i:'idle',a:['a1','a2','stab'],b:.04,wp:'w_yohann0'},whitelady:{a:['cast'],b:.05},mangkukulam:{a:['cast'],b:.18,wp:'w_zaina0',up:1.35},nuno:{a:['cast'],b:.1,wp:'w_amirah0',up:1.35},
  manananggal:{a:['leap','claw2'],b:.12},laugher:{w:'zwalk',a:['smash','claw2'],b:.2},bellman:{w:'zwalk',i:'zidle',a:['smash'],b:.24},sarangay:{a:['smash','claw2'],b:.12},nameless:{a:['cast'],b:.06},suneater:{w:'zwalk',a:['smash','claw2'],b:.16},needle:{a:['cast','claw2'],b:.2}};
-export const FIENDS=new Set(['aswang','bangkay','batibat','bellman','bungisngis','busaw','higante','kalansay','kapitan','kapre','laugher','manananggal','mangkukulam','nameless','needle','nuno','pugot','sarangay','siyokoy','suneater','tikbalang','tiktik','tiyanak','whitelady']),FIEND=FI;
+export const FIENDS=new Set(['aswang','bakunawa','bangkay','batibat','bellman','bungisngis','busaw','centaur','higante','hunger','kalansay','kapitan','kapre','laugher','manananggal','mangkukulam','nameless','needle','nuno','pugot','santelmo','sarangay','sigbin','siyokoy','suneater','tikbalang','tiktik','tiyanak','whitelady']),FIEND=FI;
 const wpk=n=>n&&n.startsWith('w_yohann')?'sword':'staff',ready0={};
 // true when the monster can be shown; the first call starts to fetch it
 export function fiendReady(k){const r=ready0[k];if(r!==undefined)return r===1;ready0[k]=0;const n='m_'+k,w=FI[k].wp;Promise.all([shape(n),skin(n),w&&shape(w),w&&skin(w),loadMoves()]).then(()=>ready0[k]=1).catch(e=>{console.error(e);delete ready0[k]});return false}
 const cl1=v=>Math.max(0,Math.min(1,v)),QX=new T.Quaternion(),YX=new T.Vector3(0,1,0),bend=(P,j,a)=>P[j].multiply(QX.setFromAxisAngle(XX,a));
+const lance=([L,g])=>new T.Matrix4().makeTranslation(0,-.05,.01).multiply(new T.Matrix4().makeScale(L,L,L)).multiply(new T.Matrix4().makeTranslation(0,-g,0));
 export class Fiend extends Body{
- constructor(scene,k,h,fly){super(scene,h*1.16);this.f=FI[k];this.hz=new T.Vector3().setScalar(h<4?1.2:1.1);this.fly=fly;this.u.rim.value.set(.1,.08,.11);this.n=Math.random()*9|0;this.bk=this.f.b;this.ph=Math.random()*6;const w=this.f.wp;this.wear({body:'m_'+k,key:-1,weapon:w||null,hold:w?grip(wpk(w)):null}).then(()=>{if(!this.dead&&!this.cur){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
+ constructor(scene,k,h,fly){super(scene,h*1.16);this.f=FI[k];this.hz=new T.Vector3().setScalar(h<4?1.2:1.1);this.fly=fly;this.u.rim.value.set(.1,.08,.11);this.n=Math.random()*9|0;this.bk=this.f.b;this.ph=Math.random()*6;const w=this.f.wp;this.wear({body:'m_'+k,key:-1,weapon:w||null,hold:w?this.f.hold?lance(this.f.hold):grip(wpk(w)):null}).then(()=>{if(!this.dead&&!this.cur){this.play('rest',{t:Math.random()});this.tick(.01)}}).catch(e=>console.error(e))}
  twist(P){const b=this.bk;bend(P,1,b);bend(P,2,b*.4);bend(P,3,-b*1.3-.38+(this.hd||0));if(this.fly){bend(P,0,this.tl||0);bend(P,10,.15);bend(P,14,.15)}}
  // a little wider, so that small ones do not look thin from above
  place(x,y,z,sx=1,sy=1){super.place(x,y,z,sx*1.13,sy)}
@@ -146,3 +146,49 @@ export class Fiend extends Body{
  end(e,dt,up,t){const k=Math.min(1,dt*8);if(up){this.play('hit',{loop:false,sp:0,fade:.2});this.ct=.42*this.len();this.bk+=(-.42-this.bk)*k;this.hd=(this.hd||0)+(-.35-(this.hd||0))*k}
   else{if(this.cur!=='die'&&this.cur!=='die2'){const n=this.n%2?'die':'die2';this.play(n,{loop:false,fade:.1,sp:n==='die'?1.5:2.6})}this.bk+=(0-this.bk)*k;this.hd=(this.hd||0)*(1-k)}
   this.tl=(this.tl||0)*(1-k);this.up=0;this.flap=(this.flap||0)*(1-k*.4);this.tick(dt)}}
+// Monsters that are not shaped like people: four legs, coils, a tail of fire. Their bones (tools/m3d/beasts.json) are moved here by sums, not by recorded motions.
+// o: what the body is doing right now, every number runs softly between 0 and 1: g walks, w gathers for a blow, h strikes, u is hurt, d is dead, l is lifted; ph is the clock of the steps
+const EU=new T.Euler(),PI=Math.PI,sn=Math.sin,cs=Math.cos,pos=v=>v>0?v:0;
+const four=(E,o,f,h,A,B)=>{const g=o.g,s=o.ph;for(const [j,a] of [[10,0],[12,f]]){E[j][0]+=g*(.08-A*sn(s+a));E[j+1][0]+=g*1.15*pos(cs(s+a))}for(const [j,a] of [[14,h],[16,h+f]]){E[j][0]+=g*(-.04-B*sn(s+a));E[j+1][0]+=g*.75*pos(cs(s+a))}};
+// lying on the side: d turns it over, y how high the hips stand, r half as thick as the body
+const fall=(E,o,R,y,r)=>{const d=o.d;if(d<=0)return;E[0][2]+=1.5*d*o.sd;R[1]-=(y-r)*d;const k=sn(Math.min(1,d)*PI)*.25;E[10][0]+=-.5*d-k;E[11][0]+=.9*d;E[12][0]+=.25*d+k;E[13][0]+=.5*d;E[14][0]+=.45*d+k;E[15][0]+=.3*d;E[16][0]+=-.35*d-k;E[17][0]+=.55*d};
+const POSE={
+ centaur(E,o,t,R){const {g,w,h,u,l}=o,b=sn(t*1.7+o.p0),s=o.ph;R[1]+=.02*g*sn(s*2+.6)+.003*b;E[0][0]+=.07*g*sn(s+.5)-.66*w+.1*h-.3*l;E[1][0]+=-.05*g*sn(s+.5);four(E,o,.6,2.9,.62,.55);
+  E[10][0]-=.95*w+.3*l;E[11][0]+=1.6*w+.5*l;E[12][0]-=.6*w+.15*l*sn(t*9);E[13][0]+=1.25*w+.4*l;E[14][0]+=.66*w+.2*l*sn(t*8);E[16][0]+=.62*w-.2*l*sn(t*8);E[15][0]-=.08*w;E[17][0]-=.08*w;
+  E[2][0]+=.1*g+.02*b+.3*w+.34*h-.35*u;E[2][1]+=.1*sn(t*.7+o.p0)*(1-g)-.35*w+.35*h;E[3][0]+=.12*w-.1*h-.25*u+.05;E[3][1]+=.25*sn(t*.5+o.p0)*(1-g)*(1-w)+.3*w-.3*h;
+  E[4][0]+=-.25-.35*g-.5*w+.7*h;E[4][2]+=.16+.25*w;E[5][0]+=-.55-.5*g;E[7][0]+=-.28-1.15*w-1.05*h-.35*o.c;E[7][2]+=-.18-.2*w;E[8][0]+=-1.05+.25*w+.85*h;
+  E[6][0]+=.2+.65*g+.5*w+.05*sn(t*2);E[6][2]+=.13*sn(t*1.5+o.p0);fall(E,o,R,.5,.13);E[2][0]+=.25*o.d;E[3][0]+=.2*o.d;
+  E[9][0]+=.12+.5*g+.9*w+1.45*h+1.0*o.c-(E[0][0]+E[1][0]+E[2][0]+E[7][0]+E[8][0])*(1-.7*o.d)},
+ sigbin(E,o,t,R){const {g,w,h,u,l}=o,b=sn(t*2.3+o.p0),s=o.ph,sh=sn(t*44)*w;R[1]+=.05*g*sn(s+.9)-.1*w+.004*b;E[0][0]+=.14*g*sn(s)+.06*w-.25*l-.12*h;E[1][0]+=-.24*g*sn(s)+.03*b+.12*w;four(E,o,.35,3.0,.8,.75);
+  E[10][0]-=.35*w+.95*h+.3*l;E[12][0]-=.35*w+1.05*h+.3*l;E[11][0]+=.42*w+.15*h+.5*l;E[13][0]+=.42*w+.15*h+.5*l;E[14][0]+=-.34*w+.8*h+.35*l*sn(t*8);E[16][0]+=-.34*w+.9*h-.35*l*sn(t*8);E[15][0]+=.42*w+.1*h;E[17][0]+=.42*w+.1*h;
+  E[2][0]+=.16+.05*b-.1*g+.22*w-.55*h-.4*u-.2*l;E[2][1]+=.3*sn(t*.8+o.p0)*(1-g)*(1-w)+.03*sh;E[3][0]+=-.2-.2*w+.22*h-.2*u;E[3][2]+=.12*sn(t*1.1+o.p0)*(1-g)+.05*sh;
+  E[4][0]+=.1+.45*g+.3*w+.4*h;E[4][1]+=.3*sn(t*(3+5*g)+o.p0);E[5][0]+=.1+.2*g;E[5][1]+=.4*sn(t*(3+5*g)+o.p0-.9);fall(E,o,R,.63,.13);E[2][0]+=.1*o.d},
+ // the great serpent: the coil stays, the neck (1 to 4), the head (5) and the jaw (6) do the work; 7 is the end of the tail
+ bakunawa(E,o,t,R){const {g,w,h,u,l,d}=o,a=1-d,p=o.p0,s=o.ph,q=(k,f=1.15)=>sn(t*f+p-k)*a;R[1]+=.006*q(0);E[0][1]+=.13*g*sn(s*.5)-.10*w*o.sd+.12*h*o.sd;E[7][1]+=.16*sn(t*1.7+p)*a+.25*g*sn(s*.5-1)-.5*u;
+  E[1][0]+=-.03+.03*q(0)+.14*g-.34*w+.78*h-.3*u-.18*l;E[1][2]+=.06*q(.4)+.08*g*sn(s*.5);E[2][0]+=.05*q(.8)-.26*w+.42*h-.2*u-.1*l;E[2][2]+=.08*q(1.1)-.1*g*sn(s*.5-.6);E[3][0]+=.05*q(1.6)+.12*w-.1*h-.12*u;E[3][2]+=.08*q(1.8)+.1*l*sn(t*9);E[4][0]+=.04*q(2.2)+.3*w-.42*h+.1*u;E[4][1]+=.12*q(1,.6);
+  E[5][0]+=.05*q(2.6)+.2*w-.42*h-.3*u-.25*l;E[5][1]+=.16*q(1.4,.6)+.05*sn(t*38)*w;E[5][2]+=.05*q(2)+.08*sn(t*30)*u;E[6][0]+=.06+.05*q(3,2.1)+.34*w+.3*h*(1-h)*4+.4*u+.45*l+.4*d;
+  if(d>0){const z=o.sd,k=sn(Math.min(1,d)*PI)*.2;E[1][2]+=.95*d*z;E[1][0]+=.3*d-k;E[2][2]+=.42*d*z;E[3][2]+=.1*d*z;E[3][0]+=.15*d;E[4][2]+=.05*d*z;E[4][0]+=.2*d;E[5][2]+=-.35*d*z;E[5][0]+=.1*d;R[1]-=.015*d}},
+ // three heads on one body: every neck (3-4, 6-7, 9-10) goes its own way; 12 to 15 are the wings
+ hunger(E,o,t,R){const {g,w,h,u,l,d}=o,a=1-d,p=o.p0,s=o.ph,q=(k,f=1.1)=>sn(t*f+p-k)*a,fl=sn(t*(1.9+2.6*g+3*l)+p)*a;R[1]+=.008*q(0);E[0][1]+=.1*g*sn(s*.5)+.09*h*o.sd-.08*w*o.sd;
+  E[1][0]+=.02*q(0)+.12*g-.2*w+.42*h-.2*u-.1*l;E[1][2]+=.04*q(.5)+.05*g*sn(s*.5);E[2][0]+=.02*q(.7)-.16*w+.3*h-.15*u;
+  for(const [j,k,sd,b] of [[3,0,0,0],[6,1.9,1,.12],[9,3.7,-1,.22]]){const H=Math.max(0,h*(1.25-b)-b*.4),W=w*(1-b*.4);E[j][0]+=.07*q(k)-.3*W+.5*H-.25*u+.12*l*sn(t*8+k);E[j][2]+=.09*q(k+.8,.9)-.10*sd*w+.08*sd*h;E[j+1][0]+=.08*q(k+1)+.1*W+.1*H-.15*u;E[j+1][1]+=.14*q(k+.5,.7);E[j+2][0]+=.08*q(k+1.6)+.26*W-.5*H+.2*u-.3*l;E[j+2][1]+=.2*q(k+1.2,.65)+.06*sn(t*36+k)*w;
+   E[j][0]+=.5*d;E[j+1][0]+=.35*d;E[j+2][0]+=.35*d;E[j][2]-=.35*sd*d}
+  for(const [j,z] of [[12,1],[14,-1]]){E[j][2]+=z*(.05+.17*fl+.42*w-.35*h+.3*l-.75*d);E[j][1]+=z*(.1*fl+.3*w-.45*h+.5*d);E[j+1][2]+=z*(.1*sn(t*(1.9+2.6*g+3*l)+p-.9)*a+.3*w-.15*h-.5*d);E[j+1][1]+=z*(.2*h+.4*d)}
+  if(d>0){const z=o.sd,k=sn(Math.min(1,d)*PI)*.2;E[1][0]+=.85*d-k;E[1][2]+=.35*d*z;E[2][0]+=.35*d;R[1]-=.01*d}},
+ // a soul of fire: arms like a man, below the waist only a tail of flame (10 to 13); 14 is the tip of the fire on its head
+ santelmo(E,o,t,R){const {g,w,h,u,l,d}=o,p=o.p0,b=sn(t*1.9+p),f=(k,v=5.2)=>sn(t*v+p-k);R[1]+=.02*b*(1-d);E[0][0]+=.1+.34*g-.25*w+.35*h-.3*u;E[0][2]+=.05*sn(t*1.1+p);E[1][0]+=.06*b-.2*w+.3*h-.2*u-.25*l;E[1][1]+=-.3*w*o.sd+.35*h*o.sd;E[2][0]+=-.1*g;E[3][0]+=-.1-.2*g+.1*w-.3*h-.25*l;E[3][1]+=.2*sn(t*.7+p)*(1-g);E[3][2]+=.1*sn(t*1.3+p)+.06*f(0,31)*w;
+  for(const [j,z] of [[4,1],[7,-1]]){E[j][0]+=.1*sn(t*1.6+p+z)+.35*g-.9*w-1.0*h-.4*l;E[j][2]+=z*(.18+.08*b+.75*w-.45*h+.7*l);E[j+1][0]+=-.35-.2*g-.7*w+.35*h-.3*l;E[j+2][0]+=-.2-.3*w+.4*h+.1*f(z,3)}
+  const a=1-.6*d;E[10][0]+=.12+.55*g-.2*w+.25*h;E[10][2]+=.12*f(0)*a;E[11][0]+=.06+.25*g+.08*f(1,3.7)*a;E[11][2]+=.24*f(.9)*a;E[12][0]+=.2*g+.1*f(2,3.7)*a;E[12][2]+=.34*f(1.8)*a;E[13][2]+=.45*f(2.7)*a;E[14][2]+=.3*f(.5,7)*a;E[14][0]+=-.1-.5*g+.2*f(1.4,8.3)*a;
+  if(d>0){const z=o.sd;E[0][0]+=1.35*d;R[1]-=.36*d;E[1][0]+=.1*d;E[1][2]+=.15*d*z;E[4][0]-=1.1*d;E[7][0]-=1.4*d;E[4][2]+=.5*d;E[7][2]-=.3*d;E[3][1]+=.7*d*z;E[10][0]-=.1*d}}};
+FI.centaur={z:.95,a:claws,b:0,wp:'w_spear',hold:[1.12,.4],st:.95};FI.sigbin={z:.7,a:claws,b:0,st:.95};FI.bakunawa={z:1,a:claws,b:0,st:1.4,hd:5};FI.santelmo={z:1,a:claws,b:0,st:1};FI.hunger={z:1,a:claws,b:0,st:1.4,hd:5};
+export class Beast extends Fiend{
+ constructor(scene,k,h,fly){super(scene,k,h*FI[k].z,fly);this.k0=k;this.jh=FI[k].hd||HEAD;this.hz.setScalar(1.08);this.o={g:0,w:0,h:0,u:0,d:0,l:0,c:0,ph:Math.random()*6,p0:Math.random()*6,sd:Math.random()<.5?1:-1};this.E=Array.from({length:NB},()=>[0,0,0]);this.R0=[0,0,0]}
+ play(){}
+ tick(dt){const s=this.s;if(!this.mesh||!s.par)return;const E=this.E,R=this.R0,A=this.u.bo.value;for(const e of E)e[0]=e[1]=e[2]=0;R[0]=R[1]=R[2]=0;POSE[this.k0](E,this.o,this.tm||0,R);
+  for(let j=0;j<NB;j++){const p=s.par[j];q0.setFromEuler(EU.set(E[j][0],E[j][1],E[j][2],'YXZ'));if(p<0){WQ[j].copy(q0);WP[j].copy(s.of[j]);WP[j].x+=R[0];WP[j].y+=R[1];WP[j].z+=R[2]}else{WQ[j].copy(WQ[p]).multiply(q0);WP[j].copy(s.of[j]).applyQuaternion(WQ[p]).add(WP[p])}
+   M0.compose(WP[j],WQ[j],j===this.jh&&this.hz||ONE);if(j===HANDR&&this.wp)this.hang(this.wp,M0);M1.multiplyMatrices(M0,s.iv[j]);const m=M1.elements;for(let n=0;n<3;n++)A[j*3+n].set(m[n],m[4+n],m[8+n],m[12+n])}}
+ act(e,dt,mv,t){const o=this.o,st=e.st,k=v=>Math.min(1,dt*v),q=cl1(e.t/(st==='wind'?e.wt:e.ht)),v=st==='hit'&&e.go?Math.hypot(e.go[0],e.go[1]):mv?e.sp*mv*(e.slow>0?.45:1):0;this.tm=t+this.ph;
+  const w=st==='wind'?1-(1-q)*(1-q):0,h=st==='hit'?q<.16?q/.16:1-Math.pow((q-.16)/.84,2):0;o.w+=(w-o.w)*k(st==='wind'?18:13);o.h+=(h-o.h)*k(24);o.u+=((st==='hurt'?1-q:0)-o.u)*k(22);o.c+=((e.go?1:0)-o.c)*k(14);o.g+=(Math.min(1,v/3.4)-o.g)*k(9);o.l*=1-k(8);o.d*=1-k(8);
+  o.ph+=dt*Math.min(21,PI*2*v/(this.h*(FI[this.k0].st||.9)));this.face(e.fx,e.fz,1);this.tick(dt)}
+ end(e,dt,up,t){const o=this.o,k=v=>Math.min(1,dt*v);this.tm=(this.tm||0)+dt;for(const n of ['g','w','h','u','c'])o[n]*=1-k(7);if(up){o.l+=(1-o.l)*k(6)}else{o.l*=1-k(9);o.dv=Math.min(5,(o.dv||.4)+dt*11);o.d=Math.min(1,o.d+o.dv*dt);if(o.d>=1&&!o.b1){o.b1=1}}this.tick(dt)}}
+export const fiend=(s,k,h,f)=>new(FI[k].z?Beast:Fiend)(s,k,h,f);
