@@ -1,9 +1,10 @@
 // Pooled particles, ground marks and the card material used by every living thing.
 import * as T from 'three';
 import {U,LIT,TONE,RX,RZ,UX,UZ,VS,VB,YAW,PITCH,HAZE} from './world.js';
+import * as Vx from './vfx.js';
 let light;export const setLight=i=>{light=i};
 // how much of the show a phone gets, 0..1; and how hot it is right now: many blasts at once share one share
-export let show=1;export const setShow=k=>{show=k};let heat=0;
+export let show=1;export const setShow=k=>{show=k;Vx.setShow(k)};let heat=0;
 function atlas(){const S=128,c=document.createElement('canvas');c.width=S*4;c.height=S*6;const X=c.getContext('2d');const cell=(i,f)=>{X.save();X.beginPath();X.rect(i%4*S,(i>>2)*S,S,S);X.clip();X.translate(i%4*S+S/2,(i>>2)*S+S/2);X.fillStyle=X.strokeStyle='#fff';f();X.restore()};
  const rad=(r,st)=>{const g=X.createRadialGradient(0,0,0,0,0,r);st.forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));X.fillStyle=g;X.fillRect(-S/2,-S/2,S,S)};
  cell(0,()=>rad(62,[[0,1],[.18,.75],[.45,.22],[1,0]]));
@@ -45,7 +46,7 @@ class Pool{constructor(scene,n,add,flat,order,fl){tex=tex||atlas();this.fl=fl;th
    P[j*3]=o.x;P[j*3+1]=o.y;P[j*3+2]=o.z;S[j*4]=w;S[j*4+1]=h;S[j*4+2]=o.r;S[j*4+3]=this.fl?o.fps?(o.age*o.fps+o.ph)%(this.fl.c*this.fl.r):k*(this.fl.c*this.fl.r-1.01):o.t||0;C[j*4]=o.c[0];C[j*4+1]=o.c[1];C[j*4+2]=o.c[2];C[j*4+3]=o.a*f;j++}
   A.length=j;if(this.k>=j)this.k=0;this.g.instanceCount=j;for(const [b,s] of [[this.P,3],[this.S,4],[this.C,4]]){b.clearUpdateRanges();b.addUpdateRange(0,Math.max(1,j)*s);b.needsUpdate=true}}}
 export let glow,dust,mark,floor;
-export function initFx(scene){mark=new Pool(scene,300,false,true,1);floor=new Pool(scene,160,true,true,2);dust=new Pool(scene,720,false,false,6);glow=new Pool(scene,1100,true,false,7)}
+export function initFx(scene){Vx.init(scene);mark=new Pool(scene,300,false,true,1);floor=new Pool(scene,160,true,true,2);dust=new Pool(scene,720,false,false,6);glow=new Pool(scene,1100,true,false,7)}
 export const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 // rolling fire from the fluid simulation in tools/flip.py
 let blast,torch;
@@ -70,16 +71,16 @@ export function ring(x,z,c,s,l=.5,t=FX.RING){floor.add({x,y:.09,z,w:s*.25,gw:3,e
 // One blast is a picture of its own: light, a ring, fire, smoke. When many go off together each one gives up its extras,
 // first the smoke and the stones, then the glare, so that the fight stays readable.
 export function boom(x,z,c,s){const few=heat>1.6,many=heat>3.4;heat=Math.min(7,heat+1);flash(x,2,z,c,s*2.4,.4,many?.7:1.3);ring(x,z,c,s*2);floor.add({x,y:.08,z,w:s*2.1,c,l:.35,t:0,a:many?.25:.45});if(!many)glow.add({x,y:1.3,z,w:s*1.3,gw:.8,c,l:.2,a:.28});
- burst(x,.8,z,c,many?5:few?9:15,s*3.4,.5);fireball(x,.5+s*.45,z,s*(many?1.25:1.6),c,many?.5:.75);if(few){if(!many)mark.add({x,y:.045,z,w:s*1.3,r:R()*6,c:[.03,.02,.03],a:.5,t:FX.CRACK,l:4,hold:.6});return}
+ burst(x,.8,z,c,many?5:few?9:15,s*3.4,.5);fireball(x,.5+s*.45,z,s*(many?1.25:1.6),c,many?.5:.75);if(!many)Vx.puff({x,y:1.1+s*.2,z,w:s*2.3,k:1,c,l:.42});if(few){if(!many)mark.add({x,y:.045,z,w:s*1.3,r:R()*6,c:[.03,.02,.03],a:.5,t:FX.CRACK,l:4,hold:.6});return}
  for(let i=0;i<4*show;i++){const a=R()*6.3;dust.add({x:x+Math.cos(a)*s*.4,y:.5,z:z+Math.sin(a)*s*.4,vx:Math.cos(a)*s,vz:Math.sin(a)*s,vy:rr(.5,2),dr:2,w:s*.6,gw:1,c:[.45,.4,.42],a:.4,t:FX.SMOKE,l:rr(.4,.8),vr:rr(-1,1)})}
- embers(x,z,c,s,Math.min(12,4+s*2|0));glow.add({x,y:1.4,z,w:s*2.2,gw:.4,ease:1,r:R()*6.3,t:FX.RAYS,c,a:.45,l:.22});if(s>2.4)for(let i=0;i<3;i++){const a=i/3*6.28+R();fireball(x+Math.cos(a)*s*.5,.4+s*.3,z+Math.sin(a)*s*.5,s*rr(.8,1.2),c,rr(.55,.85))}
+ embers(x,z,c,s,Math.min(12,4+s*2|0));Vx.puff({x,y:1.4,z,w:s*3,k:0,c,l:.3});Vx.wall({x,z,r:s*.95,h:1+s*.75,c,l:.55});if(s>2.4)Vx.wave(x,1,z,Math.min(1.5,s/3.4));if(s>2.4)for(let i=0;i<3;i++){const a=i/3*6.28+R();fireball(x+Math.cos(a)*s*.5,.4+s*.3,z+Math.sin(a)*s*.5,s*rr(.8,1.2),c,rr(.55,.85))}
  floor.add({x,y:.06,z,w:s*1.5,r:R()*6,c,l:1.1,a:.45,hold:.25,t:FX.CRACK});mark.add({x,y:.045,z,w:s*1.5,r:R()*6,c:[.03,.02,.03],a:.6,t:FX.CRACK,l:5,hold:.6})}
 export function impact(x,y,z,dx,dz,c,big){const n=Math.ceil((big?8:4)*show);for(let i=0;i<n;i++){const a=Math.atan2(dz,dx)+rr(-.75,.75),v=rr(9,big?24:17);glow.add({x,y,z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:rr(-1,7),gr:20,dr:3,w:rr(.7,1.3),h:rr(.25,.5),st:.09,t:FX.SPARK,c:i%2?c:[1,.95,.8],l:rr(.14,.3),thru:1})}
- glow.add({x,y,z,w:big?3.6:2.1,gw:.5,ease:1,r:R()*6.3,t:FX.RAYS,c,a:big?.75:.4,l:big?.2:.12,thru:1});
+ Vx.puff({x,y,z,w:big?4.6:2.7,k:0,c,al:big?1:.8,l:big?.3:.19});
  floor.add({x,y:y*.8,z,w:big?1.6:1,gw:2.6,ease:1,t:FX.RING,c,l:.2,a:.8})}
 export function embers(x,z,c,s,n=10){n=n*show|0;for(let i=0;i<n;i++){const a=R()*6.283,d=Math.sqrt(R())*s*.8;glow.add({x:x+Math.cos(a)*d,y:rr(.1,.6),z:z+Math.sin(a)*d,vx:rr(-.5,.5),vz:rr(-.5,.5),vy:rr(1.6,4.2),dr:.7,w:rr(.12,.3),c:i%3?c:[1,.9,.7],l:rr(.7,1.6),thru:1})}}
 export function bolt(x0,y0,z0,x1,y1,z1,c){const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,y1-y0,z1-z0)/2.4)),cp=Math.cos(PITCH),sp=Math.sin(PITCH);let px=x0,py=y0,pz=z0;for(let i=1;i<=n;i++){const k=i/n,j=i<n?1:0,qx=x0+(x1-x0)*k+rr(-.6,.6)*j,qy=y0+(y1-y0)*k+rr(-.5,.5)*j,qz=z0+(z1-z0)*k+rr(-.6,.6)*j,sx=(qx-px)*RX+(qz-pz)*RZ,sy=(qy-py)*cp+((qx-px)*RZ-(qz-pz)*RX)*sp,L=Math.hypot(sx,sy)*1.25;for(const [w,cc] of [[1.25,c],[.5,[1,1,1]]])glow.add({x:(px+qx)/2,y:(py+qy)/2,z:(pz+qz)/2,w:Math.max(L,.6),h:w,r:Math.atan2(sy,sx),t:FX.BOLT,c:cc,l:.2});px=qx;py=qy;pz=qz}flash(x1,1.5,z1,c,9,.22,2.2)}
-export function tickFx(dt){heat=Math.max(0,heat-dt*2.6);for(const p of [mark,floor,dust,glow,blast,torch])if(p)p.tick(dt);for(let i=lights.length;i--;){lights[i].age+=dt;if(lights[i].age>lights[i].l)lights.splice(i,1)}}
+export function tickFx(dt){Vx.tick(dt);heat=Math.max(0,heat-dt*2.6);for(const p of [mark,floor,dust,glow,blast,torch])if(p)p.tick(dt);for(let i=lights.length;i--;){lights[i].age+=dt;if(lights[i].age>lights[i].l)lights.splice(i,1)}}
 const CG=new T.PlaneGeometry(1,1,1,6);CG.translate(0,.5,0);
 // four copies of a fine grid: left leg, right leg, body, weapon
 const RG=(()=>{const g=new T.PlaneGeometry(1,1,20,24),n=g.attributes.position.count,P=[],Q=[],I=[],A=[];for(let k=0;k<4;k++){for(let i=0;i<n;i++){P.push(g.attributes.position.getX(i),g.attributes.position.getY(i)+.5,0);Q.push(g.attributes.uv.getX(i),g.attributes.uv.getY(i));A.push(k)}for(const i of g.index.array)I.push(i+k*n)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('uv',new T.Float32BufferAttribute(Q,2));o.setAttribute('part',new T.Float32BufferAttribute(A,1));o.setIndex(I);return o})();

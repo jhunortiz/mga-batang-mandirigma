@@ -92,7 +92,7 @@ export class Body{
  face(x,z,k=1){const a=Math.atan2(x,z);let d=a-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*k}
  frame(){}flow(){}ghost(){return this}set(){}
  through(){this.u.nr.value=1;return this} // this phone's own hero is never hidden by trees, walls or effects
- kill(){this.dead=1;this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl','ex'])if(this[k])this[k].material.dispose()}}
+ kill(){this.dead=1;if(this.tr)this.tr.kill();this.G.removeFromParent();this.mat.dispose();this.shm.dispose();for(const k of ['wp','hl','ex'])if(this[k])this[k].material.dispose()}}
 Body.prototype.len=function(){return moves&&moves[this.cur]?moves[this.cur].t:1};
 // what each hero holds: how long it is and where the hand grips it (parts of its length)
 const HOLD={sword:[.66,.1],staff:[.84,.42],flask:[.24,.45],sling:[.36,.2],bow:[.85,.5],gun:[.52,.18]},ROT={bow:[0,Math.PI/2,0]};
