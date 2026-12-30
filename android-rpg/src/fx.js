@@ -5,7 +5,7 @@ import * as Vx from './vfx.js';
 let light;export const setLight=i=>{light=i};
 // how much of the show a phone gets, 0..1; and how hot it is right now: many blasts at once share one share
 export let show=1;export const setShow=k=>{show=k;Vx.setShow(k)};let heat=0;
-function atlas(){const S=128,c=document.createElement('canvas');c.width=S*4;c.height=S*6;const X=c.getContext('2d');const cell=(i,f)=>{X.save();X.beginPath();X.rect(i%4*S,(i>>2)*S,S,S);X.clip();X.translate(i%4*S+S/2,(i>>2)*S+S/2);X.fillStyle=X.strokeStyle='#fff';f();X.restore()};
+function atlas(){const S=128,K=2/* drawn twice as fine, so that rings, runes and blood stay sharp when they are large */,c=document.createElement('canvas');c.width=S*4*K;c.height=S*6*K;const X=c.getContext('2d');X.scale(K,K);const cell=(i,f)=>{X.save();X.beginPath();X.rect(i%4*S,(i>>2)*S,S,S);X.clip();X.translate(i%4*S+S/2,(i>>2)*S+S/2);X.fillStyle=X.strokeStyle='#fff';f();X.restore()};
  const rad=(r,st)=>{const g=X.createRadialGradient(0,0,0,0,0,r);st.forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));X.fillStyle=g;X.fillRect(-S/2,-S/2,S,S)};
  cell(0,()=>rad(62,[[0,1],[.18,.75],[.45,.22],[1,0]]));
  cell(1,()=>{X.scale(1,.13);rad(62,[[0,1],[.35,.8],[1,0]])});
