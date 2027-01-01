@@ -1,0 +1,4 @@
+// four.cjs out "hero:gear,..x4" turn [aimJSON pose] : four big figures
+const {execFileSync}=require('child_process');const [,,out,list,turn='0',extra='']=process.argv;const g=Array(8).fill([0,0,0,0,0]),ids=[];list.split(' ').forEach(s=>{const [i,q]=s.split(':');ids.push(+i);g[+i]=q.split('').map(c=>c==='-'?-1:+c)});
+const sel=`document.querySelectorAll('#who,.turn,.row,#pick h2,.back').forEach(e=>e.remove());const ids=${JSON.stringify(ids)};DBG.par.choose(ids[0]);DBG.par.spots=()=>DBG.par.k.map((o,i)=>{const j=ids.indexOf(i);return j<0?[-1,0,.1]:[(j+.5)/ids.length,.05,.72]});const P=DBG.par,T=P.tick.bind(P);P.tick=d=>{for(const o of P.k){o.turn=${turn}+(o===P.k[P.cur]?-.34:.3);o.on=1}T(d)};${extra}`;
+require('child_process').spawnSync('node',['/tmp/pv.cjs',out,JSON.stringify(g),ids[0],turn+'',1600,620,1,sel.replace(/P\.k\[P\.cur\]\.turn/g,'P.k[P.cur].turn')],{stdio:'inherit'})

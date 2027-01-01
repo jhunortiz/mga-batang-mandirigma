@@ -1,0 +1,9 @@
+const L=require('/home/user/rpg/tests/lib.cjs');(async()=>{const {b,p,S}=await L.open(...(process.argv[2]?[400,200]:[915,412]));
+const r=await p.evaluate(async()=>{await go(0,3,7,20);const {G,Gm}=DBG;G.S.coin=5000;G.S.sp=5;G.S.sk[0]=5;const o=[JSON.stringify([G.S.on,G.S.sk,G.S.pot,G.S.box,G.p.st.mreg,G.p.st.mp])];return o});console.log(r);
+await p.evaluate(()=>{document.querySelector('#bsk').click()});await p.waitForTimeout(400);await S('k1');
+await p.evaluate(()=>{document.querySelector('[data-i="5"]').click()});await p.waitForTimeout(100);await p.evaluate(()=>{document.querySelector('[data-j="1"]').click();document.querySelector('.pan .x').click();document.querySelector('#bbag').click()});await p.waitForTimeout(400);await S('k2');
+await p.evaluate(()=>document.querySelector('.more').click());await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>[DBG.G.S.on+'',DBG.G.S.bag,DBG.G.S.coin,document.querySelectorAll('.grid .slot').length]));
+await p.evaluate(()=>{document.querySelector('.pan .x').click();DBG.step(.05)});await p.waitForTimeout(100);await S('k3');
+
+const e=await p.evaluate(async()=>{const o=[];await DBG.Gm.sheet('m_busaw');const w=DBG.W.spawns.find(s=>s.r===1);for(let h=0;h<8;h++){await go(h,w.x,w.z,20);const {G,Gm,W}=DBG;for(const s of W.spawns)s.done=true;const X=G.p.x,Z=G.p.z;for(const i of [0,1,2,3,4,5,6]){G.p.x=X;G.p.z=Z;G.S.on=[i,...[0,1,2,3,4].filter(q=>q!==i).slice(0,3)];for(const f of G.foes)f.c.kill();G.foes=[];G.shots=[];const l=[];for(let j=0;j<3;j++){const e=Gm.spawn('busaw',X+3+j,Z+j,18);e.hp=e.max=1e7;e.agro=1;l.push(e)}G.p.mp=G.p.st.mp;G.p.cd.fill(0);G.p.rage=0;G.p.hp=50;G.p.inv=99;const mp=G.p.mp;Gm.skill(0);const c=mp-G.p.mp;G.p.inv=99;let hp=0;for(let q=0;q<15;q++){ff(10);G.p.inv=99}o.push([G.hero.id,G.hero.sk[i][1],Math.round(c),l.map(e=>Math.round((1e7-e.hp)/G.p.st.dmg*10)/10)+'',Math.round(G.p.hp)+'/'+G.p.st.max,G.p.act||''].join(' '))}}return o});console.log(e.join('\n'));await b.close()})()

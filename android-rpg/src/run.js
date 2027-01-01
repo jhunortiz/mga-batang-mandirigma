@@ -25,4 +25,4 @@ export function runPose(u,m,row,t,k){const g=m.rig[row],S=m.idle*.98,P=at(row,t)
 // so the pictures flow into each other. q = 0..1. Sets the lean and returns the picture to show.
 const KEY={0:0,3:.24,4:.46},sw=(row,q)=>{const F=M.atk[row],x=Math.max(0,Math.min(.9999,q))*(F.length-1),i=Math.floor(x),k=x-i;return F[i].map((v,j)=>mix(v,F[i+1][j],k))};
 export function swing(u,m,row,q){const f=q<.1||q>.82?0:q<.335?3:4,a=sw(row,q),b=sw(row,KEY[f]);lean(u,m,a.map((v,j)=>v-b[j]));return f}
-export function lean(u,m,d){const S=m.idle*.98;u.av.value.set(...d.map(v=>v*S));u.gs.value.set(m.h-m.foot,S)}
+export function lean(u,m,d){if(!u.av)return;const S=m.idle*.98;u.av.value.set(...d.map(v=>v*S));u.gs.value.set(m.h-m.foot,S)}

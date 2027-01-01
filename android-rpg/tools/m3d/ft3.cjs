@@ -1,0 +1,9 @@
+// speed of a crowded fight: 18 monsters around the hero; ms per step (js) and per drawn frame
+const {open}=require('/home/user/rpg/tests/lib.cjs');(async()=>{const {b,p}=await open(915,412,{deviceScaleFactor:2.6});
+const r=await p.evaluate(async()=>{const o={};await go(0,3,40,30);DBG.close();const g=DBG.G,M=DBG.Gm;for(const q of g.foes)q.c.kill();g.foes=[];const ks=['aswang','bangkay','tiyanak'];
+for(const k of ks){let e;while(!(e=M.callIn({k,x:g.p.x,z:g.p.z,lv:20})))await new Promise(r=>setTimeout(r,100))}
+for(const n of [0,18]){for(const q of g.foes)q.c.kill();g.foes=[];if(n)for(let i=0;i<n;i++){const a=i/n*6.28,e=M.spawn(ks[i%3],g.p.x+Math.cos(a)*(3+i%4),g.p.z+Math.sin(a)*(3+i%4),20);e.agro=1;e.sleep=0;e.hp=e.max=1e9}await new Promise(r=>setTimeout(r,700));for(let i=0;i<40;i++){DBG.close();g.p.hp=g.p.st.max;g.p.inv=9;const R=M.ren.render;M.ren.render=()=>{};DBG.step(.05);M.ren.render=R}
+for(const q of [0,1]){DBG.close();g.paused=false;g.quality=q;try{M.size&&M.size()}catch(e){}const c=document.querySelector('canvas').getContext('webgl2'),px=new Uint8Array(4);for(let i=0;i<4;i++){g.p.hp=1e6;DBG.step(.02)}
+let js=performance.now();const R=M.ren.render;M.ren.render=()=>{};for(let i=0;i<60;i++){g.p.hp=1e6;DBG.step(.016)}js=(performance.now()-js)/60;M.ren.render=R;
+let t=performance.now();for(let i=0;i<8;i++){g.p.hp=1e6;DBG.step(.016);c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,px)}o['n'+n+'q'+q]='js '+js.toFixed(1)+' frame '+Math.round((performance.now()-t)/8)+' foes '+g.foes.length+' '+g.paused}}DBG.step(.016);o.t=[g.time,g.foes.filter(e=>e.c.mesh).length,g.foes[0].st];return o});await p.screenshot({path:'/tmp/ft'+process.env.PORT+'.jpg',type:'jpeg'});
+console.log(process.env.PORT,JSON.stringify(r));await b.close()})().catch(e=>{console.log(process.env.PORT,'ERR',e.message);process.exit(1)})

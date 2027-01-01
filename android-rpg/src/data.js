@@ -1,3 +1,5 @@
+import {bless} from './powers.js';
+import {KINGS,KBOSS} from './kings.js';
 // Everything that describes the game: heroes, skills, monsters, items, world layout and story.
 export const HEROES=[
  {id:'yohann',name:'Yohann',title:'The Lightbringer',cls:'Sword fighter',col:'#ffb62e',melee:1,range:3.4,rate:.44,hp:130,mp:60,dmg:13,wpn:'Sword',wi:'sword',bio:'He carried the last torch out of a burning village. He never put it down.',
@@ -20,27 +22,27 @@ export const HEROES=[
 // size = height in world units, ai decides the attack pattern
 export const MON={
  tiyanak:{n:'Tiyanak',h:2.1,hp:26,dmg:7,sp:5.2,ai:'leap',r:.6,xp:8,snd:'growl2',blood:'#8e0b0b'},
- bangkay:{n:'Bangkay',h:3.2,hp:44,dmg:9,sp:2.3,ai:'melee',r:.7,xp:10,snd:'zgroan',blood:'#7a0808'},
- aswang:{n:'Aswang',h:2.5,hp:52,dmg:12,sp:6,ai:'leap',r:.9,xp:15,snd:'growl1',blood:'#960a0a'},
+ bangkay:{n:'Bangkay',h:4.1,hp:44,dmg:9,sp:2.3,ai:'melee',r:.7,xp:10,snd:'zgroan',blood:'#7a0808'},
+ aswang:{n:'Aswang',h:3,hp:52,dmg:12,sp:6,ai:'leap',r:.9,xp:15,snd:'growl1',blood:'#960a0a'},
  tikbalang:{n:'Tikbalang',h:4.6,hp:88,dmg:16,sp:4.4,ai:'charge',r:.9,xp:24,snd:'growl3',blood:'#960a0a'},
- kalansay:{n:'Kalansay',h:3.4,hp:64,dmg:13,sp:3.2,ai:'melee',r:.8,xp:17,snd:'bonehit',blood:'#b9b29a'},
- whitelady:{n:'White Lady',h:3.7,hp:58,dmg:14,sp:2.8,ai:'cast',r:.8,xp:21,snd:'fgroan',blood:'#7a0614',fly:.35},
- manananggal:{n:'Manananggal',h:4,hp:78,dmg:17,sp:5.6,ai:'leap',r:1,xp:28,snd:'scream',blood:'#a00505',fly:1},
+ kalansay:{n:'Kalansay',h:4.2,hp:64,dmg:13,sp:3.2,ai:'melee',r:.8,xp:17,snd:'bonehit',blood:'#b9b29a'},
+ whitelady:{n:'White Lady',h:4.4,hp:58,dmg:14,sp:2.8,ai:'cast',r:.8,xp:21,snd:'fgroan',blood:'#7a0614',fly:.35},
+ manananggal:{n:'Manananggal',h:4.4,hp:78,dmg:17,sp:5.6,ai:'leap',r:1,xp:28,snd:'scream',blood:'#a00505',fly:1},
  kapre:{n:'Kapre',h:5.6,hp:190,dmg:24,sp:2.6,ai:'slam',r:1.5,xp:48,snd:'gatk',blood:'#8a0c06'},
  batibat:{n:'Batibat',h:5,hp:210,dmg:26,sp:2.2,ai:'slam',r:1.6,xp:55,snd:'ghurt',blood:'#7e0616'},
- siyokoy:{n:'Siyokoy',h:3.9,hp:92,dmg:18,sp:4.2,ai:'charge',r:1,xp:32,snd:'growl2',blood:'#800a12'},
+ siyokoy:{n:'Siyokoy',h:4.4,hp:92,dmg:18,sp:4.2,ai:'charge',r:1,xp:32,snd:'growl2',blood:'#800a12'},
  sigbin:{n:'Sigbin',h:2.9,hp:66,dmg:17,sp:6.2,ai:'leap',r:.9,xp:26,snd:'growl1',blood:'#8a0808'},
  santelmo:{n:'Santelmo',h:2.9,hp:60,dmg:19,sp:3.4,ai:'cast',r:.8,xp:30,snd:'scream',blood:'#ff7a1a',fly:.6},
  higante:{n:'Higante',h:6.6,hp:260,dmg:30,sp:2.4,ai:'slam',r:1.8,xp:75,snd:'gatk',blood:'#ff5a10'},
  bungisngis:{n:'Bungisngis',h:5,hp:150,dmg:22,sp:2.9,ai:'slam',r:1.4,xp:40,snd:'laugh',blood:'#6a0c0c'},
  kapitan:{n:'Drowned Captain',h:4.4,hp:200,dmg:22,sp:3.2,ai:'melee',r:1,xp:60,snd:'bonehit',blood:'#7a1010'},
  mangkukulam:{n:'Mangkukulam',h:4.6,hp:190,dmg:21,sp:2.8,ai:'cast',r:1.1,xp:60,snd:'laugh',blood:'#5a0a4a'},
- tiktik:{n:'Tiktik',h:3.9,hp:86,dmg:18,sp:5.4,ai:'leap',r:1,xp:30,snd:'scream',blood:'#8a0610'},
- busaw:{n:'Busaw',h:3.4,hp:98,dmg:17,sp:3.8,ai:'melee',r:.9,xp:27,snd:'zgroan',blood:'#5a1408'},
+ tiktik:{n:'Tiktik',h:4.2,hp:86,dmg:18,sp:5.4,ai:'leap',r:1,xp:30,snd:'scream',blood:'#8a0610'},
+ busaw:{n:'Busaw',h:4.2,hp:98,dmg:17,sp:3.8,ai:'melee',r:.9,xp:27,snd:'zgroan',blood:'#5a1408'},
  centaur:{n:'Centaur',h:5.1,hp:135,dmg:22,sp:5.2,ai:'charge',r:1.3,xp:44,snd:'growl3',blood:'#960a0a'},
  nuno:{n:'Nuno sa Punso',h:2.5,hp:78,dmg:20,sp:2.8,ai:'cast',r:.7,xp:36,snd:'laugh',blood:'#6a1010'},
  pugot:{n:'Pugot',h:5.2,hp:240,dmg:28,sp:2.7,ai:'slam',r:1.5,xp:66,snd:'gatk',blood:'#8e0606'},
- bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#96061c'}};
+ bakunawa:{n:'Bakunawa',h:7.5,hp:900,dmg:34,sp:2.8,ai:'boss',r:2,xp:500,snd:'gdie',blood:'#96061c'},...KINGS};
 
 // World: rooms joined by paths. s:'c' = organic clearing, 'r' = built stone hall
 export const REG=[
@@ -80,7 +82,7 @@ export const PATHS=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,5],[4,6],[3,6],[3,7],[6,8,'
  [71,81,'centaur'],[81,82],[81,83],[82,83],[82,84],[83,84],[82,85],[83,86],[84,87],[87,88],[84,88]];
 export const BIG=['tikbalang','kapitan','mangkukulam','kapre','whitelady','batibat','siyokoy','higante','manananggal','bakunawa','tiktik','centaur','pugot'];
 
-export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},tiktik:{n:'Inang Tiktik, Eater of the Unborn',mul:9.5,sz:1.55,v:'b_tikt',lv:13},centaur:{n:'Sandugo, Lord of the Centaurs',mul:8,sz:1.4,v:'b_cent',lv:16},pugot:{n:'Pugot Mamu, the Headless King',mul:6.2,sz:1.5,v:'b_pugo',lv:18},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23}};
+export const BOSS={tikbalang:{n:'Haring Tikbalang, the Night Rider',mul:7.5,sz:1.4,v:'b_tikb',lv:6},kapitan:{n:'Captain Baltazar, the Drowned',mul:5,sz:1.45,v:'b_kapi',lv:10},mangkukulam:{n:'Inang Dilim, the Mangkukulam',mul:6,sz:1.4,v:'b_mang',lv:13},tiktik:{n:'Inang Tiktik, Eater of the Unborn',mul:9.5,sz:1.55,v:'b_tikt',lv:13},centaur:{n:'Sandugo, Lord of the Centaurs',mul:8,sz:1.4,v:'b_cent',lv:16},pugot:{n:'Pugot Mamu, the Headless King',mul:6.2,sz:1.5,v:'b_pugo',lv:18},kapre:{n:'Old Smoke, the Kapre',mul:3.2,sz:1.35,v:'b_kapre',lv:4},whitelady:{n:'The Weeping Bride',mul:13,sz:1.5,v:'b_lady',lv:8},batibat:{n:'Batibat, Mother of Nightmares',mul:5.4,sz:1.4,v:'b_batibat',lv:12},siyokoy:{n:'Haring Siyokoy, King of the Drowned',mul:13,sz:1.6,v:'b_siyo',lv:14},higante:{n:'Higante, Heart of the Mountain',mul:5.2,sz:1.35,v:'b_higa',lv:17},manananggal:{n:'Salome, the Severed',mul:18,sz:1.5,v:'b_mana',lv:20},bakunawa:{n:'Bakunawa, the Moon Eater',mul:3.4,sz:1.25,v:'b_baku',lv:23},...KBOSS};
 
 // One mission for every map: a story, monsters to kill, three objects to deal with, a king to defeat and somebody to bring home.
 // kill = how many, obj = [picture, how many, text of the goal, text on the button, what happens], who = the captive, cell = their picture
@@ -124,7 +126,7 @@ export const RAR=[{n:'Common',c:'#c9c2b4',m:1},{n:'Magic',c:'#5a9dff',m:1.35},{n
 export const SLOTS=['weapon','helm','armor','gloves','boots','amulet','ring'];
 const PRE=[['Worn','Rusty','Old','Plain'],['Glowing','Cunning','Swift','Blessed'],['Bloodmoon','Ancestral','Stormbound','Ghostwalker'],['Dawnbreaker','Moonwarden','Serpentbane','Kingslayer']];
 const MAT=[['Leather','Leather','Hide'],['Iron','Steel','Iron'],['Silver','Winged','Runed'],['Emberforged','Dragonfire','Sunfire']];
-const BASE={helm:'Helm',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
+const BASE={helm:'Circlet',armor:'Armor',gloves:'Gauntlets',boots:'Boots',amulet:'Amulet',ring:'Ring'};
 export const AFF={hp:['Life',10],mp:['Mana',8],dmgp:['% damage',4],crit:['% critical',2.5],leech:['% life on hit',1],mreg:['mana per second',.6],spd:['% move speed',2.5],def:['Defense',4]};
 let uid=Date.now()%1e7;
 const R=Math.random,pick=a=>a[R()*a.length|0];
@@ -132,5 +134,5 @@ export function makeItem(h,lv,min=0,slot,luck=0){
  const r=R()+luck*.03;let q=r>.965?3:r>.82?2:r>.45?1:0;q=Math.max(q,min);slot=slot||pick(SLOTS);const m=RAR[q].m*(1+lv*.16),it={u:++uid,s:slot,q,lv,a:{}};
  if(slot==='weapon')it.dmg=Math.round((4+R()*3)*m);else if(slot!=='amulet'&&slot!=='ring')it.def=Math.round((slot==='armor'?6:3)*m*(0.9+R()*.3));
  const ks=Object.keys(AFF).filter(k=>slot!=='weapon'||k!=='def');let n=q+(slot==='amulet'||slot==='ring'?1:0);while(n-->0&&ks.length){const k=ks.splice(R()*ks.length|0,1)[0];it.a[k]=Math.max(1,Math.round(AFF[k][1]*(k==='hp'||k==='mp'||k==='def'?m*.8:RAR[q].m)*(0.8+R()*.4)*10)/10);if(k!=='mreg')it.a[k]=Math.round(it.a[k])||1}
- it.n=pick(PRE[q])+' '+(slot==='helm'||slot==='gloves'||slot==='boots'?MAT[q][slot==='helm'?0:slot==='boots'?1:2]+' ':'')+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return it}
+ it.n=pick(PRE[q])+' '+(slot==='helm'||slot==='gloves'||slot==='boots'?MAT[q][slot==='helm'?0:slot==='boots'?1:2]+' ':'')+(slot==='weapon'?h.wpn:BASE[slot]);it.v=Math.round((12+lv*7)*RAR[q].m*RAR[q].m);return q>2?bless(it,h):it}
 export const iconOf=(it,h)=>it.s==='egg'?'egg':(it.s==='weapon'?h.id:it.s==='armor'?'armor_'+h.id:it.s)+Math.min(3,it.q);

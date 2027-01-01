@@ -1,0 +1,39 @@
+// The "Choose your warrior" stage: all eight heroes as live bodies in one light. The chosen one stands in front and turns with the finger.
+import * as T from 'three';
+import {Body,look,CAPS,proud} from './body.js';
+import {loadImg,B0} from './world.js';
+const UX=B0.z,UZ=B0.w,RX=B0.x,RZ=B0.y;
+const FRONT=Math.atan2(-UX,-UZ),SHOW={sword:'a1',staff:'raise',flask:'throw',sling:'throw',bow:'shot',gun:'shot'};
+const BACK=`varying vec2 v;uniform sampler2D map;uniform vec2 sc,spot;uniform vec3 col;uniform float asp,t,flr;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 u=(v-.5)*sc+.5;vec3 c=texture2D(map,u,1.2).rgb;float g=dot(c,vec3(.33));c=mix(vec3(g),c,.8)*vec3(.4,.38,.5);c*=smoothstep(-.1,.62,v.x)*.75+.25;
+  float d=flr-v.y;if(d>-.03){float q=.09/(d+.075);vec2 f=vec2((v.x-.5)*asp*q*2.2,q*7.);float s=ns(f*3.)*.5+ns(f*9.)*.3+ns(f*22.)*.2,w=min(abs(fract(f.x+.5*step(1.,mod(f.y,2.)))-.5),1.);float ln=smoothstep(.47,.5,w)+smoothstep(.45,.5,abs(fract(f.y)-.5));vec3 fl=mix(vec3(.13,.105,.13),vec3(.27,.225,.22),s)*(1.-.5*min(1.,ln)*smoothstep(1.2,.5,q));
+   vec2 e=(v-spot)*vec2(asp,3.6);float l=exp(-dot(e,e)*3.2);vec2 e2=(v-vec2(.77,spot.y+.09))*vec2(asp*.62,3.);fl=fl*(.34+.5*exp(-dot(e2,e2)*2.2)+l*1.5)+col*l*.2*(.7+.6*s);c=mix(c,fl,smoothstep(-.03,.05,d));}
+  vec2 b=(v-spot-vec2(0.,.4))*vec2(asp*1.25,1.);c+=col*exp(-dot(b,b)*6.5)*.17;c+=vec3(.1,.1,.17)*exp(-pow((v.x-.77)*asp*.9,2.)-pow((v.y-.5)*2.4,2.))*.9;
+  for(int i=0;i<14;i++){float k=float(i),p=fract(t*(.05+.03*h(vec2(k,1.)))+h(vec2(k,2.)));vec2 q=vec2(h(vec2(k,3.))*.75+.25+.02*sin(t*.8+k*2.),p*.95);vec2 r=(v-q)*vec2(asp,1.);c+=vec3(1.,.5,.16)*smoothstep(.0042,.0,length(r))*sin(p*3.14)*.9+vec3(1.,.4,.1)*exp(-dot(r,r)*9000.)*.16*sin(p*3.14);}
+  vec2 z=v-.5;c*=1.-dot(z,z)*.7;gl_FragColor=vec4(c,1.);}`;
+export class Parade{
+ constructor(ren,heroes,gear,ratio){this.ren=ren;this.n=heroes.length;this.cur=0;this.t=0;this.ratio=ratio;this.sc=new T.Scene();this.cam=new T.OrthographicCamera(0,1,1,0,1,9000);this.vs=0;
+  const tri=this.tri=new T.PlaneGeometry(2,2);this.bg=new T.Mesh(tri,new T.ShaderMaterial({uniforms:{map:{value:null},sc:{value:new T.Vector2(1,1)},spot:{value:new T.Vector2(.45,.12)},col:{value:new T.Vector3(1,.6,.2)},asp:{value:2},t:{value:0},flr:{value:.4}},vertexShader:'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,.9999,1.);}',fragmentShader:'precision highp float;'+BACK,depthWrite:false,depthTest:false}));this.bg.frustumCulled=false;this.bg.renderOrder=-9;this.bg.visible=false;this.sc.add(this.bg);
+  loadImg('art/title.webp').then(i=>{if(this.dead)return;const t=this.tx=new T.Texture(i);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;this.bg.material.uniforms.map.value=t;this.pa=i.width/i.height;this.bg.visible=true});
+  this.out=new T.Mesh(tri,new T.ShaderMaterial({uniforms:{a:{value:null}},vertexShader:'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision mediump float;varying vec2 v;uniform sampler2D a;void main(){gl_FragColor=vec4(texture2D(a,v).rgb,1.);}',depthTest:false,depthWrite:false}));this.out.frustumCulled=false;this.os=new T.Scene();this.os.add(this.out);
+  const sg=this.sg=new T.PlaneGeometry(1,1);this.k=heroes.map((h,i)=>{const b=new Body(this.sc,1);b.u.uMist={value:0};b.u.uV={value:B0};b.G.visible=false;const s=new T.Mesh(sg,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{a:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying vec2 v;uniform float a;void main(){float d=length(v);gl_FragColor=vec4(0.,0.,.01,a*(.62*smoothstep(1.,.15,d)));}'}));s.renderOrder=1;s.visible=false;this.sc.add(s);
+   const o={h,b,s,x:0,y:0,z:0,H:1,on:0,turn:0,spin:0,a:0,set:0,up:0};b.wear({...look(h,gear[i]),cap:CAPS[gear[i].helm?Math.min(3,gear[i].helm.q):0]}).then(()=>{if(this.dead)return;b.sh.visible=false;b.play('rest',{t:(i*.37)%1});b.aim=AIM[h.wi]||null;b.ak=1;b.twist=P=>{if(b.cur==='rest')proud(P,b.ak)};o.set=1});return o})}
+ // where everybody stands, in parts of the screen: [middle, feet, height]
+ spots(W,H){const r=[];let j=0;for(let i=0;i<this.n;i++){if(i===this.cur){r.push([.445,.135,.63]);continue}const back=j%2===0,q=j++;r.push([.597+q*.0585,back?.36:.135,back?.35:.39])}return r}
+ choose(i,show){this.cur=i;const o=this.k[i];o.turn=0;o.spin=0;for(const k of this.k)if(k!==o){k.turn=Math.atan2(Math.sin(k.turn),Math.cos(k.turn));k.spin=0}if(show&&o.set)this.act(o)}
+ act(o){o.b.play(SHOW[o.h.wi]||'cheer',{loop:false,re:true,fade:.18});o.actT=o.b.len()}
+ drag(px){const o=this.k[this.cur];o.turn+=px;o.spin=px*30;this.held=1}drop(){this.held=0}
+ tick(dt){this.t+=dt;const ren=this.ren,W=innerWidth,H=innerHeight,key=W+'x'+H;if(this.key!==key){this.key=key;ren.setPixelRatio(this.ratio);ren.setSize(W,H);const p=ren.domElement;if(this.rt)this.rt.dispose();this.rt=new T.WebGLRenderTarget(p.width,p.height,{samples:4,generateMipmaps:false});this.out.material.uniforms.a.value=this.rt.texture;const c=this.cam;c.left=0;c.right=W;c.top=H;c.bottom=0;c.updateProjectionMatrix();c.position.set(-UX*4000,0,-UZ*4000);c.up.set(0,1,0);c.lookAt(0,0,0)}
+  const u=this.bg.material.uniforms,S=this.spots(W,H);u.t.value=this.t;u.asp.value=W/H;const a=W/H/(this.pa||1.78);u.sc.value.set(a>1?1:a,a>1?1/a:1);u.spot.value.set(S[this.cur][0],S[this.cur][1]);{const c=this.k[this.cur].h.col;for(let i=0;i<3;i++)u.col.value.setComponent(i,parseInt(c.substr(1+i*2,2),16)/255)}
+  const e=this.first?Math.min(1,dt*7.5):1;this.k.forEach((o,i)=>{const [x,y,h]=S[i],on=i===this.cur;o.x+=(x*W-o.x)*e;o.y+=(y*H-o.y)*e;o.H+=(h*H-o.H)*e;o.on+=((on?1:0)-o.on)*e;if(!o.set)return;o.a=Math.min(1,o.a+dt*3.5);
+   if(on){if(!this.held){o.turn+=o.spin*dt;o.spin*=Math.exp(-dt*2.6)}}else o.turn*=Math.exp(-dt*5);
+   const b=o.b;if(o.actT>0&&(o.actT-=dt)<=.12){o.actT=0;b.play('rest',{fade:.3})}b.ak+=((o.actT>0?0:1)-b.ak)*Math.min(1,dt*8);if(b.ak<.01)b.ak=0;b.tick(dt);const k=o.H*(.94+.06*o.a)*(o.h.id==='amirah'?.88:1);b.G.visible=true;b.G.position.set(RX*o.x,o.y+k*(o.up+=((b.cur==='rest'?Math.max(-.02,Math.min(.06,.07-(b.foot||.07))):0)-o.up)*(o.a<1?1:Math.min(1,dt*9))),RZ*o.x).addScaledVector(D,on?900:y<.2?300:-300);b.G.scale.setScalar(k);b.G.rotation.set(0,FRONT+(on?.34:-.3)*1+o.turn,0);
+   const q=b.u,l=o.on;q.al.value=o.a;q.am.value.set(.78+.3*l,.78+.28*l,.92+.2*l);q.lt.value.set(1+.45*l,.93+.4*l,.84+.3*l);q.ld.value.set(-.5,.5,.72);q.rim.value.set(.1+.1*l,.1+.07*l,.2);
+   o.s.visible=true;o.s.material.uniforms.a.value=o.a;o.s.position.set(RX*o.x,o.y+k*.012,RZ*o.x).addScaledVector(D,-1500);o.s.rotation.set(0,FRONT,0);o.s.scale.set(k*.62,k*.13,1)});this.first=1;
+  const cc=ren.getClearColor(new T.Color()),ca=ren.getClearAlpha();ren.setClearColor(0x07060c,1);ren.setRenderTarget(this.rt);ren.render(this.sc,this.cam);ren.setRenderTarget(null);ren.render(this.os,this.cam);ren.setClearColor(cc,ca)}
+ // the body nearest to a place on the screen
+ near(x,y){const Y=innerHeight-y;let r=this.cur,m=1e9;this.k.forEach((o,i)=>{const dx=Math.abs(x-o.x)/(o.H*.24),dy=Math.max(0,o.y-Y,Y-o.y-o.H)/(o.H*.3),d=Math.hypot(dx,dy);if(d<m){m=d;r=i}});return m<2?r:-1}
+ kill(){this.dead=1;this.tri.dispose();this.sg.dispose();for(const o of this.k){o.b.kill();o.s.material.dispose()}this.bg.material.dispose();this.out.material.dispose();if(this.tx)this.tx.dispose();if(this.rt)this.rt.dispose()}}
+const D=new T.Vector3(-UX,0,-UZ);
+const aim=(z,r=1.25,y=0)=>new T.Quaternion().setFromEuler(new T.Euler(r,y,z,'ZXY'));export const AIM={staff:aim(1.5,1.25,.2),sword:aim(-.95),bow:aim(1.3,.9),gun:aim(-.5,0),sling:aim(1.2),flask:aim(1.45)};

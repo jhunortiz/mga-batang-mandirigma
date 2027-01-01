@@ -1,0 +1,9 @@
+// two players: the friend sees the leap, nobody's time slows down, and the monster is hurt once
+const {open}=require('/home/user/rpg/tests/lib.cjs'),PO={host:'127.0.0.1',port:9000,path:'/',secure:false,config:{iceServers:[]}};
+(async()=>{const T=[];for(let i=0;i<2;i++){const t=await open(500,240);await t.p.evaluate(o=>{window.PEEROPT=o;window.HOLD=1},PO);T.push(t)}const ev=(i,f,a)=>T[i].p.evaluate(f,a);
+const run=async(s,f)=>{const t=Date.now();while(Date.now()-t<s*1000){for(let i=0;i<2;i++)await ev(i,()=>{ff(2,.02)});if(f&&await f())break;await new Promise(r=>setTimeout(r,5))}};
+for(let i=0;i<2;i++)await ev(i,async i=>{await go(i*5,3,7,30);DBG.close()},i);const code=await ev(0,()=>DBG.Co.host());await ev(1,c=>DBG.Co.join(c),code);await run(2);
+for(let i=0;i<2;i++)await ev(i,i=>{DBG.close();document.querySelectorAll('.pan').forEach(x=>x.remove());const p=DBG.G.p;for(const s of DBG.W.spawns)s.done=true;p.x=30+i;p.z=-40;DBG.G.paused=false},i);await run(2);
+await ev(0,async()=>{const p=DBG.G.p;for(let i=0;i<60;i++){const e=DBG.Gm.callIn({k:'bangkay',x:p.x+4,z:p.z-1,lv:20});if(e){e.hp=e.max=1e6;break}await new Promise(r=>setTimeout(r,100))}});await run(2);
+const out=[];for(const i of [0,1]){await ev(i,()=>{const g=DBG.G,p=g.p;p.inv=99;p.act=null;p.lx=0;p.combo=1;g.hits=9;g.ht=g.time;g.atk=true;DBG.step(.02);g.atk=false;window.TF=1});let seen='',mine=await ev(i,()=>DBG.G.p.lp&&DBG.G.p.lp.n);const h0=await ev(0,()=>DBG.G.foes.map(e=>e.hp).reduce((a,b)=>a+b,0));await run(2.5,async()=>{const s=await ev(1-i,()=>{const x=DBG.G.co.pups[0];return x&&x.p&&x.p.lp?x.p.lp.n:''});if(s)seen=s;await ev(i,()=>{TF=Math.min(TF,DBG.G.tf||1)})});const h1=await ev(0,()=>DBG.G.foes.map(e=>e.hp).reduce((a,b)=>a+b,0));out.push([mine,seen,await ev(i,()=>TF),Math.round(h0-h1)])}
+console.log(JSON.stringify(out),out.every(o=>o[0]&&o[0]===o[1]&&o[2]===1&&o[3]>0)?'ALL OK':'BAD');for(const t of T)await t.b.close()})()

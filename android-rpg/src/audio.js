@@ -30,6 +30,8 @@ export function play(n,v=1,rate=1,pan=0,gap=.045){if(!C||!vol.on)return;stats.as
  v=num(v,1)*k;rate=num(rate,1)*(.95+Math.random()*.1);pan=Math.max(-.7,Math.min(.7,num(pan,0)));if(buf[f])start(buf[f],v,rate,pan);else load(f).then(b=>{if(b&&C.currentTime-t<.35){stats.late++;start(b,v,rate,pan)}})}
 // what the hero and the monsters do, by name
 const S={swing:()=>play('swing'),blast:()=>play('blast'),cast:()=>play('cast'),bolt:()=>play('bolt',1,1,0,.07),shield:()=>play('shield'),heal:()=>play('heal'),dash:()=>play('dash'),shoot:()=>play('spell'),arrow:()=>play('arrow'),sling:()=>play('sling'),plasma:()=>play('gun'),meteor:()=>play('meteor',1,1,0,.09),roar(){play('gatk',1,.75);play('growl3',.8,.7)},orb:()=>play('orb'),portal:()=>play('portal')};
+// one soft bell tone of the singing stones
+export function note(f){if(!C||!vol.on)return;const t=C.currentTime,g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+1.1);g.connect(sfx);[1,2.01,3.02].forEach((m,i)=>{const o=C.createOscillator(),k=C.createGain();o.frequency.value=f*m;k.gain.value=[.7,.22,.1][i];o.connect(k);k.connect(g);o.start(t);o.stop(t+1.15);if(!i)o.onended=()=>g.disconnect()})}
 export const syn=n=>{if(S[n])S[n]()};
 // lines from the characters: the music steps back while they talk
 export async function voice(n){if(!C||!vol.on)return;const b=await load('v_'+n);if(!b)return;stopVoice();const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=1.7;s.connect(g);g.connect(vox);const e=vo={s};duck=.45;ramp();s.onended=()=>{g.disconnect();if(vo===e){vo=null;duck=1;ramp()}};s.start();return b.duration}
