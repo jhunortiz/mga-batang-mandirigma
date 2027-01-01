@@ -3,7 +3,9 @@ package com.forgottenchildren.mandirigma;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -39,6 +41,7 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private static long restarted = -60000;
     private static final String HOST = "game.mandirigma.local";
+    private static final String PRIVACY = "https://jhunortiz.github.io/mga-batang-mandirigma/privacy-android.html";
     private WebView web;
     private Front front;
     private Ads ads;
@@ -85,7 +88,11 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                return !HOST.equals(Uri.parse(url).getHost());
+                if (HOST.equals(Uri.parse(url).getHost())) return false;
+                if (url.equals(PRIVACY)) try { // the only page that opens outside the game
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY)));
+                } catch (ActivityNotFoundException e) { /* no browser on this phone */ }
+                return true;
             }
         });
         ads = new Ads(this, web);
