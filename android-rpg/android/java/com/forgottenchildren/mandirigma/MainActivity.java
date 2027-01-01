@@ -1,6 +1,14 @@
 package com.forgottenchildren.mandirigma;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +25,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.SplashScreen;
+import android.window.SplashScreenView;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
@@ -26,9 +37,10 @@ import java.io.InputStream;
 
 /** Full-screen shell. The whole game ships in assets/www and is served from a private https origin. */
 public class MainActivity extends Activity {
-    private static final String HOST = "game.mandirigma.local";
     private static long restarted = -60000;
+    private static final String HOST = "game.mandirigma.local";
     private WebView web;
+    private Front front;
     private Ads ads;
 
     @Override protected void onCreate(Bundle state) {
@@ -44,7 +56,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) Back.listen(this); // apps for Android 16 no longer get onBackPressed there
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // the volume keys change the game, not the ringer
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        web.setBackgroundColor(0); // until the page has drawn, the title picture behind it shows through
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -77,7 +89,13 @@ public class MainActivity extends Activity {
             }
         });
         ads = new Ads(this, web);
-        setContentView(web);
+        front = new Front(this);
+        FrameLayout box = new FrameLayout(this);
+        box.addView(front);
+        box.addView(web);
+        setContentView(box);
+        if (Build.VERSION.SDK_INT >= 31) Splash.join(this, front);
+        front.postDelayed(new Runnable() { @Override public void run() { front.setVisibility(View.GONE); web.setBackgroundColor(0xFF000000); } }, 9000);
         immersive();
         web.loadUrl("https://" + HOST + "/index.html");
     }
@@ -125,11 +143,60 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** The first picture of the title film, laid out exactly as the page lays it out (cover, 80% down), so nothing jumps when the page appears. */
+    private static final class Front extends View {
+        static final float MOON_X = .5f, MOON_Y = .2324f, MOON_R = .1086f; // where the moon is in the picture, parts of its width and height
+        private Bitmap pic;
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Matrix m = new Matrix();
+        Front(Context c) {
+            super(c);
+            try (java.io.InputStream in = c.getAssets().open("www/art/title.webp")) { pic = BitmapFactory.decodeStream(in); } catch (IOException e) { pic = null; }
+        }
+        float scale() { return pic == null ? 1 : Math.max(getWidth() / (float) pic.getWidth(), getHeight() / (float) pic.getHeight()); }
+        float moonX() { return pic == null ? 0 : (getWidth() - pic.getWidth() * scale()) * .5f + pic.getWidth() * scale() * MOON_X; }
+        float moonY() { return pic == null ? 0 : (getHeight() - pic.getHeight() * scale()) * .8f + pic.getHeight() * scale() * MOON_Y; }
+        float moonR() { return pic == null ? 0 : pic.getWidth() * scale() * MOON_R; }
+        @Override protected void onDraw(Canvas c) {
+            if (pic == null) return;
+            float s = scale();
+            m.setScale(s, s);
+            m.postTranslate((getWidth() - pic.getWidth() * s) * .5f, (getHeight() - pic.getHeight() * s) * .8f);
+            c.drawBitmap(pic, m, paint);
+        }
+    }
+
     // Newer Android classes stay in their own holders, so older phones never load them.
     private static final class Back {
         static void listen(final MainActivity a) {
             a.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
                 @Override public void onBackInvoked() { a.back(); }
+            });
+        }
+    }
+
+    /** Android 12 and later: when the moon of the start screen has risen, it flies onto the moon of the title picture. */
+    private static final class Splash {
+        static void join(MainActivity a, final Front front) {
+            a.getSplashScreen().setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener() {
+                @Override public void onSplashScreenExit(final SplashScreenView v) {
+                    long left = 0;
+                    if (v.getIconAnimationStart() != null && v.getIconAnimationDuration() != null)
+                        left = Math.max(0, Math.min(900, v.getIconAnimationDuration().toMillis() - (System.currentTimeMillis() - v.getIconAnimationStart().toEpochMilli())));
+                    View icon = v.getIconView();
+                    if (icon != null && icon.getWidth() > 0 && front.moonR() > 0) {
+                        int[] p = new int[2], q = new int[2];
+                        icon.getLocationInWindow(p);
+                        front.getLocationInWindow(q);
+                        float k = front.moonR() / (icon.getWidth() * 30f / 108f);
+                        icon.animate().setStartDelay(left).setDuration(420).scaleX(k).scaleY(k)
+                            .translationXBy(q[0] + front.moonX() - (p[0] + icon.getWidth() / 2f))
+                            .translationYBy(q[1] + front.moonY() - (p[1] + icon.getHeight() / 2f)).start();
+                    }
+                    v.animate().setStartDelay(left + 180).setDuration(300).alpha(0).setListener(new AnimatorListenerAdapter() {
+                        @Override public void onAnimationEnd(Animator x) { v.remove(); }
+                    }).start();
+                }
             });
         }
     }
